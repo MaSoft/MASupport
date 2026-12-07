@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono %}
+{% block titulo %}Importación{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><div class="migas"><a href="/admin/datos">Exportar e importar</a></div>
+  <h1>{{ "Revisar la importación" if imp.estado == "revision" else "Importación" }}</h1>
+  <div class="sub partir">{{ PROGRAMAS.get(imp.programa, imp.programa) }} · {{ imp.nombre }} · {{ imp.creado|fecha(request) }} {{ imp.creado|hora(request) }}</div></div></div>
+{% include "admin/_nav.html" %}
+
+{% if imp.estado == "revision" %}
+<form method="post" action="/admin/datos/importaciones/{{ imp.id }}/confirmar">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="alerta info">{{ icono("info") }}<div>Comprueba qué contiene cada tabla y a qué campo va cada columna. Lo que dejes en «No importar» se ignora.
+    {% if total > inmediata %} Son {{ total }} filas: se importará en segundo plano.{% endif %}</div></div>
+  <div class="campo campo-corto"><label for="r-programa">Programa de origen</label><select id="r-programa" name="programa">
+    {% for k, v in PROGRAMAS.items() %}<option value="{{ k }}" {{ "selected" if k == imp.programa }}>{{ v }}</option>{% endfor %}</select>
+    <span class="ayuda">Sirve para entender sus estados y números (p. ej. «2» es «abierto» en Freshdesk y «en curso» en GLPI).</span></div>
+  {% for c in imp.conjuntos %}
+  <section class="tarjeta mt"><div class="cab"><h3 class="partir">{{ c.hoja }}</h3><span class="mudo peq">{{ c.filas }} filas</span></div><div class="cuerpo">
+    <div class="campo campo-corto"><label for="tipo-{{ c.n }}">Contiene</label><select id="tipo-{{ c.n }}" name="tipo_{{ c.n }}">
+      <option value="">No importar esta tabla</option>
+      {% for k, v in CONJUNTOS.items() %}<option value="{{ k }}" {{ "selected" if c.tipo == k }}>{{ v }}</option>{% endfor %}</select>
+      {% if not c.tipo %}<span class="ayuda">No se ha reconocido: elige qué contiene y asigna las columnas.</span>{% endif %}</div>
+    <div class="tabla-contenedor"><table class="tabla mapeo">
+      <thead><tr><th>Columna del archivo</th><th>Campo en MASupport</th><th class="ocultar-movil">Ejemplo</th></tr></thead>
+      <tbody>{% for col in c.columnas %}{% set i = loop.index0 %}{% set actual = c.asignacion.get(i|string, "") %}<tr>
+        <td class="partir"><label for="col-{{ c.n }}-{{ i }}">{{ col or "(sin nombre)" }}</label></td>
+        <td><select id="col-{{ c.n }}-{{ i }}" name="col_{{ c.n }}_{{ i }}">
+          <option value="">No importar</option>
+          {% for tipo, campos in CAMPOS.items() %}{% if not c.tipo or tipo == c.tipo %}<optgroup label="{{ CONJUNTOS[tipo] }}">
+            {% for clave, cab, _ in campos %}<option value="{{ clave }}" {{ "selected" if actual == clave }}>{{ cab }}</option>{% endfor %}</optgroup>{% endif %}{% endfor %}
+        </select></td>
+        <td class="ocultar-movil mudo peq max partir">{{ c.muestra[:2]|map(attribute=i)|select|join(" · ") if c.muestra else "" }}</td>
+      </tr>{% endfor %}</tbody>
+    </table></div>
+  </div></section>
+  {% endfor %}
+  <div class="acciones mt">
+    <button class="boton" type="submit" formaction="/admin/datos/importaciones/{{ imp.id }}/cancelar" formnovalidate>Cancelar</button>
+    <button class="boton primario">{{ icono("subir", "p") }} Importar</button>
+  </div>
+</form>
+{% else %}
+{% include "admin/_importacion_estado.html" %}
+{% endif %}
+{% endblock %}

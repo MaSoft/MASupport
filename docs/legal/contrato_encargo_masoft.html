@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><title>Contrato de encargo del tratamiento — MASupport</title><link rel="stylesheet" href="_estilo.css"></head>
+<body>
+<h1>Contrato de encargo del tratamiento (MASupport)</h1>
+<p class="aviso">MODELO orientativo redactado conforme al artículo 28 del Reglamento (UE) 2016/679 (RGPD) y al artículo 33 de la Ley Orgánica 3/2018 (LOPDGDD), comprobados el 16/10/2026 en el DOUE y el BOE. Revísalo con un asesor jurídico antes de firmarlo. Los huecos están <span class="hueco">resaltados</span>.</p>
+
+<p>En <span class="hueco">lugar</span>, a <span class="hueco">fecha</span>.</p>
+<p><strong>De una parte</strong>, <span class="hueco">razón social de la empresa de soporte</span>, con NIF <span class="hueco">NIF</span> y domicilio en <span class="hueco">domicilio</span> (en adelante, el <strong>Responsable</strong>).</p>
+<p><strong>De otra parte</strong>, <span class="hueco">razón social o nombre de Masoft</span>, con NIF <span class="hueco">NIF</span> y domicilio en <span class="hueco">domicilio</span>, que presta el servicio MASupport (en adelante, el <strong>Encargado</strong>).</p>
+
+<h2>1. Objeto, duración, naturaleza y finalidad (art. 28.3 RGPD)</h2>
+<p>El Encargado presta al Responsable la plataforma MASupport (portal de soporte técnico, aplicación móvil, almacenamiento y copias de seguridad). La finalidad es que el Responsable gestione las solicitudes de soporte de sus clientes, su equipo técnico y sus subcontratas. El encargo dura lo mismo que el contrato de servicio y termina con él.</p>
+
+<h2>2. Tipo de datos y categorías de interesados</h2>
+<table>
+<tr><th>Interesados</th><th>Datos</th></tr>
+<tr><td>Contactos de empresas cliente y clientes particulares</td><td>Identificación y contacto (nombre, correo, teléfono, cargo, empresa), contenido de solicitudes y mensajes, archivos adjuntos, firma en pantalla en partes de trabajo, valoraciones.</td></tr>
+<tr><td>Personal del Responsable</td><td>Identificación y contacto, rol, horario, tiempo dedicado a cada solicitud, agenda, registros de acceso (fecha, hora e IP).</td></tr>
+<tr><td>Técnicos de subcontratas</td><td>Identificación y contacto, asistencias, partes, fotos de los trabajos, registros de acceso.</td></tr>
+</table>
+<p>No se prevé el tratamiento de categorías especiales de datos (art. 9 RGPD). El Responsable no las incluirá salvo necesidad y bajo su responsabilidad.</p>
+
+<h2>3. Obligaciones del Encargado</h2>
+<p>El Encargado:</p>
+<ol type="a">
+<li>Tratará los datos únicamente siguiendo instrucciones documentadas del Responsable (este contrato y la configuración que el Responsable haga en MASupport), también respecto a transferencias internacionales; si una norma le obligara a otra cosa, se lo comunicará antes, salvo que esa norma lo prohíba.</li>
+<li>Garantizará que las personas autorizadas a tratar los datos se han comprometido a respetar la confidencialidad.</li>
+<li>Aplicará las medidas de seguridad del artículo 32 RGPD indicadas en el anexo.</li>
+<li>Solo recurrirá a otros encargados (subencargados) con autorización. El Responsable autoriza con carácter general a los indicados en el anexo; el Encargado le informará de cualquier cambio para que pueda oponerse.</li>
+<li>Ayudará al Responsable a atender los derechos de las personas (acceso, rectificación, supresión, oposición, limitación y portabilidad). MASupport permite exportar y suprimir los datos de un contacto.</li>
+<li>Ayudará al Responsable a cumplir los artículos 32 a 36 RGPD (seguridad, notificación de brechas, evaluaciones de impacto y consulta previa). Notificará al Responsable <strong>sin dilación indebida</strong> cualquier violación de la seguridad de los datos de la que tenga conocimiento (art. 33.2 RGPD), con la información disponible.</li>
+<li>Al terminar el servicio, a elección del Responsable, <strong>devolverá</strong> los datos (exportación) o los <strong>suprimirá</strong>, también de las copias, salvo que una norma obligue a conservarlos; podrá conservarlos bloqueados mientras puedan derivarse responsabilidades de su relación con el Responsable (art. 33.3 y 33.4 LOPDGDD).</li>
+<li>Pondrá a disposición del Responsable la información necesaria para demostrar el cumplimiento y permitirá auditorías e inspecciones, con aviso previo razonable. Informará de inmediato si considera que una instrucción infringe la normativa.</li>
+</ol>
+<p>El Encargado no accederá al contenido de las solicitudes salvo para prestar soporte técnico de la plataforma cuando el Responsable lo pida, y lo hará constar.</p>
+
+<h2>4. Obligaciones del Responsable</h2>
+<p>Informar a los interesados (MASupport genera la información de privacidad con sus datos legales), disponer de base jurídica, firmar acuerdos de encargo con sus subcontratas y, cuando trate datos por cuenta de sus propios clientes, obtener su autorización para usar MASupport y a sus subcontratas.</p>
+
+<h2>Anexo I. Medidas de seguridad</h2>
+<ul>
+<li>Separación de los datos de cada empresa en la base de datos (filtro por empresa y seguridad por filas de PostgreSQL).</li>
+<li>Cifrado de las comunicaciones (HTTPS) y de los secretos guardados (contraseñas de buzones, claves del doble factor).</li>
+<li>Contraseñas con mínimo de 12 caracteres guardadas con bcrypt, bloqueo por intentos, doble factor obligatorio para administración y coordinación.</li>
+<li>Permisos por rol aplicados en el servidor; registro de auditoría de accesos y acciones sensibles.</li>
+<li>Copias de seguridad diarias cifradas con clave que no se guarda en el servidor; procedimiento de restauración.</li>
+<li>Cortafuegos, actualizaciones de seguridad automáticas del sistema, base de datos sin salida a internet.</li>
+<li>Pruebas automáticas de seguridad y aislamiento en cada versión.</li>
+</ul>
+
+<h2>Anexo II. Subencargados autorizados</h2>
+<table>
+<tr><th>Subencargado</th><th>Servicio</th><th>Ubicación</th></tr>
+<tr><td><span class="hueco">Proveedor del servidor (p. ej. Arsys Internet, S.L.U.)</span></td><td>Alojamiento del servidor</td><td><span class="hueco">España / UE</span></td></tr>
+<tr><td><span class="hueco">Servicio de copias externas, si se usa</span></td><td>Copia cifrada fuera del servidor</td><td><span class="hueco">UE</span></td></tr>
+</table>
+<p>Los servicios de correo (p. ej. Microsoft 365) o de avisos (NTFY) que el Responsable configure en su cuenta los contrata el Responsable directamente.</p>
+
+<div class="firmas"><div>Por el Responsable</div><div>Por el Encargado</div></div>
+</body></html>

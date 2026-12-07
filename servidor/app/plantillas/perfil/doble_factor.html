@@ -1,0 +1,41 @@
+{% extends base %}
+{% from "_macros.html" import icono %}
+{% block titulo %}Doble factor{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><div class="migas"><a href="/perfil">Mi perfil</a></div><h1>Verificación en dos pasos</h1></div></div>
+{% if obligatorio and not activo %}<div class="alerta aviso">{{ icono("escudo") }}<div>Para tu rol es <strong>obligatoria</strong>. Actívala para continuar.</div></div>{% endif %}
+<div class="rejilla d2">
+{% if not activo %}
+  <section class="tarjeta"><div class="cab"><h2>1. Escanea el código</h2></div>
+    <div class="cuerpo">
+      <p class="mudo">Con Microsoft Authenticator, Google Authenticator u otra aplicación de códigos.</p>
+      <p class="centro"><img src="{{ qr }}" alt="Código QR para la aplicación de autenticación" width="220" height="220"></p>
+      <p class="mudo peq centro">Si no puedes escanear, escribe esta clave: <code>{{ semilla }}</code></p>
+    </div></section>
+  <section class="tarjeta"><div class="cab"><h2>2. Escribe el código</h2></div>
+    <form class="cuerpo" method="post" action="/perfil/doble-factor/activar">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <div class="campo"><label for="codigo">Código de 6 cifras</label><input id="codigo" name="codigo" class="codigo-2fa" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required></div>
+      <button class="boton primario bloque">Activar</button>
+    </form>
+    {% if obligatorio %}<form method="post" action="/salir" class="cuerpo centro"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="enlace-boton">Salir</button></form>{% endif %}
+  </section>
+{% else %}
+  <section class="tarjeta"><div class="cab"><h2>Códigos de recuperación</h2></div>
+    <form class="cuerpo" method="post" action="/perfil/doble-factor/codigos">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <p class="mudo">Genera códigos nuevos (los anteriores dejan de valer).</p>
+      <div class="campo"><label for="c1">Código actual de tu aplicación</label><input id="c1" name="codigo" class="codigo-2fa" inputmode="numeric" maxlength="7" required></div>
+      <button class="boton">Generar códigos nuevos</button>
+    </form></section>
+  {% if puede_quitar %}
+  <section class="tarjeta"><div class="cab"><h2>Desactivar</h2></div>
+    <form class="cuerpo" method="post" action="/perfil/doble-factor/quitar" data-confirmar="Tu cuenta quedará protegida solo con la contraseña." data-boton="Desactivar">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <div class="campo"><label for="c2">Código actual de tu aplicación</label><input id="c2" name="codigo" class="codigo-2fa" inputmode="numeric" maxlength="7" required></div>
+      <button class="boton peligro">Desactivar el doble factor</button>
+    </form></section>
+  {% endif %}
+{% endif %}
+</div>
+{% endblock %}

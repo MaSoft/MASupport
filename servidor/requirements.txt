@@ -1,0 +1,40 @@
+# --- Web ---
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+python-multipart>=0.0.12
+jinja2>=3.1.4
+
+# --- Configuración y validación ---
+pydantic>=2.9.0
+pydantic-settings>=2.5.2
+email-validator>=2.2.0
+
+# --- Base de datos ---
+sqlalchemy>=2.0.35
+alembic>=1.13.3
+psycopg[binary]>=3.2.3
+
+# --- Seguridad ---
+bcrypt>=4.1.0
+pyjwt[crypto]>=2.9.0
+itsdangerous>=2.2.0
+cryptography>=43.0.1
+pyotp>=2.9.0
+slowapi>=0.1.9
+redis>=5.1.1
+# nh3: saneado del HTML de los correos (sucesor mantenido de bleach). MIT.
+nh3>=0.2.18
+# dnspython: comprobación del registro TXT al verificar el dominio de una empresa.
+dnspython>=2.7.0
+
+# --- Integraciones (Microsoft Graph, Entra ID, NTFY) ---
+httpx>=0.27.2
+
+# --- Documentos ---
+reportlab>=4.2.5
+qrcode[pil]>=8.0
+pillow>=10.4.0
+openpyxl>=3.1.5
+
+# --- Utilidades ---
+tzdata>=2024.1

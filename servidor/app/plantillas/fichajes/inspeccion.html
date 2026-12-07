@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Registro de jornada · {{ t.nombre }}</title>
+<link rel="icon" href="{{ estatico('favicon.svg') }}" type="image/svg+xml">
+<link rel="stylesheet" href="{{ estatico('masupport.css') }}">
+</head>
+<body class="pagina-inspeccion">
+<main class="contenido">
+  <div class="titulo-pagina">
+    <div><h1>Registro diario de jornada</h1>
+      <div class="sub">{{ t.nombre }} · del {{ desde.strftime("%d/%m/%Y") }} al {{ hasta.strftime("%d/%m/%Y") }} · art. 34.9 del Estatuto de los Trabajadores</div></div>
+    <a class="boton primario" href="/registro-jornada/{{ token }}/exportar.xlsx">Descargar Excel</a>
+  </div>
+  <p class="mudo peq">Consulta de solo lectura. Las pausas no computan como tiempo de trabajo. Las correcciones aparecen como eventos marcados «corregido»; los registros originales no se modifican. Esta consulta queda registrada.</p>
+  {% for u, js in filas %}{% set r = resumen(js) %}
+  <section class="tarjeta"><div class="cab"><h2>{{ u.nombre }}</h2><span class="mudo">{{ r.dias }} días · {{ hm(r.trabajado_min, true) }} h trabajadas · {{ hm(r.pausa_min, true) }} h de pausa</span></div>
+    {% include "fichajes/_jornadas.html" %}
+  </section>
+  {% endfor %}
+  <p class="mudo peq">Generado con MASupport · Masoft.es</p>
+</main>
+</body>
+</html>

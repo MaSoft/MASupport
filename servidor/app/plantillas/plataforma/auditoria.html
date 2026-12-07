@@ -1,0 +1,9 @@
+{% extends "plataforma/base.html" %}
+{% block titulo %}Auditoría{% endblock %}
+{% block contenido %}
+<h1>Auditoría de la plataforma</h1>
+<section class="tarjeta"><div class="tabla-contenedor"><table class="tabla">
+  <thead><tr><th>Fecha</th><th>Hora</th><th>Acción</th><th>Detalle</th><th>IP</th></tr></thead>
+  <tbody>{% for a in filas %}<tr><td>{{ a.creado|fecha(request) }}</td><td>{{ a.creado|hora(request) }}</td><td>{{ a.accion|replace("_", " ") }}</td><td class="max"><span class="linea peq mudo">{{ a.detalle }}</span></td><td>{{ a.ip or "" }}</td></tr>{% endfor %}</tbody>
+</table></div></section>
+{% endblock %}

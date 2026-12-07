@@ -1,0 +1,43 @@
+# Único Caddy del VPS (puertos 80, 443 y 8443). Reparte por dominio:
+#   - Dominios fijos de otros programas del mismo servidor (MADeCa): ficheros sitios/*.caddy, que genera
+#     arrancar_madeca.sh. Un dominio escrito tiene prioridad sobre el bloque genérico de abajo.
+#   - Cualquier otro dominio → MASupport (plataforma y dominios de las empresas de soporte).
+# HTTPS automático (Let's Encrypt). «on_demand»: el certificado se pide al primer acceso, pero SOLO si MASupport
+# confirma que el dominio está dado de alta y verificado (/_caddy/dominio). Sin esa pregunta, cualquiera podría
+# apuntar dominios aquí y agotar el límite.
+# MASupport se llama «masupport-app» (no «app»): en la red compartida MADeCa también tiene un servicio «app» y el
+# nombre corto podría resolver al programa equivocado.
+{
+	email {$ACME_EMAIL}
+	on_demand_tls {
+		ask http://masupport-app:8000/_caddy/dominio
+	}
+	servers {
+		protocols h1 h2
+	}
+}
+
+import sitios/*.caddy
+
+https:// {
+	tls {
+		on_demand
+	}
+	encode zstd gzip
+	request_body {
+		max_size 40MB
+	}
+	# La pregunta de los certificados es solo interna.
+	@interno path /_caddy/*
+	respond @interno 404
+	header {
+		-Server
+	}
+	reverse_proxy masupport-app:8000 {
+		header_up X-Forwarded-Proto https
+	}
+	log {
+		output stdout
+		format console
+	}
+}

@@ -1,0 +1,13 @@
+{% extends "portal/base.html" %}
+{% from "_macros.html" import icono, vacio %}
+{% block titulo %}Ayuda{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><h1>Ayuda</h1><div class="sub">Soluciones a los problemas más habituales</div></div>
+  <form method="get" action="/portal/ayuda"><input type="search" name="q" value="{{ q }}" placeholder="¿Qué te pasa? p. ej. no imprime" aria-label="Buscar en la ayuda"></form></div>
+<section class="tarjeta">
+  {% if articulos %}<ul class="lista-simple">{% for a in articulos %}
+    <li>{{ icono("libro") }}<div class="crece"><a class="linea" href="/portal/ayuda/{{ a.id }}">{{ a.titulo }}</a><div class="mudo peq linea">{{ a.categoria }}</div></div></li>{% endfor %}</ul>
+  {% else %}{{ vacio("No hay artículos" ~ (" con «" ~ q ~ "»" if q else ""), "libro") }}{% endif %}
+</section>
+<p class="mudo peq mt">¿No está lo tuyo? <a href="/portal/nuevo">Abre una solicitud</a>.</p>
+{% endblock %}

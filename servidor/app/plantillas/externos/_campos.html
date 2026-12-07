@@ -1,0 +1,12 @@
+<div class="campos d2">
+  <div class="campo"><label for="x-n">Nombre</label><input id="x-n" name="nombre" value="{{ e.nombre if e else '' }}" required maxlength="160"></div>
+  <div class="campo"><label for="x-t">Tipo</label><select id="x-t" name="tipo"><option value="empresa" {{ "selected" if e and e.tipo == "empresa" }}>Empresa con técnicos</option><option value="autonomo" {{ "selected" if e and e.tipo == "autonomo" }}>Autónomo</option></select></div>
+</div>
+<div class="campos">
+  <div class="campo"><label for="x-nif">NIF</label><input id="x-nif" name="nif" value="{{ e.nif if e else '' }}" maxlength="20"></div>
+  <div class="campo"><label for="x-m">Correo para avisos</label><input id="x-m" name="email" type="email" value="{{ e.email if e else '' }}" maxlength="254"></div>
+  <div class="campo"><label for="x-tel">Teléfono</label><input id="x-tel" name="telefono" type="tel" value="{{ e.telefono if e else '' }}" maxlength="40"></div>
+</div>
+<div class="campo"><label for="x-z">Zona en la que trabaja</label><input id="x-z" name="zona" value="{{ e.zona if e else '' }}" maxlength="160" placeholder="p. ej. Tenerife norte"></div>
+<div class="campo"><label for="x-no">Notas internas</label><textarea id="x-no" name="notas" rows="3">{{ e.notas if e else '' }}</textarea></div>
+<label class="casilla"><input type="hidden" name="activo" value="0"><input type="checkbox" name="activo" value="1" {{ "checked" if (not e) or e.activo }}><span>Activa (al desactivarla, sus técnicos dejan de entrar)</span></label>

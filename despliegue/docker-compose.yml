@@ -1,0 +1,167 @@
+# MASupport en producción (VPS). Lo lanza instalar.sh; las claves están en .env (no se suben a Git).
+#
+#  - db:        PostgreSQL 16. Tres roles: superusuario (solo administración), masupport_owner (estructura, solo lo usa
+#               «migrar») y masupport_app (datos, SIN permiso para saltarse la seguridad por filas).
+#  - migrar:    aplica las migraciones al arrancar y termina.
+#  - app:       la web y la API (2 procesos). No publica puertos: solo Caddy llega a ella.
+#  - trabajos:  correo, avisos, plazos, cronómetros, retención.
+#  - caddy:     HTTPS automático por dominio (Let's Encrypt), solo para dominios dados de alta y verificados. Es el
+#               ÚNICO que publica puertos en el VPS: también da paso a MADeCa (madeca.masoft.es y su simulador en
+#               8443) por la red «masoft_proxy», que comparten solo este Caddy y la web de MADeCa y su simulador.
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: masupport
+      MASUPPORT_OWNER_PASSWORD: ${MASUPPORT_OWNER_PASSWORD}
+      MASUPPORT_APP_PASSWORD: ${MASUPPORT_APP_PASSWORD}
+    volumes:
+      - pgdatos:/var/lib/postgresql/data
+      - ./postgres-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d masupport"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    mem_limit: 768m
+    networks: [interna]
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    mem_limit: 128m
+    networks: [interna]
+
+  migrar:
+    build: ../servidor
+    image: masupport-app:${MASUPPORT_VERSION:-actual}
+    command: ["alembic", "upgrade", "head"]
+    environment:
+      APP_ENV: production
+      APP_SECRET_KEY: ${APP_SECRET_KEY}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY}
+      DATABASE_URL: postgresql+psycopg://masupport_app:${MASUPPORT_APP_PASSWORD}@db:5432/masupport
+      REDIS_URL: redis://redis:6379/0
+      PLATAFORMA_HOST: ${PLATAFORMA_HOST}
+      ESQUEMA_PUBLICO: https
+      ALMACEN_RUTA: /app/almacen
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PUERTO: ${SMTP_PUERTO:-587}
+      SMTP_USUARIO: ${SMTP_USUARIO:-}
+      SMTP_CLAVE: ${SMTP_CLAVE:-}
+      SMTP_REMITENTE: ${SMTP_REMITENTE:-}
+      SMTP_SEGURIDAD: ${SMTP_SEGURIDAD:-starttls}
+      # Solo este servicio recibe la conexión del propietario de las tablas.
+      DATABASE_URL_MIGRACIONES: postgresql+psycopg://masupport_owner:${MASUPPORT_OWNER_PASSWORD}@db:5432/masupport
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+    networks: [interna]
+
+  app:
+    image: masupport-app:${MASUPPORT_VERSION:-actual}
+    restart: unless-stopped
+    environment:
+      APP_ENV: production
+      APP_SECRET_KEY: ${APP_SECRET_KEY}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY}
+      DATABASE_URL: postgresql+psycopg://masupport_app:${MASUPPORT_APP_PASSWORD}@db:5432/masupport
+      REDIS_URL: redis://redis:6379/0
+      PLATAFORMA_HOST: ${PLATAFORMA_HOST}
+      ESQUEMA_PUBLICO: https
+      ALMACEN_RUTA: /app/almacen
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PUERTO: ${SMTP_PUERTO:-587}
+      SMTP_USUARIO: ${SMTP_USUARIO:-}
+      SMTP_CLAVE: ${SMTP_CLAVE:-}
+      SMTP_REMITENTE: ${SMTP_REMITENTE:-}
+      SMTP_SEGURIDAD: ${SMTP_SEGURIDAD:-starttls}
+    volumes:
+      - almacen:/app/almacen
+    depends_on:
+      migrar:
+        condition: service_completed_successfully
+      redis:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/salud', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    mem_limit: 768m
+    networks:
+      interna:
+        aliases: [masupport-app]
+      salida: {}
+
+  trabajos:
+    image: masupport-app:${MASUPPORT_VERSION:-actual}
+    restart: unless-stopped
+    command: ["python", "-m", "app.trabajos"]
+    environment:
+      APP_ENV: production
+      APP_SECRET_KEY: ${APP_SECRET_KEY}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY}
+      DATABASE_URL: postgresql+psycopg://masupport_app:${MASUPPORT_APP_PASSWORD}@db:5432/masupport
+      REDIS_URL: redis://redis:6379/0
+      PLATAFORMA_HOST: ${PLATAFORMA_HOST}
+      ESQUEMA_PUBLICO: https
+      ALMACEN_RUTA: /app/almacen
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PUERTO: ${SMTP_PUERTO:-587}
+      SMTP_USUARIO: ${SMTP_USUARIO:-}
+      SMTP_CLAVE: ${SMTP_CLAVE:-}
+      SMTP_REMITENTE: ${SMTP_REMITENTE:-}
+      SMTP_SEGURIDAD: ${SMTP_SEGURIDAD:-starttls}
+    volumes:
+      - almacen:/app/almacen
+    depends_on:
+      migrar:
+        condition: service_completed_successfully
+    mem_limit: 384m
+    networks: [interna, salida]
+
+  caddy:
+    image: caddy:2.8.4-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      # Simulador de MADeCa (solo responde si arrancar_madeca.sh lo ha dado de alta en sitios/).
+      - "8443:8443"
+    environment:
+      ACME_EMAIL: ${ACME_EMAIL}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./sitios:/etc/caddy/sitios:ro
+      - caddy_datos:/data
+      - caddy_config:/config
+    depends_on:
+      app:
+        condition: service_started
+    mem_limit: 256m
+    networks: [interna, salida, proxy]
+
+networks:
+  # Red interna sin salida a internet: base de datos y Redis solo están aquí.
+  interna:
+    internal: true
+  # Salida a internet (Microsoft, NTFY, servidores de correo, Let's Encrypt).
+  salida: {}
+  # Red compartida con otros programas del VPS (MADeCa). Sin salida a internet; la crea instalar.sh. En ella solo
+  # están este Caddy y la web y el simulador de MADeCa: ni la base de datos ni la app de MASupport.
+  proxy:
+    external: true
+    name: masoft_proxy
+
+volumes:
+  pgdatos:
+  almacen:
+  caddy_datos:
+  caddy_config:

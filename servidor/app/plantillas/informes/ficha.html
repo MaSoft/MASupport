@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono %}
+{% block titulo %}Informe {{ inf.numero }}{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><div class="sub"><a href="/informes">Informes</a> · nº {{ inf.numero }} · {{ TIPOS[inf.tipo] }}</div>
+  <h1>{{ titulo }}</h1>
+  <div class="fila mt-p"><span class="chip {{ 'ok' if inf.estado == 'enviado' else 'a-propuesta' if inf.estado == 'pendiente' else 'gris' }}">{{ ESTADOS[inf.estado] }}</span>
+    {% if empresa %}<a class="chip gris" href="/empresas/{{ empresa.id }}">{{ empresa.nombre }}</a>{% elif inf.sede_id %}<span class="chip gris">Sede {{ nombre_ambito }}</span>{% endif %}
+    {% if ticket %}<a class="chip gris" href="/tickets/{{ ticket.numero }}">Ticket {{ ticket.codigo }}</a>{% endif %}
+    {% if proyecto %}<a class="chip gris" href="/proyectos/{{ proyecto.numero }}">Proyecto {{ proyecto.numero }}</a>{% endif %}</div></div>
+  <a class="boton" href="/informes/{{ inf.numero }}/pdf" target="_blank" rel="noopener">{{ icono("documento", "p") }} {{ "Vista previa" if inf.estado == "borrador" else "Ver el PDF" }}</a>
+</div>
+
+{% if inf.estado == "borrador" and inf.motivo_rechazo %}<div class="alerta peligro mb">{{ icono("aviso") }}<div><strong>Devuelto por {{ personas[inf.revisado_por_id].nombre if inf.revisado_por_id in personas else "coordinación" }}:</strong> {{ inf.motivo_rechazo }}</div></div>{% endif %}
+
+{% if inf.estado == "borrador" %}
+<form method="post" action="/informes/{{ inf.numero }}/guardar" class="rejilla d2"><input type="hidden" name="csrf" value="{{ csrf }}">
+  <section class="tarjeta"><div class="cab"><h2>{{ icono("correo", "p") }} Destinatarios</h2></div><div class="cuerpo">
+    {% for c in contactos %}<label class="casilla"><input type="checkbox" name="para" value="{{ c.email|lower }}" {{ "checked" if c.email|lower in inf.destinatarios }}>
+      <span>{{ c.nombre }} <span class="mudo peq">{{ c.email }}{% if c.cargo %} · {{ c.cargo }}{% endif %}</span>{% if c.recibe_informes %} <span class="chip gris">Responsable</span>{% endif %}</span></label>
+    {% else %}<p class="mudo">{{ "Ningún empleado de aquí tiene correo." if es_it else "Ningún contacto de este cliente tiene correo." }}</p>{% endfor %}
+    <div class="campo mt-p"><label for="i-otros">Otros correos (opcional)</label><input id="i-otros" name="otros" value="{{ otros }}" placeholder="separados por comas" maxlength="2000"></div>
+    <p class="mudo peq">De partida van marcados {{ "quienes reciben los informes internos (casilla en la ficha del empleado)" if es_it else "los responsables del cliente (casilla «Recibe los informes» en su ficha de contacto)" }}{{ " y quien abrió el ticket" if inf.tipo == "ticket" }}.</p>
+  </div></section>
+  <section class="tarjeta"><div class="cab"><h2>{{ icono("lapiz", "p") }} Presentación</h2></div><div class="cuerpo">
+    <div class="campo"><label for="i-nota">Texto al principio del informe y en el correo (opcional)</label>
+      <textarea id="i-nota" name="nota" rows="7" maxlength="3000" placeholder="Resumen del periodo, próximos pasos…">{{ inf.nota }}</textarea></div>
+    <p class="mudo peq">{% if inf.tipo == "ticket" %}Sin notas internas: de la conversación solo salen los mensajes que ya vio {{ V.el_cliente }}, con quien los firmó.{% else %}Sin nombres de técnicos ni notas internas.{% endif %}</p>
+    <div class="acciones">
+      <button class="boton peligro p" type="submit" formaction="/informes/{{ inf.numero }}/borrar" formnovalidate data-confirmar="Se borrará el borrador del informe nº {{ inf.numero }}." data-boton="Borrar">Borrar</button>
+      <button class="boton" name="accion" value="guardar">Guardar</button>
+      <button class="boton primario" name="accion" value="solicitar">{{ icono("enviar", "p") }} Pedir aprobación</button></div>
+    <p class="mudo peq">Al pedir la aprobación el PDF queda fijado: lo que se aprueba es lo que se envía. Lo aprueba: {{ aprobadores|map(attribute="nombre")|join(", ") or "nadie (no hay coordinadores ni administradores)" }}.</p>
+  </div></section>
+</form>
+{% else %}
+<div class="rejilla d2">
+  <section class="tarjeta"><div class="cab"><h2>{{ icono("correo", "p") }} Destinatarios</h2></div><div class="cuerpo">
+    <ul class="lista-simple">{% for d in inf.destinatarios %}<li>{{ d }}</li>{% endfor %}</ul>
+    {% if inf.nota %}<h3 class="mt">Presentación</h3><p class="pre-linea">{{ inf.nota }}</p>{% endif %}
+  </div></section>
+  <section class="tarjeta"><div class="cab"><h2>{{ icono("escudo", "p") }} Aprobación</h2></div><div class="cuerpo">
+    <dl class="dl">
+      <dt>Preparado por</dt><dd>{{ personas[inf.creado_por_id].nombre if inf.creado_por_id in personas else "Automático" }} · {{ inf.creado|fecha(request) }} {{ inf.creado|hora(request) }}</dd>
+      <dt>Pedida</dt><dd>{{ inf.solicitado_en|fecha(request) }} {{ inf.solicitado_en|hora(request) }}</dd>
+      {% if inf.estado == "enviado" %}<dt>Aprobado por</dt><dd>{{ personas[inf.revisado_por_id].nombre if inf.revisado_por_id in personas else "—" }} · {{ inf.enviado_en|fecha(request) }} {{ inf.enviado_en|hora(request) }}</dd>{% endif %}
+      <dt>Huella del PDF</dt><dd><code class="peq romper">{{ inf.pdf_sha256 or "—" }}</code></dd>
+    </dl>
+    {% if puede_aprobar %}
+    <form method="post" action="/informes/{{ inf.numero }}/aprobar" class="mt" data-confirmar="Se enviará el informe a {{ inf.destinatarios|length }} destinatario{{ 's' if inf.destinatarios|length != 1 }}." data-boton="Aprobar y enviar"><input type="hidden" name="csrf" value="{{ csrf }}">
+      <button class="boton primario">{{ icono("check", "p") }} Aprobar y enviar</button></form>
+    <form method="post" action="/informes/{{ inf.numero }}/devolver" class="fila mt-p"><input type="hidden" name="csrf" value="{{ csrf }}">
+      <input name="motivo" maxlength="1000" class="crece" placeholder="Qué hay que cambiar" aria-label="Motivo" required>
+      <button class="boton">Devolver</button></form>
+    {% elif inf.estado == "pendiente" %}<p class="mudo">Pendiente de la aprobación de: {{ aprobadores|map(attribute="nombre")|join(", ") }}.</p>{% endif %}
+  </div></section>
+</div>
+{% endif %}
+{% endblock %}

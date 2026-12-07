@@ -1,0 +1,28 @@
+__pycache__/
+*.pyc
+.env
+servidor/almacen/
+.pytest_cache/
+ANDROID/keystore/
+ANDROID/keystore.properties
+ANDROID/local.properties
+ANDROID/.gradle/
+ANDROID/build/
+ANDROID/app/build/
+*.bak
+
+# APK compilada (se entrega en ANDROID/install, no se versiona)
+ANDROID/install/
+
+# Capturas de muestra (se regeneran)
+muestras/
+despliegue/sitios/*.caddy
+
+# Paquete de instalación montado (se entrega aparte, no se versiona)
+INSTALL/
+# Añadido de la demostración montado (paquete/construir_demo.sh)
+INSTALL_DEMO/
+
+# APK que se descarga desde el perfil (se copia al compilar; va en la imagen, no en Git)
+servidor/app/descargas/MASupport.apk
+servidor/app/descargas/version.txt

@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MASupport explicado sin rodeos</title>
+<style>
+:root {
+  --primary: #1a3a5c; --primary-light: #2c5f8a; --accent: #1d4ed8;
+  --bg: #f7f9fc; --card-bg: #ffffff; --text: #1a1a2e; --text-light: #555; --border: #dde3ea;
+  --code-bg: #0d1117; --code-text: #e6edf3;
+  --success: #16a34a; --warning: #ca8a04; --danger: #dc2626; --info: #2563eb;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; font-size: 15.5px; }
+nav { position: fixed; top: 0; left: 0; bottom: 0; width: 280px; background: var(--primary); color: #fff; overflow-y: auto; padding: 22px 0; }
+nav .nav-title { font-size: 19px; font-weight: 600; padding: 0 22px; }
+nav .nav-subtitle { font-size: 12.5px; opacity: .7; padding: 2px 22px 16px; border-bottom: 1px solid rgba(255,255,255,.12); }
+nav ul { list-style: none; margin: 10px 0 0; padding: 0; }
+nav ul li a { display: block; color: #dbe6f3; text-decoration: none; padding: 6px 22px; font-size: 14px; border-left: 3px solid transparent; }
+nav ul li a:hover { background: rgba(255,255,255,.07); border-left-color: var(--accent); color: #fff; }
+nav li.section-title { text-transform: uppercase; font-size: 11px; letter-spacing: .08em; opacity: .55; padding: 14px 22px 4px; }
+nav a.sub { padding-left: 36px; font-size: 13px; }
+main { margin-left: 280px; padding: 0 48px 60px; max-width: 1180px; }
+.page-header { background: linear-gradient(135deg, #0f2236 0%, #1a3a5c 55%, #1d4ed8 100%); color: #fff; margin: 0 -48px 34px; padding: 46px 48px 38px; }
+.page-header h1 { font-size: 36px; font-weight: 300; margin: 0 0 6px; }
+.page-header .version { opacity: .8; font-size: 14px; }
+.page-header .tagline { margin-top: 12px; font-size: 16.5px; max-width: 760px; opacity: .95; }
+h2 { color: var(--primary); border-bottom: 2px solid var(--primary); padding-bottom: 6px; margin-top: 46px; font-weight: 600; }
+h3 { color: var(--primary-light); margin-top: 26px; }
+.card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px; padding: 18px 22px; margin: 16px 0; box-shadow: 0 1px 3px rgba(0,0,0,.04); }
+.card-header { font-weight: 600; color: var(--primary); margin-bottom: 8px; font-size: 16px; }
+.module-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; margin: 16px 0; }
+.module-card { background: var(--card-bg); border: 1px solid var(--border); border-top: 4px solid var(--accent); border-radius: 10px; padding: 16px 18px; }
+.module-card h4 { margin: 0 0 6px; color: var(--primary); font-size: 16px; }
+.module-card .que { font-size: 13px; color: var(--text-light); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px; }
+table { width: 100%; border-collapse: collapse; margin: 14px 0; background: var(--card-bg); font-size: 14.5px; }
+th { background: var(--primary); color: #fff; text-align: left; padding: 9px 12px; font-weight: 600; }
+td { padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+tr:nth-child(even) td { background: #f3f6fa; }
+tr:hover td { background: #e9f0fb; }
+.param-name { font-family: Consolas, "Courier New", monospace; color: var(--accent); font-weight: 600; }
+.badge { display: inline-block; font-size: 11.5px; padding: 1px 8px; border-radius: 10px; font-weight: 600; }
+.badge-required { background: #fee2e2; color: var(--danger); }
+.badge-optional { background: #e0ecff; color: var(--info); }
+.badge-default { background: #ececec; color: #444; }
+code { font-family: Consolas, "Courier New", monospace; background: #eef2f7; padding: 1px 5px; border-radius: 4px; font-size: 13.5px; }
+pre { background: var(--code-bg); color: var(--code-text); padding: 16px 18px; border-radius: 8px; overflow-x: auto; font-size: 13.5px; line-height: 1.5; }
+pre code { background: none; padding: 0; color: inherit; }
+pre .cmd { color: #79c0ff; } pre .param { color: #ffa657; } pre .string { color: #a5d6ff; } pre .comment { color: #8b949e; font-style: italic; }
+.alert-info, .alert-warning, .alert-danger, .alert-success { border-radius: 8px; padding: 12px 16px; margin: 16px 0; border-left: 4px solid; }
+.alert-info { background: #eff6ff; border-color: var(--info); }
+.alert-warning { background: #fefce8; border-color: var(--warning); }
+.alert-danger { background: #fef2f2; border-color: var(--danger); }
+.alert-success { background: #f0fdf4; border-color: var(--success); }
+.flow { display: flex; flex-wrap: wrap; gap: 10px 26px; align-items: center; margin: 16px 0; }
+.flow-step { position: relative; background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 9px 14px; font-size: 14px; }
+.flow-step:not(:last-child)::after { content: '▶'; position: absolute; right: -20px; top: 50%; transform: translateY(-50%); color: var(--accent); font-size: 12px; }
+.dir-tree { font-family: Consolas, "Courier New", monospace; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 14px 18px; font-size: 13.5px; line-height: 1.7; white-space: pre; overflow-x: auto; }
+.dir-tree .folder { color: var(--primary); font-weight: 700; } .dir-tree .file { color: var(--text-light); } .dir-tree .highlight-file { color: var(--accent); font-weight: 700; }
+.feature-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin: 14px 0; }
+.feature-item { display: flex; gap: 12px; background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+.feature-icon { font-size: 24px; line-height: 1; }
+.feature-text strong { display: block; color: var(--primary); }
+.feature-text span { font-size: 13.5px; color: var(--text-light); }
+.analogia { background: #fff7ed; border: 1px dashed #f59e0b; border-radius: 8px; padding: 10px 14px; margin: 12px 0; font-size: 14.5px; }
+.analogia::before { content: "\1F37D  En cristiano: "; font-weight: 600; }
+.diagrama { font-family: Consolas, "Courier New", monospace; background: #0d1117; color: #e6edf3; border-radius: 8px; padding: 16px 18px; white-space: pre; overflow-x: auto; font-size: 13px; line-height: 1.45; }
+footer { margin-top: 60px; padding-top: 18px; border-top: 1px solid var(--border); text-align: center; font-size: 13px; color: var(--text-light); }
+@media (max-width: 900px) { nav { display: none; } main { margin-left: 0; padding: 0 18px 40px; } .page-header { margin: 0 -18px 26px; padding: 30px 18px; } }
+@media print { nav { display: none; } main { margin: 0; padding: 0; max-width: none; } body { font-size: 10pt; background: #fff; } .page-header { margin: 0 0 16px; } h2 { page-break-before: auto; } .salto { page-break-before: always; } }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-title">MASupport</div>
+  <div class="nav-subtitle">Explicado sin rodeos · v0.19.6</div>
+  <ul>
+    <li class="section-title">Lo básico</li>
+    <li><a href="#que-es">1. Qué es MASupport</a></li>
+    <li><a href="#de-un-vistazo">2. Todo de un vistazo</a></li>
+    <li><a href="#piezas">3. Las piezas una a una</a></li>
+    <li><a class="sub" href="#vps">El servidor (VPS)</a></li>
+    <li><a class="sub" href="#docker">Docker: las cajas</a></li>
+    <li><a class="sub" href="#caddy">Caddy: el portero</a></li>
+    <li><a class="sub" href="#app">La aplicación</a></li>
+    <li><a class="sub" href="#trabajos">Los «trabajos» de fondo</a></li>
+    <li><a class="sub" href="#postgres">PostgreSQL: el almacén</a></li>
+    <li><a class="sub" href="#redis">Redis: la libreta rápida</a></li>
+    <li><a class="sub" href="#archivos">El almacén de archivos</a></li>
+    <li><a href="#lenguajes">4. Lenguajes y librerías</a></li>
+    <li><a href="#viaje">5. El viaje de un clic</a></li>
+    <li class="section-title">Cómo funciona</li>
+    <li><a href="#multiempresa">6. Varias empresas sin mezclarse</a></li>
+    <li><a href="#roles">7. Quién ve qué (roles)</a></li>
+    <li><a href="#seguridad">8. La seguridad explicada</a></li>
+    <li><a href="#datos">9. Los datos por dentro</a></li>
+    <li><a href="#movil">10. La app del móvil</a></li>
+    <li><a href="#correo">11. El correo</a></li>
+    <li><a href="#microsoft">12. Microsoft 365 y compañía</a></li>
+    <li><a href="#dominios">13. Dominios y HTTPS</a></li>
+    <li class="section-title">El día a día</li>
+    <li><a href="#carpetas">14. Dónde está cada cosa</a></li>
+    <li><a href="#scripts">15. Los scripts (.bat y .sh)</a></li>
+    <li><a href="#flujo">16. Cómo se trabaja</a></li>
+    <li><a href="#pruebas">17. Las pruebas automáticas</a></li>
+    <li><a href="#copias">18. Copias y recuperación</a></li>
+    <li><a href="#normativa">19. Normativa (RGPD y demás)</a></li>
+    <li class="section-title">Para la presentación</li>
+    <li><a href="#funciones">20. Qué sabe hacer</a></li>
+    <li><a href="#preguntas">21. Preguntas que te harán</a></li>
+    <li><a href="#problemas">22. Si algo falla</a></li>
+    <li><a href="#glosario">23. Glosario para no perderse</a></li>
+    <li><a href="#aviso">24. Aviso legal</a></li>
+  </ul>
+</nav>
+
+<main>
+<div class="page-header">
+  <h1>MASupport explicado sin rodeos</h1>
+  <div class="version">Versión 0.19.6 del servidor · app móvil 0.7.0 · Masoft.es · 18/10/2026</div>
+  <div class="tagline">Cómo está montado por dentro, con qué está hecho y por qué, contado en técnico pero para que se entienda a la primera. Ideal para leer antes de presentarlo.</div>
+</div>
+
+<!-- ============================================================== 1 -->
+<h2 id="que-es">1. Qué es MASupport</h2>
+<p>MASupport es un <strong>portal de soporte informático</strong> en la web, del estilo de Freshdesk o Zendesk, pero hecho por nosotros y pensado para pymes y empresas de soporte de aquí. Sirve para que:</p>
+<ul>
+  <li>los <strong>clientes</strong> abran incidencias (por el portal, por correo o llamando) y las sigan;</li>
+  <li>el <strong>equipo técnico</strong> las reparta, las atienda, apunte el tiempo y vaya a casa del cliente si hace falta;</li>
+  <li>la <strong>dirección</strong> vea estadísticas, plazos, valoraciones e informes.</li>
+</ul>
+<p>Y lo más importante: es <strong>multiempresa</strong>. En una sola instalación conviven muchas empresas de soporte (Masoft es una más), cada una con su dominio, su gente y sus datos, <strong>sin que una pueda ver nada de otra</strong>.</p>
+<div class="analogia">es como un edificio de oficinas: un solo edificio (el servidor), pero cada empresa tiene su planta con su llave. El conserje (Masoft) ve cuántas oficinas hay y quién las alquila, pero no entra a leer los papeles de nadie.</div>
+
+<!-- ============================================================== 2 -->
+<h2 id="de-un-vistazo">2. Todo de un vistazo</h2>
+<div class="diagrama">   Clientes y equipo (navegador)                 Técnicos (app Android)
+               │                                            │
+               │  https://soporte.empresa.es                │  https://…/api/v1
+               ▼                                            ▼
+   ╔══════════════════════════ VPS (Linux) ═══════════════════════════╗
+   ║                                                                            ║
+   ║   ┌────────────┐   Caddy: recibe todas las visitas, pone el candado        ║
+   ║   │   CADDY    │   HTTPS y las manda a la aplicación                       ║
+   ║   └─────┬──────┘                                                           ║
+   ║         ▼                                                                  ║
+   ║   ┌────────────┐   La aplicación (Python + FastAPI): pinta las páginas,    ║
+   ║   │    APP     │   atiende al móvil, comprueba permisos                    ║
+   ║   └──┬─────┬───┘                                                           ║
+   ║      │     │       ┌────────────┐  Trabajos de fondo: lee el correo,       ║
+   ║      │     │       │  TRABAJOS  │  vigila plazos, envía avisos…            ║
+   ║      │     │       └─────┬──────┘                                          ║
+   ║      ▼     ▼             ▼                                                 ║
+   ║   ┌──────────────┐  ┌─────────┐  ┌──────────────────┐                      ║
+   ║   │ PostgreSQL 16│  │  Redis  │  │ Almacén archivos │                      ║
+   ║   │  (los datos) │  │(límites)│  │ (adjuntos, PDF…) │                      ║
+   ║   └──────────────┘  └─────────┘  └──────────────────┘                      ║
+   ║                                                                            ║
+   ║   Todo dentro de contenedores Docker, arrancados con Docker Compose        ║
+   ╚════════════════════════════════════════════════════════════════════════════╝</div>
+<div class="alert-info"><strong>La idea clave:</strong> hay <strong>una</strong> aplicación y <strong>una</strong> base de datos para todas las empresas. La separación entre empresas no depende de tener servidores distintos, sino de reglas muy estrictas dentro del programa <em>y</em> dentro de la propia base de datos (lo explicamos en el apartado 6).</div>
+
+<!-- ============================================================== 3 -->
+<h2 id="piezas">3. Las piezas una a una</h2>
+
+<h3 id="vps">El servidor (VPS)</h3>
+<p>Un <strong>VPS</strong> (servidor privado virtual) es un ordenador Linux alquilado en un centro de datos, encendido 24 horas. El nuestro está en <strong>Arsys</strong>, con la IP <code>203.0.113.10</code>. Lo compartimos con <strong>MADeCa</strong> (otra aplicación nuestra), y cada una vive en su rincón.</p>
+<div class="analogia">es el local que alquilamos. Dentro ponemos nuestras máquinas; el casero (Arsys) solo se ocupa de que haya luz e internet.</div>
+
+<h3 id="docker">Docker: las cajas</h3>
+<p><strong>Docker</strong> mete cada programa en un <strong>contenedor</strong>: una caja cerrada con el programa y todo lo que necesita (su versión de Python, sus librerías…). Así funciona igual en nuestro ordenador que en el servidor, y si una caja falla no tumba a las demás.</p>
+<p><strong>Docker Compose</strong> es la «lista de la compra» que dice qué cajas hay que arrancar y cómo se conectan. La nuestra está en <code>despliegue/docker-compose.yml</code> y tiene estas cajas:</p>
+<table>
+  <tr><th>Caja (servicio)</th><th>Qué hace</th><th>¿Sale a internet?</th></tr>
+  <tr><td><span class="param-name">caddy</span></td><td>El portero: recibe las visitas y pone el HTTPS</td><td>Sí (puertos 80 y 443)</td></tr>
+  <tr><td><span class="param-name">app</span></td><td>La aplicación web y la API del móvil</td><td>No, solo habla con Caddy</td></tr>
+  <tr><td><span class="param-name">trabajos</span></td><td>Las tareas de fondo (correo, plazos, avisos…)</td><td>No</td></tr>
+  <tr><td><span class="param-name">db</span></td><td>PostgreSQL, la base de datos</td><td>No (nadie de fuera puede conectarse)</td></tr>
+  <tr><td><span class="param-name">redis</span></td><td>La libreta rápida para los límites de intentos</td><td>No</td></tr>
+  <tr><td><span class="param-name">migrar</span></td><td>Se enciende al actualizar, pone al día la estructura de la base de datos y se apaga</td><td>No</td></tr>
+</table>
+
+<h3 id="caddy">Caddy: el portero</h3>
+<p><strong>Caddy</strong> es un servidor web que hace de puerta de entrada. Dos cosas importantes:</p>
+<ul>
+  <li><strong>HTTPS automático:</strong> pide y renueva solo los certificados (el candadito) a Let's Encrypt, gratis.</li>
+  <li><strong>Reparte por dominio:</strong> mira a qué dirección se ha llamado (<code>masupport.es</code> para la plataforma, <code>nombre.masupport.es</code> y los dominios propios de cada empresa, el de MADeCa…) y manda la visita a quien toque.</li>
+</ul>
+<p>Antes de pedir un certificado para un dominio nuevo, Caddy le pregunta a MASupport «¿este dominio es de alguien y está verificado?». Si no, no lo pide: así nadie puede apuntar dominios a nuestro servidor para gastarnos el cupo de certificados.</p>
+
+<h3 id="app">La aplicación</h3>
+<p>Es el corazón. Está escrita en <strong>Python</strong> con <strong>FastAPI</strong>, un «armazón» para hacer aplicaciones web rápidas. Hace tres cosas:</p>
+<ol>
+  <li><strong>Pinta las páginas</strong> que ves en el navegador (con plantillas HTML).</li>
+  <li><strong>Atiende a la app del móvil</strong> por una <em>API</em> (una puerta de datos en formato JSON, en <code>/api/v1</code>).</li>
+  <li><strong>Comprueba en cada paso quién eres y qué puedes ver.</strong></li>
+</ol>
+<p>Por dentro está ordenada en tres capas (en <code>servidor/app/</code>):</p>
+<table>
+  <tr><th>Carpeta</th><th>Qué hay</th><th>Ejemplo</th></tr>
+  <tr><td><code>rutas/</code></td><td>Las «puertas»: cada dirección de la web y qué hace</td><td><code>/tickets/125</code> → enseña la ficha del ticket 125</td></tr>
+  <tr><td><code>servicios/</code></td><td>Las reglas del negocio, sin nada de pantallas</td><td>Cómo se calcula el plazo, qué pasa al reasignar</td></tr>
+  <tr><td><code>plantillas/</code></td><td>Los HTML con huecos que se rellenan con datos</td><td><code>tickets/lista.html</code></td></tr>
+  <tr><td><code>modelos.py</code></td><td>La descripción de todas las tablas de la base de datos</td><td>Qué campos tiene un ticket</td></tr>
+  <tr><td><code>permisos.py</code></td><td>Quién puede ver y hacer qué</td><td>El técnico solo ve lo suyo</td></tr>
+  <tr><td><code>estaticos/</code></td><td>El CSS (aspecto) y el JavaScript (pequeños comportamientos)</td><td>Tema oscuro, menús</td></tr>
+</table>
+
+<h3 id="trabajos">Los «trabajos» de fondo</h3>
+<p>Es la misma aplicación arrancada en otro modo: no atiende visitas, sino que <strong>cada pocos segundos o minutos revisa cosas</strong>:</p>
+<div class="feature-list">
+  <div class="feature-item"><div class="feature-icon">&#128229;</div><div class="feature-text"><strong>Lee el correo</strong><span>Los mensajes del buzón de soporte se convierten en tickets o respuestas.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128228;</div><div class="feature-text"><strong>Envía correos</strong><span>Los deja en cola y reintenta si el servidor de correo falla.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#9200;</div><div class="feature-text"><strong>Vigila plazos</strong><span>Avisa de los tickets a punto de vencer.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#9201;</div><div class="feature-text"><strong>Cronómetros olvidados</strong><span>Avisa si alguien dejó uno en marcha horas.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#127769;</div><div class="feature-text"><strong>Desconexión digital</strong><span>Los avisos a técnicos fuera de horario se aplazan.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128465;</div><div class="feature-text"><strong>Limpieza</strong><span>Cierra resueltos, borra lo caducado según los plazos legales.</span></div></div>
+</div>
+<div class="analogia">si la aplicación es el camarero que atiende en la barra, los «trabajos» son el que está en la trastienda reponiendo, mirando el reloj y llamando a los proveedores.</div>
+
+<h3 id="postgres">PostgreSQL: el almacén</h3>
+<p><strong>PostgreSQL</strong> (versión 16) es la base de datos: donde se guarda todo de forma ordenada en <strong>tablas</strong> (tickets, mensajes, usuarios, empresas, equipos…). Es de las más robustas que existen y gratuita. Tiene una función que usamos a fondo: <strong>Row Level Security</strong> (seguridad por filas), que hace que cada consulta solo vea las filas de su empresa (apartado 6).</p>
+<p>Cuando hay que cambiar la estructura (añadir una columna, una tabla…), se escribe una <strong>migración</strong>: un pequeño programa numerado (<code>0001</code>, <code>0002</code>… ahora vamos por la <code>0028</code>) que se aplica solo al actualizar. Así el servidor siempre sabe en qué punto está y qué le falta.</p>
+
+<h3 id="redis">Redis: la libreta rápida</h3>
+<p><strong>Redis</strong> es una memoria muy rápida. La usamos para una cosa: <strong>contar intentos</strong> (por ejemplo, cuántas veces ha intentado entrar alguien desde una IP en el último minuto) y frenar a quien prueba contraseñas a lo loco.</p>
+
+<h3 id="archivos">El almacén de archivos</h3>
+<p>Los adjuntos de los tickets, las firmas de los partes, los PDF de informes, la documentación al personal y los logotipos no van en la base de datos sino en una carpeta del servidor (<code>/app/almacen</code>), ordenada por empresa. Los nombres de archivo son aleatorios y <strong>solo se descargan pasando por la aplicación</strong>, que comprueba antes si tienes permiso.</p>
+
+<!-- ============================================================== 4 -->
+<h2 id="lenguajes">4. Lenguajes y librerías</h2>
+<p>Un «lenguaje» es el idioma en el que se escriben las instrucciones; una «librería» es código ya hecho por otros que reutilizamos (como piezas de Lego).</p>
+<table>
+  <tr><th>Lenguaje</th><th>Dónde se usa</th><th>Para qué, en llano</th></tr>
+  <tr><td><span class="param-name">Python 3.12</span></td><td>Todo el servidor</td><td>La lógica: reglas, permisos, cálculos, correos, PDF…</td></tr>
+  <tr><td><span class="param-name">HTML + Jinja2</span></td><td>Las páginas</td><td>La estructura de cada pantalla, con huecos que Python rellena</td></tr>
+  <tr><td><span class="param-name">CSS</span></td><td><code>masupport.css</code></td><td>El aspecto: colores, tamaños, tema oscuro, móvil</td></tr>
+  <tr><td><span class="param-name">JavaScript + htmx</span></td><td><code>masupport.js</code></td><td>Detalles en vivo: menús, diálogos, actualizar trozos sin recargar</td></tr>
+  <tr><td><span class="param-name">SQL</span></td><td>Base de datos y migraciones</td><td>El idioma de la base de datos (casi siempre lo genera Python por nosotros)</td></tr>
+  <tr><td><span class="param-name">Kotlin + Jetpack Compose</span></td><td>La app Android</td><td>El lenguaje moderno de Android y su forma de dibujar pantallas</td></tr>
+  <tr><td><span class="param-name">Bash (.sh)</span></td><td>Scripts del servidor</td><td>Instalar, hacer copias, restaurar, reiniciar la demo</td></tr>
+  <tr><td><span class="param-name">Batch (.bat)</span></td><td>Scripts de Windows</td><td>Doble clic para subir al servidor o lanzar tareas</td></tr>
+  <tr><td><span class="param-name">YAML / Caddyfile</span></td><td>Configuración</td><td>Ficheros de texto que describen cómo arrancar las cajas</td></tr>
+</table>
+<h3>Las librerías principales (y por qué)</h3>
+<table>
+  <tr><th>Librería</th><th>Para qué la usamos</th></tr>
+  <tr><td><span class="param-name">FastAPI</span> + <span class="param-name">uvicorn</span></td><td>El armazón web y el motor que lo ejecuta</td></tr>
+  <tr><td><span class="param-name">SQLAlchemy</span> + <span class="param-name">Alembic</span></td><td>Hablar con la base de datos desde Python, y las migraciones</td></tr>
+  <tr><td><span class="param-name">psycopg</span></td><td>El «cable» entre Python y PostgreSQL</td></tr>
+  <tr><td><span class="param-name">htmx</span></td><td>Que trozos de la página se actualicen sin recargarla entera</td></tr>
+  <tr><td><span class="param-name">bcrypt</span>, <span class="param-name">pyotp</span>, <span class="param-name">cryptography</span>, <span class="param-name">PyJWT</span></td><td>Contraseñas, doble factor, cifrado de secretos y sesiones</td></tr>
+  <tr><td><span class="param-name">nh3</span></td><td>Limpiar el HTML de los correos que llegan (que no traigan nada peligroso)</td></tr>
+  <tr><td><span class="param-name">reportlab</span>, <span class="param-name">openpyxl</span>, <span class="param-name">qrcode</span></td><td>PDF, Excel y los códigos QR (para vincular el móvil)</td></tr>
+  <tr><td><span class="param-name">httpx</span>, <span class="param-name">dnspython</span></td><td>Hablar con Microsoft 365 y comprobar los DNS de los dominios</td></tr>
+  <tr><td><span class="param-name">slowapi</span> + <span class="param-name">redis</span></td><td>Límite de intentos por IP</td></tr>
+  <tr><td><span class="param-name">pytest</span></td><td>Las pruebas automáticas</td></tr>
+</table>
+<div class="alert-success"><strong>Versiones fijadas:</strong> el archivo <code>servidor/constraints.txt</code> dice la versión exacta de cada librería con la que hemos probado. El servidor instala esas y no otras: una actualización de una librería de terceros no puede romper nada «por sorpresa».</div>
+
+<!-- ============================================================== 5 -->
+<h2 id="viaje">5. El viaje de un clic</h2>
+<p>¿Qué pasa exactamente cuando un técnico abre el ticket 125?</p>
+<div class="flow">
+  <div class="flow-step">Pulsa en el ticket</div>
+  <div class="flow-step">Caddy recibe la visita (HTTPS)</div>
+  <div class="flow-step">La app mira el dominio → sabe la empresa</div>
+  <div class="flow-step">Lee la cookie → sabe quién es</div>
+  <div class="flow-step">permisos.py: ¿puede verlo?</div>
+  <div class="flow-step">Consulta a PostgreSQL (solo filas de su empresa)</div>
+  <div class="flow-step">Rellena la plantilla HTML</div>
+  <div class="flow-step">Vuelve al navegador</div>
+</div>
+<p>Todo esto en unas décimas de segundo. Fíjate en que hay <strong>tres controles</strong> en el camino: el dominio (qué empresa), la sesión (quién eres) y los permisos (qué puedes ver). Y aún hay un cuarto debajo: la propia base de datos.</p>
+
+<!-- ============================================================== 6 -->
+<h2 id="multiempresa" class="salto">6. Varias empresas sin mezclarse</h2>
+<p>Cada fila de cada tabla lleva una etiqueta invisible: el <code>tenant_id</code> («a qué empresa pertenece»). Y la separación se hace <strong>dos veces</strong>:</p>
+<div class="module-grid">
+  <div class="module-card"><div class="que">Barrera 1</div><h4>En el programa</h4>Toda consulta filtra por la empresa de quien está conectado. Es lo normal en cualquier aplicación.</div>
+  <div class="module-card"><div class="que">Barrera 2</div><h4>En la base de datos</h4>Con <strong>Row Level Security</strong>, PostgreSQL <em>solo devuelve</em> filas de la empresa fijada para esa conexión. Aunque un programador se equivocara y se olvidara el filtro, la base de datos no daría datos de otra empresa.</div>
+  <div class="module-card"><div class="que">Detalle</div><h4>Sin «llave maestra»</h4>La aplicación se conecta con un usuario de base de datos <strong>sin permiso para saltarse</strong> esa regla. Solo el usuario de las migraciones (que no atiende visitas) es el dueño de las tablas.</div>
+</div>
+<div class="analogia">en un hotel, la recepción (barrera 1) solo te da la llave de tu habitación. Pero además cada puerta (barrera 2) solo abre con tu llave: aunque en recepción se equivocaran, la puerta de al lado no se abriría.</div>
+<p>Esto se ha comprobado en la revisión de seguridad del 18/10/2026: las 58 tablas de empresa tienen la regla activada y forzada, y se probó con 11 perfiles distintos intentando abrir <em>todos</em> los tickets por todas las puertas: ninguno vio lo que no le tocaba.</p>
+
+<!-- ============================================================== 7 -->
+<h2 id="roles">7. Quién ve qué (roles)</h2>
+<table>
+  <tr><th>Rol</th><th>Qué puede hacer</th></tr>
+  <tr><td><strong>Superadministrador</strong> (Masoft)</td><td>Da de alta empresas, sus dominios y planes. Ve recuentos, <strong>nunca el contenido</strong> de los tickets. Doble factor obligatorio. Entra por <code>/plataforma</code>.</td></tr>
+  <tr><td><strong>Administrador</strong></td><td>Todo dentro de su empresa: equipo, ajustes, correo, dominios, datos legales, auditoría…</td></tr>
+  <tr><td><strong>Coordinador</strong></td><td>Reparte y reasigna, ve a todo el equipo, aprueba informes, atiende escalados.</td></tr>
+  <tr><td><strong>Supervisor</strong></td><td>Lo de sus grupos; asigna a técnicos.</td></tr>
+  <tr><td><strong>Técnico</strong></td><td>Lo que tiene asignado; se puede asignar los libres.</td></tr>
+  <tr><td><strong>Administración</strong></td><td>Solo pedidos (presupuestar, comprar) y los kilómetros. Ni tickets ni agenda.</td></tr>
+  <tr><td><strong>Responsable / técnico de subcontrata</strong></td><td>Solo las asistencias de su subcontrata.</td></tr>
+  <tr><td><strong>IT interino del cliente</strong></td><td>El informático propio de una empresa cliente: consulta los tickets y el inventario de <em>su</em> empresa y añade notas. Nada más.</td></tr>
+  <tr><td><strong>Cliente (contacto)</strong></td><td>Sus solicitudes en el portal (o las de toda su empresa si se le permite). Niveles: usuario, autorizado (pide material) y directivo.</td></tr>
+</table>
+<div class="alert-warning"><strong>Importante:</strong> los permisos se comprueban <strong>en el servidor</strong>, no solo escondiendo botones. Aunque alguien escribiera a mano la dirección de una pantalla que no le toca, recibiría «Sin permiso».</div>
+
+<!-- ============================================================== 8 -->
+<h2 id="seguridad">8. La seguridad explicada</h2>
+<table>
+  <tr><th>Medida</th><th>Qué es, en llano</th><th>Contra qué protege</th></tr>
+  <tr><td><span class="param-name">bcrypt</span></td><td>Las contraseñas no se guardan, se guarda una «huella» imposible de deshacer</td><td>Que si alguien robara la base de datos no vea las contraseñas</td></tr>
+  <tr><td><span class="param-name">Bloqueo y límites</span></td><td>5 fallos bloquean 15 minutos; límite de intentos por IP</td><td>Probar contraseñas a lo loco</td></tr>
+  <tr><td><span class="param-name">Doble factor (TOTP)</span></td><td>Además de la contraseña, el código de 6 cifras del móvil</td><td>Contraseñas robadas</td></tr>
+  <tr><td><span class="param-name">HTTPS</span></td><td>Todo viaja cifrado (el candado)</td><td>Que alguien escuche en la wifi</td></tr>
+  <tr><td><span class="param-name">Cookies __Host-</span></td><td>La sesión va en una cookie que el JavaScript no puede leer y que solo vale en ese dominio</td><td>Robo de sesión</td></tr>
+  <tr><td><span class="param-name">CSRF</span></td><td>Cada formulario lleva un código secreto que comprueba el servidor</td><td>Que otra web haga clic por ti sin que lo sepas</td></tr>
+  <tr><td><span class="param-name">CSP</span></td><td>El navegador solo ejecuta nuestro JavaScript, nunca uno metido en un texto</td><td>Que un ticket con código malicioso lo ejecute</td></tr>
+  <tr><td><span class="param-name">Limpieza del HTML (nh3)</span></td><td>De los correos entrantes se quita todo lo peligroso</td><td>Correos trampa</td></tr>
+  <tr><td><span class="param-name">Cifrado de secretos (Fernet)</span></td><td>Las claves de buzones, Microsoft o Intune se guardan cifradas</td><td>Que se lean si alguien accede a la base de datos</td></tr>
+  <tr><td><span class="param-name">Auditoría</span></td><td>Registro de todo lo sensible (accesos, permisos, exportaciones…)</td><td>Saber quién hizo qué</td></tr>
+  <tr><td><span class="param-name">Puertos cerrados</span></td><td>La base de datos y Redis no salen a internet</td><td>Ataques directos a la base de datos</td></tr>
+</table>
+<div class="alert-success"><strong>Revisión del 18/10/2026:</strong> se encontró y se corrigió un fallo que podía dejar el servidor sin conexiones a la base de datos si alguien pedía muchas páginas prohibidas seguidas (versión 0.19.3). Las librerías se revisaron con <em>pip-audit</em>: ninguna vulnerabilidad conocida.</div>
+
+<!-- ============================================================== 9 -->
+<h2 id="datos">9. Los datos por dentro</h2>
+<p>Las tablas más importantes, para que sepas de qué hablas:</p>
+<table>
+  <tr><th>Tabla</th><th>Qué guarda</th></tr>
+  <tr><td><code>tenants</code></td><td>Las empresas de soporte (Masoft Pruebas, etc.)</td></tr>
+  <tr><td><code>dominios</code></td><td>Las direcciones web de cada empresa</td></tr>
+  <tr><td><code>usuarios</code></td><td>Todas las personas que entran (equipo, subcontratas, clientes con portal)</td></tr>
+  <tr><td><code>empresas</code> / <code>contactos</code></td><td>Los clientes y sus personas</td></tr>
+  <tr><td><code>tickets</code> / <code>mensajes</code> / <code>adjuntos</code></td><td>Las incidencias, su conversación y sus archivos</td></tr>
+  <tr><td><code>registros_tiempo</code> / <code>cronometros</code></td><td>El tiempo trabajado en cada ticket</td></tr>
+  <tr><td><code>asistencias</code></td><td>Las visitas presenciales o remotas, con su parte firmado y kilómetros</td></tr>
+  <tr><td><code>equipos</code> / <code>pedidos</code></td><td>El inventario de los clientes y el material pedido</td></tr>
+  <tr><td><code>articulos_conocimiento</code></td><td>La base de conocimiento (solución interna y a mostrar)</td></tr>
+  <tr><td><code>fichajes</code></td><td>El registro de jornada (no se puede modificar ni borrar desde la app)</td></tr>
+  <tr><td><code>auditoria</code></td><td>El registro de acciones sensibles</td></tr>
+</table>
+<div class="alert-info"><strong>Cosas que no se pueden borrar a propósito:</strong> los fichajes (obligación legal) y los avisos de conflicto con clientes. La base de datos le quita a la aplicación el permiso de borrarlos.</div>
+
+<!-- ============================================================== 10 -->
+<h2 id="movil">10. La app del móvil</h2>
+<p>Es una app <strong>Android nativa</strong> escrita en <strong>Kotlin</strong> con <strong>Jetpack Compose</strong>. No está en Google Play: se descarga desde el perfil de cada técnico en la web.</p>
+<div class="flow">
+  <div class="flow-step">El técnico abre su perfil en la web</div>
+  <div class="flow-step">Aparece un código QR (vale 10 minutos y una sola vez)</div>
+  <div class="flow-step">Lo escanea con la app</div>
+  <div class="flow-step">El servidor le da un «pase» para ese móvil</div>
+</div>
+<p>Ese pase (un <em>token</em>) se guarda en el móvil; en el servidor solo se guarda su huella. Se puede <strong>revocar</strong> en cualquier momento (móvil perdido). La app habla con el servidor por la <strong>API</strong> <code>/api/v1</code> y puede trabajar sin conexión y sincronizar después. La app <strong>no guarda la ubicación</strong> del técnico (lo exige la normativa laboral).</p>
+
+<!-- ============================================================== 11 -->
+<h2 id="correo">11. El correo</h2>
+<p>Cada empresa conecta su <strong>buzón de soporte</strong> de dos formas posibles:</p>
+<ul>
+  <li><strong>Microsoft 365</strong> (por Graph, la API de Microsoft), o</li>
+  <li><strong>IMAP/SMTP</strong>: cualquier otro proveedor (Arsys, Gmail, IONOS…).</li>
+</ul>
+<p>Los «trabajos» leen el buzón: si el remitente es conocido y el asunto lleva el número del ticket (<code>[#125]</code>), se añade como respuesta; si es nuevo, se crea un ticket. Si el remitente <strong>no es conocido</strong>, va a <strong>«Por revisar»</strong> y una persona decide (así un correo falso o una cuenta robada no abre tickets en nombre de nadie). Los correos salen desde una cola que reintenta si hay fallos.</p>
+
+<!-- ============================================================== 12 -->
+<h2 id="microsoft">12. Microsoft 365 y compañía</h2>
+<table>
+  <tr><th>Integración</th><th>Qué hace</th><th>Permiso que pide (solo lectura salvo el correo)</th></tr>
+  <tr><td><strong>Entrar con Microsoft</strong> (Entra ID)</td><td>El equipo entra con su cuenta de trabajo</td><td>Inicio de sesión estándar (OpenID)</td></tr>
+  <tr><td><strong>Buzón de Microsoft 365</strong></td><td>Leer y enviar el correo de soporte</td><td>Mail.ReadWrite y Mail.Send, limitado a ese buzón</td></tr>
+  <tr><td><strong>Intune</strong></td><td>Importar los equipos (portátiles, móviles) de un cliente al inventario</td><td>DeviceManagementManagedDevices.Read.All</td></tr>
+  <tr><td><strong>Importar de otros programas</strong></td><td>Traer empresas, contactos, tickets y artículos de Freshdesk, Zendesk, Jira, GLPI…</td><td>Archivo exportado o la clave de su API</td></tr>
+  <tr><td><strong>Asistente de IA</strong> (opcional)</td><td>Propone clasificación, resúmenes y artículos. Siempre como sugerencia, anonimizando los datos</td><td>Lo activa y elige el proveedor cada empresa</td></tr>
+</table>
+
+<!-- ============================================================== 13 -->
+<h2 id="dominios">13. Dominios y HTTPS</h2>
+<p>Cada empresa nace con su <strong>dirección automática</strong> <code>nombre.masupport.es</code> (el nombre se elige al darla de alta): funciona desde el primer momento sin tocar ningún DNS, no se quita y es la entrada que funciona siempre. Además, puede entrar por <strong>dominios suyos</strong> (por ejemplo <code>soporte.miempresa.es</code> para el equipo y <code>ayuda.miempresa.es</code> para sus usuarios; los nombres los elige ella). Para añadir uno:</p>
+<div class="flow">
+  <div class="flow-step">Administración › Dominios › añadir</div>
+  <div class="flow-step">En el DNS del dominio: un CNAME hacia masupport.es</div>
+  <div class="flow-step">(Si es una raíz nueva: también un TXT de verificación)</div>
+  <div class="flow-step">Pulsar «Comprobar»</div>
+  <div class="flow-step">Al primer acceso, Caddy pone el HTTPS</div>
+</div>
+<ul>
+  <li><strong>CNAME</strong> = «esta dirección es un alias de masupport.es»: hace que las visitas lleguen a nuestro servidor. <code>masupport.es</code> es el dominio del servicio y no es de ninguna empresa. Su DNS tiene dos registros A hacia el VPS: <code>masupport.es</code> y el comodín <code>*.masupport.es</code>, que cubre las direcciones de todas las empresas sin crear uno por cada una.</li>
+  <li><strong>TXT de verificación</strong> = una nota con un código secreto que demuestra que el dominio es tuyo. Solo hace falta la primera vez para cada raíz (si ya tienes verificado <code>soporte.masoft.es</code>, <code>clientes.masoft.es</code> se verifica solo con el CNAME).</li>
+  <li>«Comprobar» te dice exactamente qué ve en el DNS público (qué falta o qué está mal).</li>
+  <li>El primer dominio que verifica un nombre se lo queda: nadie puede «ocupar» el dominio de otro.</li>
+</ul>
+
+<!-- ============================================================== 14 -->
+<h2 id="carpetas" class="salto">14. Dónde está cada cosa</h2>
+<div class="dir-tree"><span class="folder">LAUNCHER\SCRIPTS\MASUPPORT\</span>          <span class="file">← DESARROLLO (con Git): aquí se programa</span>
+&#9500;&#9472;&#9472; <span class="folder">servidor\</span>                       <span class="file">la aplicación (Python)</span>
+&#9474;   &#9500;&#9472;&#9472; <span class="folder">app\</span>                        <span class="file">rutas, servicios, plantillas, modelos, permisos</span>
+&#9474;   &#9500;&#9472;&#9472; <span class="folder">migrations\</span>                 <span class="file">cambios numerados de la base de datos (0001…0028)</span>
+&#9474;   &#9500;&#9472;&#9472; <span class="folder">scripts\</span>                    <span class="file">demo, reiniciar demo, crear superadmin, restaurar admin…</span>
+&#9474;   &#9500;&#9472;&#9472; <span class="folder">tests\</span>                      <span class="file">las 183 pruebas automáticas</span>
+&#9474;   &#9500;&#9472;&#9472; <span class="highlight-file">Dockerfile</span>                  <span class="file">cómo se construye la caja de la aplicación</span>
+&#9474;   &#9500;&#9472;&#9472; <span class="highlight-file">requirements.txt</span>            <span class="file">qué librerías necesita</span>
+&#9474;   &#9492;&#9472;&#9472; <span class="highlight-file">constraints.txt</span>             <span class="file">sus versiones exactas probadas</span>
+&#9500;&#9472;&#9472; <span class="folder">ANDROID\</span>                        <span class="file">la app móvil (Kotlin)</span>
+&#9500;&#9472;&#9472; <span class="folder">despliegue\</span>                     <span class="file">lo que se usa en el VPS</span>
+&#9474;   &#9500;&#9472;&#9472; <span class="highlight-file">docker-compose.yml</span>          <span class="file">qué cajas arrancar</span>
+&#9474;   &#9500;&#9472;&#9472; <span class="highlight-file">Caddyfile</span>                   <span class="file">el portero y el HTTPS</span>
+&#9474;   &#9492;&#9472;&#9472; <span class="file">instalar.sh · copias.sh · restaurar.sh · reiniciar_demo.sh</span>
+&#9500;&#9472;&#9472; <span class="folder">paquete\</span> / <span class="folder">INSTALL\</span>              <span class="file">instalar desde cero en cualquier Linux (o Windows con WSL2)</span>
+&#9500;&#9472;&#9472; <span class="folder">docs\legal\</span>                     <span class="file">contrato de encargo, registro de actividades, privacidad</span>
+&#9500;&#9472;&#9472; <span class="file">manual_*.html · ficha_MASupport.html · GUIATONTOS.html</span>
+&#9492;&#9472;&#9472; <span class="file">*.bat</span>                           <span class="file">los scripts de doble clic</span>
+
+<span class="folder">_TEMP\MASupport\</span>                    <span class="file">← PRUEBAS: copia que se actualiza desde desarrollo; desde aquí se sube</span></div>
+
+<!-- ============================================================== 15 -->
+<h2 id="scripts">15. Los scripts (.bat y .sh)</h2>
+<p>Los <strong>.bat</strong> se lanzan con doble clic en Windows (desde <code>_TEMP\MASupport</code>). Se conectan al VPS por <strong>SSH</strong> (una conexión segura de consola) y piden la contraseña de <em>root</em>.</p>
+<table>
+  <tr><th>Script</th><th>Qué hace</th><th>Cuándo</th></tr>
+  <tr><td><span class="param-name">SUBIR_AL_SERVIDOR.bat</span></td><td>Empaqueta la aplicación, la sube, reconstruye las cajas y aplica las migraciones</td><td><span class="badge badge-required">Cada versión nueva</span></td></tr>
+  <tr><td><span class="param-name">REINICIAR_DEMO.bat</span></td><td>Copia de seguridad, borra los datos de la empresa de pruebas y carga una demo completa con prueba1…prueba19. Pide escribir el nombre de la empresa</td><td><span class="badge badge-optional">Para enseñarlo limpio</span></td></tr>
+  <tr><td><span class="param-name">CARGAR_DEMO.bat</span></td><td>Carga la demo en una empresa que ya existe (la de su tipo: multiempresa o IT interno) o crea una NUEVA (nombre, una palabra para su dirección <code>palabra.masupport.es</code> y tipo). Hace copia antes; por defecto conserva las cuentas de acceso</td><td><span class="badge badge-optional">Para enseñarlo</span></td></tr>
+  <tr><td><span class="param-name">CORREO_PLATAFORMA.bat</span></td><td>Configura el correo de la plataforma (con él salen las invitaciones de las empresas nuevas, que aún no tienen buzón). Pregunta servidor, puerto, usuario, contraseña y remitente, y envía un correo de prueba; si falla, deja todo como estaba</td><td><span class="badge badge-default">Una vez</span></td></tr>
+  <tr><td><span class="param-name">CARGAR_CONOCIMIENTO.bat</span></td><td>Carga la base de conocimiento inicial en una empresa</td><td><span class="badge badge-default">Una vez por empresa</span></td></tr>
+  <tr><td><span class="param-name">CREAR_SUPERADMIN.bat</span></td><td>Crea el superadministrador de la plataforma</td><td><span class="badge badge-default">Una vez</span></td></tr>
+  <tr><td><span class="param-name">RESTAURAR_ADMIN.bat</span></td><td>Devuelve el rol de administrador si una empresa se queda sin ninguno</td><td><span class="badge badge-default">Emergencias</span></td></tr>
+</table>
+<p>Ejemplo de lo que hace por dentro <code>REINICIAR_DEMO.bat</code> (no hace falta escribirlo, el .bat lo hace solo):</p>
+<pre><code><span class="comment"># se conecta al servidor y lanza el script del VPS</span>
+<span class="cmd">ssh</span> <span class="param">-t</span> root@203.0.113.10 <span class="string">"bash /opt/masupport/despliegue/reiniciar_demo.sh soporte.masoft.es"</span>
+<span class="comment"># que a su vez: 1) hace la copia cifrada  2) borra  3) recarga la demo</span>
+<span class="cmd">bash</span> ./copias.sh
+<span class="cmd">docker compose</span> <span class="param">-p</span> masupport run <span class="param">--rm</span> migrar python <span class="param">-m</span> scripts.reiniciar_demo soporte.masoft.es</code></pre>
+
+<!-- ============================================================== 16 -->
+<h2 id="flujo">16. Cómo se trabaja</h2>
+<div class="flow">
+  <div class="flow-step">Se programa en DESARROLLO</div>
+  <div class="flow-step">Pruebas automáticas (183)</div>
+  <div class="flow-step">Revisión en navegador real (escritorio, portátil y móvil)</div>
+  <div class="flow-step">Commit en Git + versión nueva</div>
+  <div class="flow-step">Se baja a PRUEBAS (_TEMP)</div>
+  <div class="flow-step">SUBIR_AL_SERVIDOR.bat</div>
+</div>
+<ul>
+  <li><strong>Git</strong> es el «historial con máquina del tiempo»: cada cambio queda guardado con su explicación y se puede volver atrás. Es también nuestra copia de seguridad del código.</li>
+  <li>Las <strong>ramas</strong> permiten preparar algo grande sin tocar lo que funciona (así se preparó «IT interno», que ya está en la rama principal).</li>
+  <li>Cada cambio sube el <strong>número de versión</strong> (0.19.5 → 0.19.6…), y se ve en la web, en los manuales y en la ficha.</li>
+</ul>
+
+<!-- ============================================================== 17 -->
+<h2 id="pruebas">17. Las pruebas automáticas</h2>
+<p>Son pequeños programas que <strong>usan la aplicación como lo haría una persona</strong> (entran, pulsan, rellenan formularios) y comprueban que el resultado es el esperado. Se lanzan con <strong>pytest</strong> contra un PostgreSQL de verdad metido en Docker en nuestro ordenador.</p>
+<p>Ejemplos de lo que comprueban: que un técnico no ve tickets de otro, que un cliente no ve los de otra empresa, que el parte firmado no se puede cambiar, que reasignar conserva el tiempo de cada técnico, que una página de error no deja conexiones abiertas…</p>
+<pre><code><span class="comment"># así se lanzan (en desarrollo)</span>
+<span class="cmd">python</span> <span class="param">-m</span> pytest <span class="param">-q</span>
+<span class="string">183 passed in 10 min</span></code></pre>
+<div class="alert-info">Cuando se arregla un fallo, se añade su prueba: así no vuelve a aparecer sin que nos enteremos.</div>
+
+<!-- ============================================================== 18 -->
+<h2 id="copias">18. Copias y recuperación</h2>
+<ul>
+  <li>Cada día se hace una <strong>copia de la base de datos y de los archivos</strong>, <strong>cifrada con <em>age</em></strong>. La clave para descifrarla <strong>no está en el servidor</strong> (si alguien entrara, no podría leer las copias).</li>
+  <li>Se guardan <strong>14 días</strong> en <code>/var/backups/masupport</code> y opcionalmente se suben fuera (por ejemplo a OneDrive).</li>
+  <li><code>restaurar.sh</code> vuelve a dejarlo todo como estaba en una copia.</li>
+</ul>
+<div class="alert-danger"><strong>Ojo:</strong> las copias solo se hacen si el archivo <code>.env</code> del servidor tiene la clave pública <code>COPIAS_CLAVE_PUBLICA</code>. Sin ella, por seguridad, no se hacen (nunca se guardan sin cifrar). Para ponerla: doble clic en <code>CLAVE_COPIAS.bat</code> en tu PC; crea la clave privada en tu PC (guárdala en dos sitios: sin ella no se puede recuperar ninguna copia), pone la pública en el servidor y hace una copia de prueba.</div>
+
+<!-- ============================================================== 19 -->
+<h2 id="normativa">19. Normativa (RGPD y demás)</h2>
+<table>
+  <tr><th>Ley</th><th>Cómo nos afecta</th></tr>
+  <tr><td><strong>RGPD</strong></td><td>Masoft es <em>encargado del tratamiento</em> de cada empresa (art. 28): contrato de encargo, medidas de seguridad (art. 32), aviso de brechas (art. 33)</td></tr>
+  <tr><td><strong>LOPDGDD</strong></td><td>Información por capas, bloqueo de datos al suprimir (art. 32), desconexión digital (art. 88), sin geolocalización (art. 90)</td></tr>
+  <tr><td><strong>LSSI</strong></td><td>Aviso legal de cada empresa; solo cookies técnicas (no hace falta banner de consentimiento)</td></tr>
+  <tr><td><strong>eIDAS</strong></td><td>La firma en pantalla del parte es firma electrónica simple: vale como prueba. Se guarda con huella y no se puede cambiar</td></tr>
+  <tr><td><strong>Estatuto de los Trabajadores</strong></td><td>Registro de jornada (art. 34.9) y control laboral con respeto (art. 20.3)</td></tr>
+</table>
+
+<!-- ============================================================== 20 -->
+<h2 id="funciones" class="salto">20. Qué sabe hacer</h2>
+<div class="feature-list">
+  <div class="feature-item"><div class="feature-icon">&#127915;</div><div class="feature-text"><strong>Tickets completos</strong><span>Portal, correo, teléfono; plazos, estados, tipos, categorías, copias, fusionar, escalar.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128101;</div><div class="feature-text"><strong>Reparto por jerarquía</strong><span>Se pulsa sobre el nombre y se reasigna; cada técnico conserva su tiempo.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#9201;</div><div class="feature-text"><strong>Tiempo</strong><span>Cronómetros, «Mi tiempo», bolsas de horas y control horario.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128663;</div><div class="feature-text"><strong>Asistencias</strong><span>Visitas con parte firmado en pantalla, kilómetros y PDF.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128187;</div><div class="feature-text"><strong>Gestión IT</strong><span>Inventario, configuraciones con plantillas, cambios de equipo, pedidos sin importes.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128218;</div><div class="feature-text"><strong>Conocimiento</strong><span>Cada artículo con solución interna y otra para el cliente; se le sugiere al escribir.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128202;</div><div class="feature-text"><strong>Estadísticas e informes</strong><span>Por técnico y por empresa; informes PDF siempre con aprobación.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128196;</div><div class="feature-text"><strong>Documentación al personal</strong><span>Nóminas y avisos con acuse de lectura.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128241;</div><div class="feature-text"><strong>App Android</strong><span>Para técnicos, vinculada por QR.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#127760;</div><div class="feature-text"><strong>Dominio propio</strong><span>Cada empresa con su dirección y HTTPS automático.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128274;</div><div class="feature-text"><strong>Seguridad de verdad</strong><span>Aislamiento en la base de datos, doble factor, auditoría, copias cifradas.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#127976;</div><div class="feature-text"><strong>IT interno</strong><span>Para el IT de una sola organización: sedes en toda la estructura (cada técnico con las suyas), inventario Sede › Departamento › Empleado, cuentas de los empleados, bóveda de contraseñas cifrada, etiquetas QR, actas firmadas y licencias con avisos.</span></div></div>
+</div>
+
+<!-- ============================================================== 21 -->
+<h2 id="preguntas">21. Preguntas que te harán (y qué contestar)</h2>
+<table>
+  <tr><th>Pregunta</th><th>Respuesta corta</th></tr>
+  <tr><td>¿Dónde están los datos?</td><td>En nuestro servidor de Arsys, en España/UE. No se usan servicios de terceros salvo los que active cada empresa (Microsoft 365, IA).</td></tr>
+  <tr><td>¿Puede otra empresa ver mis tickets?</td><td>No. Separación doble: en el programa y en la propia base de datos (seguridad por filas), comprobada con pruebas.</td></tr>
+  <tr><td>¿Y Masoft puede leerlos?</td><td>El panel de plataforma solo enseña recuentos. Técnicamente el administrador del servidor tiene acceso, como en cualquier servicio en la nube; por eso hay contrato de encargo (RGPD art. 28) y auditoría.</td></tr>
+  <tr><td>¿Qué pasa si se cae el servidor?</td><td>Las cajas se reinician solas; hay copias diarias cifradas y un script para restaurar.</td></tr>
+  <tr><td>¿Funciona en el móvil?</td><td>La web se adapta al móvil; los técnicos tienen además una app Android.</td></tr>
+  <tr><td>¿Se puede importar de Freshdesk o Zendesk?</td><td>Sí: por archivo exportado o conectando con su API.</td></tr>
+  <tr><td>¿Entra con Microsoft?</td><td>Sí, con Entra ID; y el correo de soporte puede ser de Microsoft 365.</td></tr>
+  <tr><td>¿Factura?</td><td>No, a propósito: MASupport da tiempos, partes e informes; la facturación se hace en el programa de cada empresa. No guarda importes.</td></tr>
+  <tr><td>¿En qué está hecho?</td><td>Python con FastAPI, PostgreSQL, Docker; la app en Kotlin. Todo software libre y estándar.</td></tr>
+  <tr><td>¿Se puede instalar en el servidor del cliente?</td><td>Sí: hay un paquete de instalación para cualquier Linux, incluso sin internet.</td></tr>
+</table>
+
+<!-- ============================================================== 22 -->
+<h2 id="problemas">22. Si algo falla</h2>
+<table>
+  <tr><th>Problema</th><th>Causa probable</th><th>Solución</th></tr>
+  <tr><td>Un dominio nuevo sigue «Pendiente»</td><td>Los registros DNS no están creados o no se han publicado</td><td>Pulsa «Comprobar»: dice qué ve y qué falta. En Arsys, el nombre se escribe sin la raíz (<code>clientes</code>, no <code>clientes.masoft.es</code>)</td></tr>
+  <tr><td>La app del móvil pide el doble factor</td><td>Esa cuenta lo tiene configurado</td><td>Administración › Doble factor › Quitar (o la persona desde su perfil)</td></tr>
+  <tr><td>Una empresa se quedó sin administrador</td><td>Alguien se quitó el rol</td><td><code>RESTAURAR_ADMIN.bat</code> o «Restaurar un administrador» en /plataforma</td></tr>
+  <tr><td>No llegan los correos</td><td>Buzón mal configurado o contraseña cambiada</td><td>Administración › Correo y Microsoft 365: revisar el buzón (muestra el último error)</td></tr>
+  <tr><td>Tras subir, algo no se ve</td><td>El navegador guarda la versión anterior</td><td>Recargar con Ctrl+F5</td></tr>
+  <tr><td>La demo está «sucia» de probar</td><td>—</td><td><code>REINICIAR_DEMO.bat</code> (la deja como nueva; pide confirmar)</td></tr>
+</table>
+
+<!-- ============================================================== 23 -->
+<h2 id="glosario">23. Glosario para no perderse</h2>
+<table>
+  <tr><th>Palabra</th><th>Qué significa</th></tr>
+  <tr><td><strong>API</strong></td><td>Una «ventanilla» para que otro programa (la app del móvil) pida y envíe datos, sin pantallas</td></tr>
+  <tr><td><strong>Backend / frontend</strong></td><td>La parte de detrás (servidor, lógica, datos) y la de delante (lo que ves en el navegador)</td></tr>
+  <tr><td><strong>Contenedor (Docker)</strong></td><td>Una caja cerrada con un programa y todo lo que necesita</td></tr>
+  <tr><td><strong>DNS</strong></td><td>La «guía telefónica» de internet: traduce nombres (soporte.masoft.es) a direcciones IP</td></tr>
+  <tr><td><strong>CNAME / TXT</strong></td><td>Tipos de anotación en el DNS: alias de otro nombre / nota de texto</td></tr>
+  <tr><td><strong>HTTPS / certificado</strong></td><td>Conexión cifrada / el documento que garantiza que el sitio es quien dice ser</td></tr>
+  <tr><td><strong>Migración</strong></td><td>Un cambio numerado en la estructura de la base de datos que se aplica solo</td></tr>
+  <tr><td><strong>ORM (SQLAlchemy)</strong></td><td>Traductor entre Python y la base de datos: escribimos Python y él genera el SQL</td></tr>
+  <tr><td><strong>RLS</strong></td><td>Row Level Security: la base de datos solo deja ver las filas de tu empresa</td></tr>
+  <tr><td><strong>Tenant</strong></td><td>«Inquilino»: cada empresa de soporte dentro de la plataforma</td></tr>
+  <tr><td><strong>Token</strong></td><td>Un pase digital (como una pulsera de un festival) que demuestra quién eres</td></tr>
+  <tr><td><strong>TOTP / doble factor</strong></td><td>El código de 6 cifras que cambia cada 30 segundos en la app del móvil</td></tr>
+  <tr><td><strong>CSRF / CSP</strong></td><td>Protecciones del navegador contra clics falsos y código malicioso</td></tr>
+  <tr><td><strong>VPS</strong></td><td>Servidor privado virtual: un ordenador alquilado en un centro de datos</td></tr>
+  <tr><td><strong>SSH</strong></td><td>Conexión segura por consola para manejar el servidor a distancia</td></tr>
+  <tr><td><strong>Git / commit / rama</strong></td><td>El historial del código / un punto guardado / una línea de trabajo paralela</td></tr>
+  <tr><td><strong>SLA</strong></td><td>Los plazos comprometidos para responder y resolver</td></tr>
+</table>
+
+<!-- ============================================================== 24 -->
+<h2 id="aviso">24. Aviso legal</h2>
+<div class="alert-warning"><strong>Documento de apoyo interno.</strong> Esta guía resume cómo está construido MASupport a fecha de la versión 0.19.6 para facilitar su presentación. No sustituye a los manuales técnicos ni al asesoramiento jurídico.</div>
+<div class="card">
+  <div class="card-header">Limitaciones</div>
+  <ul>
+    <li>Las referencias legales son un resumen; el detalle y las fuentes están en el <code>CLAUDE.md</code> del proyecto y en <code>docs/legal</code> (borradores pendientes de revisión jurídica).</li>
+    <li>Las cifras (pruebas, tablas, migraciones) corresponden a la versión 0.19.6 y cambian con cada versión.</li>
+    <li>La bóveda de contraseñas solo se abre con su frase: si se pierde, no se puede recuperar nada (ni el servidor ni las copias pueden abrirla).</li>
+  </ul>
+</div>
+
+<footer>MASupport · Guía explicada · versión 0.19.6 · actualizada el 18/10/2026 · Desarrollado por <a href="https://masoft.es">Masoft.es</a></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,46 @@
+{% from "_macros.html" import icono, avatar %}<!DOCTYPE html>
+<html lang="es" data-tema="{{ 'oscuro' if request and request.cookies.get('mas_tema') == 'oscuro' else 'claro' }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf" content="{{ csrf }}">
+{% if inactividad and inactividad[0] %}<meta name="inactividad" content="{{ inactividad[0] }},{{ inactividad[1] }}">{% endif %}
+<meta name="htmx-config" content='{"includeIndicatorStyles": false, "allowEval": false, "allowScriptTags": false}'>
+<title>{% block titulo %}Soporte{% endblock %} · {{ tenant.nombre }}</title>
+<link rel="icon" href="{{ estatico('favicon.svg') }}" type="image/svg+xml">
+<link rel="stylesheet" href="{{ estatico('masupport.css') }}">
+<link rel="stylesheet" href="/marca.css?v={{ tenant.color|replace('#', '') }}">
+<script src="{{ estatico('htmx.min.js') }}" defer></script>
+<script src="{{ estatico('masupport.js') }}" defer></script>
+</head>
+<body>
+<header class="portal-cab"><div class="dentro relativo">
+  <a class="nombre enlace-blanco-sin" href="/portal">{% if tenant.logo_ruta %}<img src="/marca/logo" alt="">{% endif %}<span>{{ tenant.nombre }}</span></a>
+  <nav id="nav-portal">
+    {% set r = request.url.path %}
+    <a href="/portal" class="{{ 'activo' if r == '/portal' or r.startswith('/portal/tickets') }}">Mis solicitudes</a>
+    <a href="/portal/nuevo" class="{{ 'activo' if r == '/portal/nuevo' }}">Nueva solicitud</a>
+    {% if puede_pedir(sesion) %}
+    <a href="/portal/pedidos" class="{{ 'activo' if r.startswith('/portal/pedidos') }}">Pedidos</a>
+    <a href="/portal/equipos" class="{{ 'activo' if r.startswith('/portal/equipos') }}">Equipos</a>
+    {% endif %}
+    <a href="/portal/ayuda" class="{{ 'activo' if r.startswith('/portal/ayuda') }}">Ayuda</a>
+    <a href="/perfil" class="{{ 'activo' if r.startswith('/perfil') }}">Mi cuenta</a>
+  </nav>
+  <span class="espacio"></span>
+  <button class="boton-icono solo-movil enlace-blanco-sin" data-alternar="nav-portal" data-clase="abierto" aria-label="Menú">{{ icono("menu") }}</button>
+  <span class="ocultar-movil">{{ sesion.usuario.nombre }}</span>
+  <button class="boton-icono boton-tema enlace-blanco-sin" type="button" data-tema-alternar aria-label="Cambiar entre tema claro y oscuro" title="Tema claro / oscuro"><span class="tema-luna">{{ icono("luna") }}</span><span class="tema-sol">{{ icono("sol") }}</span></button>
+  <form method="post" action="/salir" class="enlinea"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton-icono enlace-blanco-sin" aria-label="Cerrar sesión" title="Cerrar sesión">{{ icono("salir") }}</button></form>
+</div></header>
+<main class="portal-cuerpo">
+  {% include "_mensajes.html" %}
+  {% block contenido %}{% endblock %}
+</main>
+<footer class="pie">{{ tenant.nombre }} · <a href="/legal/aviso">Aviso legal</a> · <a href="/legal/privacidad">Privacidad</a> · <a href="/legal/cookies">Cookies</a> · MASupport por <a href="https://masoft.es" target="_blank" rel="noopener">Masoft.es</a></footer>
+<dialog id="dialogo-confirmar">
+  <div class="cuerpo"><p data-texto></p></div>
+  <div class="acciones"><button class="boton" data-cancelar type="button">Cancelar</button><button class="boton primario" data-ok type="button">Aceptar</button></div>
+</dialog>
+</body>
+</html>

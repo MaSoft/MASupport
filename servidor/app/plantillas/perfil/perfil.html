@@ -1,0 +1,135 @@
+{% extends base %}
+{% from "_macros.html" import icono, avatar %}
+{% block titulo %}Mi perfil{% endblock %}
+{% block contenido %}
+{% set u = sesion.usuario %}
+<div class="titulo-pagina"><div><h1>Mi perfil</h1><div class="sub">{{ u.email }} · {{ NOMBRES_ROL.get(u.rol, u.rol) }}</div></div></div>
+<div class="rejilla d2">
+  <section class="tarjeta">
+    <div class="cab"><h2>Mis datos</h2></div>
+    <form class="cuerpo" method="post" action="/perfil/datos">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <div class="campo"><label for="nombre">Nombre</label><input id="nombre" name="nombre" value="{{ u.nombre }}" required maxlength="120"></div>
+      <div class="campo"><label for="telefono">Teléfono</label><input id="telefono" name="telefono" type="tel" value="{{ u.telefono }}" maxlength="40"></div>
+      <div class="acciones"><a class="boton fantasma" href="/perfil/mis-datos">{{ icono("descargar", "p") }} Descargar mis datos</a><button class="boton primario">Guardar</button></div>
+    </form>
+    {% if not sesion.cliente %}
+    <div class="cuerpo borde-arriba">
+      <div class="fila foto-perfil">
+        {% if u.foto_ruta %}<img src="/equipo/foto/{{ u.id }}?v={{ u.foto_ruta[-16:-4] }}" alt="Tu foto" class="foto-grande">{% else %}<span class="foto-grande vacia">{{ avatar(u.nombre) }}</span>{% endif %}
+        <div class="crece">
+          <strong>Foto de perfil</strong>
+          {% if u.foto_pendiente_ruta %}<div class="fila mt-p"><img src="/equipo/foto/{{ u.id }}/pendiente?v={{ u.foto_pendiente_ruta[-16:-4] }}" alt="Foto pendiente" class="avatar"><span class="chip a-propuesta">Pendiente de aceptar</span></div>
+          {% else %}<div class="mudo peq">La acepta coordinación o tu supervisor antes de que se vea.</div>{% endif %}
+          <form method="post" action="/perfil/foto" enctype="multipart/form-data" class="mt-p"><input type="hidden" name="csrf" value="{{ csrf }}">
+            <div class="fila nowrap"><label class="boton p">{{ icono("clip", "p") }} Elegir foto<input type="file" name="foto" accept="image/jpeg,image/png,image/webp" required class="sr" data-muestra-nombre="foto-nombre"></label>
+              <span id="foto-nombre" class="mudo peq linea">Ninguna elegida</span></div>
+            <div class="fila mt-p"><button class="boton p primario">{{ icono("subir", "p") }} Enviar</button></div></form>
+          {% if u.foto_ruta or u.foto_pendiente_ruta %}<form method="post" action="/perfil/foto/quitar" class="mt-p"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton p">Quitar mi foto</button></form>{% endif %}
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </section>
+
+  <section class="tarjeta">
+    <div class="cab"><h2>Seguridad</h2></div>
+    <div class="cuerpo">
+      <div class="fila entre mb">
+        <div class="crece"><strong>Doble factor</strong><div class="mudo peq">Código del móvil además de la contraseña</div></div>
+        {% if u.totp_activo %}<span class="chip ok">Activado</span>{% else %}<span class="chip gris">Desactivado</span>{% endif %}
+        <a class="boton p" href="/perfil/doble-factor">{{ "Gestionar" if u.totp_activo else "Activar" }}</a>
+      </div>
+      <details>
+        <summary class="enlace-boton">Cambiar la contraseña</summary>
+        <form method="post" action="/perfil/clave" class="mt-p">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          {% if u.password_hash %}<div class="campo"><label for="actual">Contraseña actual</label><input id="actual" type="password" name="actual" autocomplete="current-password" required></div>{% endif %}
+          <div class="campos d2">
+            <div class="campo"><label for="c1">Nueva</label><input id="c1" type="password" name="clave" autocomplete="new-password" minlength="12" required></div>
+            <div class="campo"><label for="c2">Repítela</label><input id="c2" type="password" name="clave2" autocomplete="new-password" minlength="12" required></div>
+          </div>
+          <div class="acciones"><button class="boton primario">Cambiar</button></div>
+        </form>
+      </details>
+      <div class="fila entre mt">
+        <div class="crece"><strong>Cuenta de Microsoft</strong><div class="mudo peq">{{ "Vinculada" if u.ms_oid else "Para entrar con Microsoft" }}</div></div>
+        {% if u.ms_oid %}
+          <form method="post" action="/perfil/microsoft/desvincular" class="enlinea"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton p peligro">{{ icono("x", "p") }} Desvincular</button></form>
+        {% else %}<a class="boton p" href="/perfil/microsoft/vincular">Vincular</a>{% endif %}
+      </div>
+      <form method="post" action="/perfil/cerrar-sesiones" class="mt" data-confirmar="Se cerrará tu sesión en todos los navegadores (y dejarán de ser de confianza): tendrás que volver a entrar con el código." data-boton="Cerrar todas">
+        <input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton p">Cerrar todas mis sesiones</button>
+      </form>
+    </div>
+  </section>
+
+  {% if not sesion.cliente %}
+  <section class="tarjeta">
+    <div class="cab"><h2>Avisos y horario</h2></div>
+    <form class="cuerpo" method="post" action="/perfil/avisos">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label class="casilla"><input type="checkbox" name="avisos_correo" value="1" {{ "checked" if u.avisos_correo }}><span>Recibir los avisos también por correo</span></label>
+      <div class="campo"><label for="ntfy">Tema de NTFY (avisos en el móvil)</label><input id="ntfy" name="ntfy_tema" value="{{ u.ntfy_tema }}" maxlength="80" placeholder="Opcional">
+        <span class="ayuda">Si usas la app NTFY, escribe el tema al que estás suscrito.</span></div>
+      {% if sesion.staff %}<label class="casilla"><input type="checkbox" name="disponible" value="1" {{ "checked" if u.disponible }}><span>Disponible para el reparto automático de tickets</span></label>{% endif %}
+      <div class="alerta info">{{ icono("info") }}<div>Fuera de tu horario no te llegan correos ni avisos al móvil: se guardan y salen al empezar tu siguiente jornada (derecho a la desconexión digital).</div></div>
+      <label class="casilla"><input type="checkbox" name="urgentes_fuera_horario" value="1" {{ "checked" if u.urgentes_fuera_horario }}><span>Aun así, quiero recibir lo <strong>urgente</strong> fuera de horario</span></label>
+      <label class="casilla"><input type="checkbox" name="horario_propio" value="1" {{ "checked" if horario_propio }}><span>Usar un horario propio (si no, el de la empresa)</span></label>
+      <div class="fila">{% for d in DIAS %}<label class="casilla"><input type="checkbox" name="dias" value="{{ loop.index0 }}" {{ "checked" if loop.index0 in horario.dias }}><span>{{ d[:3] }}</span></label>{% endfor %}</div>
+      <div class="campos d2">
+        <div class="campo"><label for="ini">Entrada</label><input id="ini" type="time" name="inicio" value="{{ horario.inicio }}"></div>
+        <div class="campo"><label for="fin">Salida</label><input id="fin" type="time" name="fin" value="{{ horario.fin }}"></div>
+      </div>
+      <div class="acciones"><button class="boton primario">Guardar</button></div>
+    </form>
+  </section>
+
+  {% if usa_app %}
+  <section class="tarjeta" id="instalar-app">
+    <div class="cab"><h2>{{ icono("movil", "p") }} Instalar la app en el móvil</h2>
+      {% if app_movil %}<a class="boton p primario" href="/perfil/app.apk" download>{{ icono("descargar", "p") }} Descargar</a>{% endif %}</div>
+    <div class="cuerpo">
+      {% if app_movil %}
+      <div class="instalar-app">
+        <figure class="qr-apk"><img src="{{ qr_apk }}" alt="Código QR para descargar la app en el móvil" width="180" height="180">
+          <figcaption class="mudo peq">Escanéalo con la cámara del móvil (vale 30 minutos)</figcaption></figure>
+        <div class="crece">
+          <p class="peq mudo">MASupport {{ app_movil.version }} para Android 8.0 o posterior · {{ app_movil.mb }} MB · no está en Google Play: es la app de tu empresa. No hay versión para iPhone.</p>
+          <ol class="pasos-app">
+            <li><strong>Descárgala en el móvil:</strong> escanea el código con la cámara y abre el enlace (o entra en esta página desde el móvil y pulsa «Descargar»).</li>
+            <li><strong>Abre el archivo descargado</strong> desde el aviso de descarga o desde la app «Archivos» › «Descargas».</li>
+            <li><strong>Permite instalar apps de origen desconocido</strong> si el móvil lo pide: pulsa «Ajustes», activa «Permitir de esta fuente» para el navegador o la app de archivos con la que la abriste y vuelve atrás. Si no sale el aviso, búscalo en Ajustes escribiendo «desconocidas» («Instalar aplicaciones desconocidas»; el nombre cambia un poco según la marca).</li>
+            <li><strong>Pulsa «Instalar».</strong> Si Google Play Protect avisa de que no reconoce la app, pulsa «Más detalles» › «Instalar de todas formas».</li>
+            <li><strong>Vincúlala:</strong> abre MASupport en el móvil y escanea el código de «Vincular un móvil» (más abajo).</li>
+            <li>Cuando termines, puedes quitar de nuevo el permiso de origen desconocido. Para instalar una versión nueva de la app tendrás que darlo otra vez un momento.</li>
+          </ol>
+          <details class="mt-p"><summary class="peq">Comprobar que el archivo es el original</summary>
+            <p class="peq mudo partir">Huella SHA-256: <code>{{ app_movil.sha256 }}</code></p></details>
+        </div>
+      </div>
+      {% else %}
+      <div class="alerta info">{{ icono("info") }}<div>La app aún no está disponible para descargar en este servidor. Pídesela a tu administrador.</div></div>
+      {% endif %}
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="tarjeta">
+    <div class="cab"><h2>Aplicación móvil</h2>
+      <form method="post" action="/perfil/movil/vincular" class="enlinea"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton p primario">{{ icono("qr", "p") }} Vincular un móvil</button></form>
+    </div>
+    <div class="cuerpo sin">
+      {% if dispositivos %}
+      <ul class="lista-simple">
+        {% for d in dispositivos %}
+        <li>{{ icono("movil") }}<div class="crece"><div>{{ d.nombre }}</div><div class="mudo peq">Vinculado el {{ d.creado|fecha(request) }}{% if d.ultimo_uso %} · último uso {{ d.ultimo_uso|hace }}{% endif %}</div></div>
+          <form method="post" action="/perfil/movil/{{ d.id }}/quitar" data-confirmar="El móvil dejará de tener acceso." data-boton="Desvincular"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton p peligro" aria-label="Desvincular">{{ icono("x", "p") }}</button></form></li>
+        {% endfor %}
+      </ul>
+      {% else %}<div class="vacio">{{ icono("movil") }}<div>Ningún móvil vinculado</div></div>{% endif %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

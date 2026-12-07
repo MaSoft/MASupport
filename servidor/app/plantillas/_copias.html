@@ -1,0 +1,24 @@
+{# Tarjeta «En copia» (ficha del personal y portal). Variables: t, copias, candidatos_copia, ruta (prefijo de las acciones),
+   puede_quitar (función copia -> bool), portal (textos para el cliente) y clase_copias (orden en la ficha, opcional). #}
+{% from "_macros.html" import icono %}
+<section class="tarjeta {{ clase_copias|default('') }}" id="copias" data-apartado="copias"><div class="cab"><h3>{{ icono("usuarios", "p") }} En copia</h3>
+  <button class="boton p fantasma" type="button" data-alternar="copia-nueva">{{ icono("mas", "p") }} Añadir</button></div>
+  <div class="cuerpo sin">
+    {% if copias %}
+    <ul class="lista-simple">{% for c in copias %}
+      <li><div class="crece partir"><span>{{ c.nombre or c.email }}</span>
+          {% if c.nombre %}<div class="mudo peq">{{ c.email }}</div>{% endif %}
+          <div class="mudo peq">{% if c.contacto_id %}Contacto de la empresa{% else %}Externo, solo por correo{% endif %}</div></div>
+        {% if puede_quitar(c) %}<form method="post" action="{{ ruta }}/copias/{{ c.id }}/quitar" data-confirmar="¿Quitar a {{ c.email }} de la copia? Dejará de recibir los mensajes." data-boton="Quitar"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton p" title="Quitar de la copia" aria-label="Quitar a {{ c.email }} de la copia">{{ icono("x", "p") }}</button></form>{% endif %}
+      </li>{% endfor %}</ul>
+    {% else %}<div class="vacio peq">Nadie en copia</div>{% endif %}
+  </div>
+  <form id="copia-nueva" class="cuerpo oculto" method="post" action="{{ ruta }}/copias">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="campo"><label for="copia-email">Correo</label><input id="copia-email" name="email" type="email" required maxlength="254" list="copia-sugerencias" autocomplete="off" placeholder="nombre@empresa.com">
+      <datalist id="copia-sugerencias">{% for c in candidatos_copia %}<option value="{{ c.email }}">{{ c.nombre }}</option>{% endfor %}</datalist>
+      <span class="ayuda">{% if portal %}Un compañero de tu empresa lo verá también aquí; cualquier otra persona, solo por correo.{% else %}{{ V.un_contacto|capitalize }} {{ V.de_la_empresa }} lo ve en su portal; cualquier otro correo es externo y solo recibe los mensajes.{% endif %}</span></div>
+    <div class="campo"><label for="copia-nombre">Nombre (opcional)</label><input id="copia-nombre" name="nombre" maxlength="160"></div>
+    <div class="acciones"><button class="boton" type="button" data-alternar="copia-nueva">Cancelar</button><button class="boton primario">Poner en copia</button></div>
+  </form>
+</section>

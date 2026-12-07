@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono %}
+{% block titulo %}Cambio de equipo{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina">
+  <div class="crece"><div class="migas">{{ empresa.nombre }}{% if contacto %} · {{ "Contacto suprimido" if contacto.bloqueado_en else contacto.nombre }}{% endif %}</div>
+    <h1>Cambio de equipo</h1>
+    <div class="fila mt-p"><span class="chip {{ 'ok' if c.estado == 'terminado' else ('gris' if c.estado == 'anulado' else 'a-en_curso') }}">{{ {"abierto": "Abierto", "terminado": "Terminado", "anulado": "Anulado"}[c.estado] }}</span>
+      <span class="mudo">Abierto el {{ c.creado|fecha(request) }}</span>{% if a %}<a href="/asistencias/{{ a.numero }}">Asistencia {{ a.numero }}</a>{% endif %}</div></div>
+  {% if c.borrado_en %}<a class="boton" href="/cambios/{{ c.id }}/borrado.pdf">{{ icono("documento", "p") }} Justificante de borrado</a>{% endif %}
+</div>
+<div class="rejilla d2 mb">
+  <section class="tarjeta"><div class="cab"><h3>Sale</h3></div><div class="cuerpo">{% if sale %}<a href="/equipos/{{ sale.id }}">{{ nombre_equipo(sale) }}</a><div class="mudo peq">{{ ESTADOS_EQ[sale.estado] }}</div>{% else %}—{% endif %}</div></section>
+  <section class="tarjeta"><div class="cab"><h3>Entra</h3></div><div class="cuerpo">{% if entra %}<a href="/equipos/{{ entra.id }}">{{ nombre_equipo(entra) }}</a><div class="mudo peq">{{ ESTADOS_EQ[entra.estado] }}</div>{% else %}—{% endif %}</div></section>
+</div>
+<section class="tarjeta"><div class="cab"><h2>Pasos</h2></div><div class="cuerpo">
+  <ol class="pasos-cambio">
+    <li class="{{ 'hecho' if c.datos_copiados_en }}"><div class="crece"><strong>1. Copiar los datos al equipo nuevo</strong>
+      {% if c.datos_copiados_en %}<div class="mudo peq">{{ c.datos_copiados_por }} · {{ c.datos_copiados_en|fecha(request) }} {{ c.datos_copiados_en|hora(request) }}{% if c.datos_nota %} · {{ c.datos_nota }}{% endif %}</div>
+      {% elif puede %}<form method="post" action="/cambios/{{ c.id }}/datos" class="fila nowrap mt-p"><input type="hidden" name="csrf" value="{{ csrf }}"><input name="nota" maxlength="500" placeholder="Qué se ha copiado (opcional)" aria-label="Nota" class="crece"><button class="boton p">Hecho</button></form>{% endif %}</div></li>
+    <li class="{{ 'hecho' if c.entregado_en }}"><div class="crece"><strong>2. Entregar el equipo nuevo</strong>
+      {% if c.entregado_en %}<div class="mudo peq">{{ c.entregado_por }} · {{ c.entregado_en|fecha(request) }} {{ c.entregado_en|hora(request) }}</div>
+      {% elif puede %}<div class="mudo peq">Se marca solo al firmar el parte de la asistencia{% if not a %} (o márcalo aquí si no hay asistencia){% endif %}.</div>
+        {% if not a %}<form method="post" action="/cambios/{{ c.id }}/entregado" class="mt-p"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton p">Entregado</button></form>{% endif %}{% endif %}</div></li>
+    <li class="{{ 'hecho' if c.borrado_en }}"><div class="crece"><strong>3. Borrar los datos del equipo que sale</strong>
+      {% if c.borrado_en %}<div class="mudo peq">{{ METODOS[c.borrado_metodo] }} · {{ c.borrado_por }} · {{ c.borrado_en|fecha(request) }} {{ c.borrado_en|hora(request) }}{% if c.borrado_nota %} · {{ c.borrado_nota }}{% endif %}</div>
+      {% elif puede %}<form method="post" action="/cambios/{{ c.id }}/borrado" class="mt-p"><input type="hidden" name="csrf" value="{{ csrf }}">
+        <div class="campo"><select name="metodo" required aria-label="Método de borrado"><option value="">— Cómo se ha borrado —</option>{% for k, v in METODOS.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div>
+        <div class="fila nowrap"><input name="nota" maxlength="500" placeholder="Herramienta, observaciones (opcional)" aria-label="Observaciones" class="crece"><button class="boton p">Registrar</button></div></form>{% endif %}</div></li>
+    <li class="{{ 'hecho' if c.estado == 'terminado' }}"><div class="crece"><strong>4. Destino del equipo que sale</strong>
+      {% if c.destino %}<div class="mudo peq">{{ DESTINOS[c.destino] }}</div>
+      {% elif puede %}<form method="post" action="/cambios/{{ c.id }}/terminar" class="fila nowrap mt-p"><input type="hidden" name="csrf" value="{{ csrf }}">
+        <select name="destino" required aria-label="Destino" class="crece"><option value="">— Elige —</option>{% for k, v in DESTINOS.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select><button class="boton p primario">Terminar</button></form>{% endif %}</div></li>
+  </ol>
+</div></section>
+{% if c.estado == "abierto" and sesion.rol in ("admin", "coordinador") %}
+<div class="fila mt">
+  {% if not a and asistencias %}<form method="post" action="/cambios/{{ c.id }}/asistencia" class="fila nowrap"><input type="hidden" name="csrf" value="{{ csrf }}">
+    <select name="asistencia" aria-label="Asistencia">{% for x in asistencias %}<option value="{{ x.numero }}">Asistencia {{ x.numero }}</option>{% endfor %}</select><button class="boton p">Hacerlo en esta asistencia</button></form>{% endif %}
+  <form method="post" action="/cambios/{{ c.id }}/anular" data-confirmar="Se anulará el cambio de equipo. Los equipos se quedan como están." data-boton="Anular"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton p peligro">{{ icono("x", "p") }} Anular el cambio</button></form>
+</div>
+{% endif %}
+{% endblock %}

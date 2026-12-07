@@ -1,0 +1,32 @@
+{% extends "portal/base.html" %}
+{% from "_macros.html" import icono %}
+{% block titulo %}Nueva solicitud{% endblock %}
+{% block contenido %}
+<h1>Nueva solicitud</h1>
+<form class="tarjeta" method="post" action="/portal/nuevo" enctype="multipart/form-data"><div class="cuerpo">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="campo"><label for="asunto">¿Qué ocurre?</label><input id="asunto" name="asunto" required maxlength="250" placeholder="p. ej. No puedo imprimir desde mi ordenador" autofocus
+    hx-get="/portal/sugerencias" hx-trigger="input changed delay:600ms" hx-target="#sugerencias"></div>
+  <div id="sugerencias"></div>
+  <div class="campo"><label for="descripcion">Cuéntanos más</label><textarea id="descripcion" name="descripcion" rows="7" required placeholder="Desde cuándo pasa, qué mensaje sale, a quién afecta… Puedes pegar capturas con Ctrl+V."></textarea></div>
+  {% if categorias %}<div class="campo"><label for="categoria">¿Sobre qué es? (opcional)</label><select id="categoria" name="categoria_id"><option value="">No lo sé</option>{% for c in categorias %}<option value="{{ c.id }}">{{ c.nombre }}</option>{% endfor %}</select></div>{% endif %}
+  <fieldset class="campo bloque-equipo"><legend class="etiqueta-campo">¿En qué equipo ocurre?</legend>
+    <div class="campo"><label for="nombre_equipo">Nombre del equipo</label><input id="nombre_equipo" name="nombre_equipo" maxlength="80" placeholder="p. ej. PC-RECEPCION"></div>
+    <p class="mudo peq">¿No sabes el nombre de tu equipo? <button type="button" class="enlace-boton" hx-post="/portal/diagnostico" hx-params="none" hx-target="#diagnostico" hx-swap="outerHTML">Descarga y ejecuta el diagnóstico</button> desde ese ordenador: nos envía su nombre y su estado (memoria, disco, red…) y se añade a esta solicitud.</p>
+    <div id="diagnostico"></div>
+  </fieldset>
+  <input type="hidden" name="navegador" id="datos-navegador" value="">
+  <div class="campo"><span class="etiqueta-campo">¿Cuánto te afecta?</span>
+    <div class="impacto">
+      <label><input type="radio" name="impacto" value="puedo_trabajar" checked><span><strong>Puedo trabajar</strong><br><span class="mudo peq">Es una molestia o una consulta</span></span></label>
+      <label><input type="radio" name="impacto" value="me_limita"><span><strong>Me limita</strong><br><span class="mudo peq">Trabajo con dificultad</span></span></label>
+      <label><input type="radio" name="impacto" value="no_puedo_trabajar"><span><strong>No puedo trabajar</strong><br><span class="mudo peq">Está parado</span></span></label>
+    </div></div>
+  <div class="campo"><label for="copia">Poner en copia (opcional)</label><input id="copia" name="copia" type="email" multiple maxlength="3000" list="companeros" autocomplete="off" placeholder="correo@empresa.com, otro@proveedor.com">
+    <datalist id="companeros">{% for c in companeros %}<option value="{{ c.email }}">{{ c.nombre }}</option>{% endfor %}</datalist>
+    <span class="ayuda">Separa varios correos con comas. Recibirán los mensajes de esta solicitud; tus compañeros también la verán aquí.</span></div>
+  <div class="campo"><label for="adj">Capturas o archivos</label><input id="adj" type="file" name="adjuntos" multiple><span class="ayuda">Hasta 15 MB por archivo.</span></div>
+  <div class="acciones"><a class="boton" href="/portal">Cancelar</a><button class="boton primario">{{ icono("enviar", "p") }} Enviar</button></div>
+</div></form>
+<dialog id="dlg-articulo"><div id="articulo-sugerido" class="cuerpo">Cargando…</div></dialog>
+{% endblock %}

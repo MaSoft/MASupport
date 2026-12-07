@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, vacio %}
+{% block titulo %}Plantillas de configuración{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><div class="migas"><a href="/inventario">Inventario</a></div><h1>Plantillas de configuración</h1>
+  <div class="sub">Pasos para preparar cada tipo de equipo. Al empezar, el técnico marca cada paso y queda en el historial del equipo.</div></div></div>
+<div class="rejilla lateral-der">
+  <section class="tarjeta">
+    {% if lista %}<div class="tabla-contenedor"><table class="tabla">
+      <thead><tr><th>Nombre</th><th>Tipo</th><th class="ocultar-movil">{{ V.col_cliente }}</th><th class="num">Pasos</th><th>Estado</th><th data-ordenar="no"></th></tr></thead>
+      <tbody>{% for p in lista %}<tr>
+        <td><span class="linea">{{ p.nombre }}</span></td><td>{{ TIPOS.get(p.tipo_equipo, "Cualquiera") }}</td>
+        <td class="ocultar-movil"><span class="linea">{{ nombres_empresa.get(p.empresa_id, "Todos") }}</span></td><td class="num">{{ p.pasos|length }}</td>
+        <td>{% if p.activa %}<span class="chip ok">Activa</span>{% else %}<span class="chip gris">Desactivada</span>{% endif %}</td>
+        <td class="derecha"><a class="boton p" href="/inventario/plantillas?editar={{ p.id }}">{{ icono("lapiz", "p") }} Editar</a></td>
+      </tr>{% endfor %}</tbody></table></div>
+    {% else %}{{ vacio("Aún no hay plantillas", "check") }}{% endif %}
+  </section>
+  <form class="tarjeta" method="post" action="/inventario/plantillas"><div class="cab"><h3>{{ "Editar plantilla" if actual else "Nueva plantilla" }}</h3>{% if actual %}<a class="peq" href="/inventario/plantillas">Nueva</a>{% endif %}</div><div class="cuerpo">
+    <input type="hidden" name="csrf" value="{{ csrf }}">{% if actual %}<input type="hidden" name="id" value="{{ actual.id }}">{% endif %}
+    <div class="campo"><label for="pl-n">Nombre</label><input id="pl-n" name="nombre" required maxlength="120" value="{{ actual.nombre if actual else '' }}" placeholder="Portátil de oficina"></div>
+    <div class="campo"><label for="pl-t">Tipo de equipo</label><select id="pl-t" name="tipo_equipo"><option value="">Cualquiera</option>{% for k, v in TIPOS.items() %}<option value="{{ k }}" {{ "selected" if actual and actual.tipo_equipo == k }}>{{ v }}</option>{% endfor %}</select></div>
+    <div class="campo"><label for="pl-e">{{ V.solo_para }}</label><select id="pl-e" name="empresa_id"><option value="">{{ "Todos los departamentos" if es_it else "Todos los clientes" }}</option>{% for x in empresas %}<option value="{{ x.id }}" {{ "selected" if actual and actual.empresa_id == x.id }}>{{ x.nombre }}</option>{% endfor %}</select></div>
+    <div class="campo"><label for="pl-p">Pasos (uno por línea)</label><textarea id="pl-p" name="pasos" rows="10" required placeholder="Actualizar el sistema&#10;Unir al dominio o a Entra ID&#10;Activar el cifrado del disco&#10;Instalar el antivirus&#10;Configurar la copia de seguridad">{{ actual.pasos|join("\n") if actual else "" }}</textarea>
+      <span class="ayuda">Sin contraseñas: si un paso necesita una clave, indica dónde está guardada.</span></div>
+    {% if actual %}<label class="casilla"><input type="hidden" name="activa" value="0"><input type="checkbox" name="activa" value="1" {{ "checked" if actual.activa }}><span>Activa</span></label>{% endif %}
+    <div class="acciones"><button class="boton primario">Guardar</button></div>
+  </div></form>
+</div>
+{% endblock %}

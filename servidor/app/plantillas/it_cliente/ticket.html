@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, estado, prioridad, plazo, adjuntos_lista, avatar %}
+{% block titulo %}{{ t.codigo }} {{ t.asunto }}{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina">
+  <div class="crece">
+    <div class="migas"><a href="/it-cliente/tickets">Tickets</a> · {{ t.codigo }} · {{ NOMBRES_ORIGEN.get(t.origen, t.origen) }} · {{ t.creado|fecha(request) }} {{ t.creado|hora(request) }}</div>
+    <h1>{{ t.asunto }}</h1>
+    <div class="fila mt-p">{{ estado(t.estado) }} {{ prioridad(t.prioridad) }} <span class="chip gris">{{ NOMBRES_TIPO.get(t.tipo, t.tipo) }}</span> {{ plazo(t, request) }}</div>
+  </div>
+  <div class="fila"><span class="chip it">{{ icono("candado", "p") }} Solo consulta y notas para el equipo</span></div>
+</div>
+
+{% if fusionado_en %}<div class="alerta info mb">{{ icono("info") }}<div><strong>Este ticket está fusionado en el <a href="/it-cliente/tickets/{{ fusionado_en.numero }}">{{ fusionado_en.codigo }} {{ fusionado_en.asunto }}</a></strong>: sigue allí.</div></div>{% endif %}
+{% if t.estado in ("pendiente", "tercero") and t.motivo_espera %}<div class="alerta info mb">{{ icono("reloj") }}<div>{{ NOMBRES_ESTADO[t.estado] }}: <strong>{{ t.motivo_espera }}</strong></div></div>{% endif %}
+<div class="rejilla lateral-der">
+  <div class="col">
+    <div class="hilo">
+      {% for m in mensajes %}
+        {% set clase = "it" if m.tipo == "it" else ("cliente" if m.autor_contacto_id or (not m.autor_usuario_id) else "agente") %}
+        <article class="mensaje {{ clase }}">
+          <div class="cab-msg">{{ avatar(m.autor_nombre) }}<span class="quien">{{ m.autor_nombre or "—" }}</span>
+            {% if m.tipo == "it" %}<span class="chip it">{{ icono("candado", "p") }} IT del cliente</span>{% endif %}
+            {% if m.origen == "correo" %}<span class="chip gris">{{ icono("correo", "p") }} Correo</span>{% endif %}
+            <span class="crece"></span><span class="mudo peq">{{ m.creado|fecha(request) }} {{ m.creado|hora(request) }}</span></div>
+          {% if m.cuerpo_html %}<div class="cuerpo-msg html">{{ m.cuerpo_html|safe }}</div>{% else %}<div class="cuerpo-msg">{{ m.cuerpo }}</div>{% endif %}
+          {% if por_mensaje.get(m.id) %}<div class="adjuntos-msg">{{ adjuntos_lista(por_mensaje[m.id]) }}</div>{% endif %}
+        </article>
+      {% endfor %}
+    </div>
+
+    <section class="tarjeta respuesta" id="nota">
+      <form method="post" action="/it-cliente/tickets/{{ t.numero }}/nota" class="cuerpo">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <div class="campo"><label for="nota-it">{{ icono("candado", "p") }} Nota para el equipo de soporte</label>
+          <textarea id="nota-it" name="cuerpo" rows="5" required maxlength="20000" placeholder="Lo que sabes de este caso, pruebas hechas, dónde están los accesos (nunca las claves)…"></textarea>
+          <span class="ayuda">Sale en morado. La ve el equipo de soporte y el IT de tu empresa, nunca los usuarios. No envía correos al cliente.</span></div>
+        <div class="acciones"><button class="boton primario">{{ icono("enviar", "p") }} Añadir la nota</button></div>
+      </form>
+    </section>
+    {% set accion = "/it-cliente/tickets/" ~ t.numero ~ "/reclamar" %}{% include "_reclamacion.html" %}
+  </div>
+
+  <aside class="col lateral-ficha">
+    <section class="tarjeta"><div class="cab"><h3>Propiedades</h3></div><div class="cuerpo">
+      <dl class="dl">
+        <dt>Estado</dt><dd>{{ NOMBRES_ESTADO.get(t.estado, t.estado) }}</dd>
+        <dt>Prioridad</dt><dd>{{ NOMBRES_PRIORIDAD.get(t.prioridad, t.prioridad) }}</dd>
+        <dt>Tipo</dt><dd>{{ NOMBRES_TIPO.get(t.tipo, t.tipo) }}</dd>
+        <dt>Categoría</dt><dd>{{ categoria.nombre if categoria else "—" }}</dd>
+        <dt>Técnico</dt><dd>{{ nombres.get(t.asignado_id, "Sin asignar") }}</dd>
+      </dl>
+    </div></section>
+    <section class="tarjeta"><div class="cab"><h3>Cliente</h3></div><div class="cuerpo">
+      <dl class="dl">
+        <dt>Empresa</dt><dd>{{ empresa.nombre if empresa else "—" }}</dd>
+        <dt>Persona</dt><dd>{% if contacto %}{% if contacto.bloqueado_en %}<span class="mudo">Contacto suprimido</span>{% else %}{{ contacto.nombre }}{% endif %}{% else %}—{% endif %}</dd>
+        {% if contacto and not contacto.bloqueado_en and contacto.email %}<dt>Correo</dt><dd><a href="mailto:{{ contacto.email }}">{{ contacto.email }}</a></dd>{% endif %}
+      </dl>
+    </div></section>
+    <section class="tarjeta"><div class="cab"><h3>Equipos</h3></div><div class="cuerpo sin">
+      {% if equipos %}<ul class="lista-simple">{% for e in equipos %}<li><a class="crece linea" href="/it-cliente/equipos/{{ e.id }}">{{ nombre_equipo(e) }}</a></li>{% endfor %}</ul>
+      {% else %}<div class="vacio peq">Ninguno</div>{% endif %}
+    </div></section>
+    <section class="tarjeta"><div class="cab"><h3>Plazos</h3></div><div class="cuerpo">
+      <dl class="dl">
+        <dt>1.ª respuesta</dt><dd>{% if t.primera_respuesta_en %}{{ t.primera_respuesta_en|fecha(request) }} {{ t.primera_respuesta_en|hora(request) }}{% elif t.vence_respuesta %}antes del {{ t.vence_respuesta|fecha(request) }} {{ t.vence_respuesta|hora(request) }}{% else %}—{% endif %}</dd>
+        <dt>Resolución</dt><dd>{% if t.vence_resolucion %}antes del {{ t.vence_resolucion|fecha(request) }} {{ t.vence_resolucion|hora(request) }}{% else %}—{% endif %}</dd>
+        <dt>Actualizado</dt><dd>{{ t.actualizado|fecha(request) }} {{ t.actualizado|hora(request) }}</dd>
+      </dl>
+    </div></section>
+  </aside>
+</div>
+{% endblock %}

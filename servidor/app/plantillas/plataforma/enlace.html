@@ -1,0 +1,15 @@
+{% extends "plataforma/base.html" %}
+{% from "_macros.html" import icono %}
+{% block titulo %}Enlace de invitación{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><h1>Enlace de invitación · {{ t.nombre }}</h1><div class="sub">Caduca en 72 horas · pásaselo solo a esa persona</div></div>
+  <a class="boton" href="/plataforma">Volver</a></div>
+{% if aviso %}<div class="alerta {{ aviso[0] }}">{{ icono("info") }}<div>{{ aviso[1] }}</div></div>{% endif %}
+{% for u, enlace in enlaces %}
+<section class="tarjeta"><div class="cuerpo">
+  <h3>{{ u.nombre }} · {{ u.email }}</h3>
+  <div class="campo"><input id="enlace-{{ loop.index }}" value="{{ enlace }}" readonly></div>
+  <div class="acciones"><button type="button" class="boton primario" data-copiar="enlace-{{ loop.index }}">Copiar</button></div>
+</div></section>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono %}
+{% block titulo %}Administración{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><h1>Administración</h1><div class="sub">{{ tenant.nombre }}</div></div></div>
+{% include "admin/_nav.html" %}
+{% if legal_incompleto %}<div class="alerta aviso">{{ icono("aviso") }}<div>Faltan los <a href="/admin/legal">datos legales</a> de la empresa: el portal debe mostrar un aviso legal con razón social, domicilio, correo y NIF (LSSI art. 10.1).</div></div>{% endif %}
+{% for b in errores_buzon %}<div class="alerta peligro">{{ icono("correo") }}<div>El buzón <strong>{{ b.direccion }}</strong> falla: {{ b.ultimo_error }} · <a href="/admin/correo">Revisar</a></div></div>{% endfor %}
+<div class="kpis">
+  <a class="kpi" href="/admin/usuarios"><div class="etiqueta">{{ icono("usuarios", "p") }} Personas del equipo</div><div class="valor">{{ cuentas.usuarios }}</div>{% if tenant.plan.get("max_tecnicos") %}<div class="detalle">de {{ tenant.plan.max_tecnicos }} del plan</div>{% endif %}</a>
+  <a class="kpi" href="/admin/grupos"><div class="etiqueta">{{ icono("cola", "p") }} Grupos</div><div class="valor">{{ cuentas.grupos }}</div></a>
+  <a class="kpi" href="/admin/correo"><div class="etiqueta">{{ icono("correo", "p") }} Buzones</div><div class="valor">{{ cuentas.buzones }}</div></a>
+  <a class="kpi" href="/admin/dominios"><div class="etiqueta">{{ icono("globo", "p") }} Dominios</div><div class="valor">{{ cuentas.dominios }}</div></a>
+</div>
+<div class="rejilla d3">
+  <a class="kpi" href="/admin/sla"><div class="etiqueta">{{ icono("reloj", "p") }} Plazos de respuesta</div><div class="detalle">Por prioridad, en horario laborable y con festivos</div></a>
+  <a class="kpi" href="/admin/correo#microsoft"><div class="etiqueta">{{ icono("llave", "p") }} Microsoft 365</div><div class="detalle">Entrar con Microsoft y buzones de Microsoft 365</div></a>
+  <a class="kpi" href="/admin/categorias"><div class="etiqueta">{{ icono("filtro", "p") }} Categorías de ticket</div><div class="detalle">Correo, servidores, hardware…: para filtrar y estadísticas</div></a>
+  <a class="kpi" href="/admin/auditoria"><div class="etiqueta">{{ icono("historial", "p") }} Auditoría</div><div class="detalle">Quién hizo qué y cuándo</div></a>
+</div>
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono %}
+{% block titulo %}Pedido {{ p.numero }}{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina">
+  <div class="crece">
+    <div class="migas"><a href="/pedidos">Pedidos</a>{% if t %} · <a href="/tickets/{{ t.numero }}">Ticket {{ t.codigo }}</a>{% endif %}</div>
+    <h1>Pedido {{ p.numero }} · {{ empresa.nombre }}</h1>
+    <div class="fila mt-p"><span class="chip pe-{{ p.estado }}">{{ ESTADOS_PED[p.estado] }}</span><span class="chip gris">{{ MOTIVOS.get(p.motivo, p.motivo) }}</span>
+      <span class="mudo">{{ p.creado|fecha(request) }} · {{ solicitante.nombre if solicitante else "—" }}</span></div>
+  </div>
+</div>
+{% if p.estado == "rechazado" %}<div class="alerta peligro">{{ icono("aviso") }}<div>Rechazado por {{ "el responsable" if es_it else "el cliente" }}: {{ p.motivo_rechazo }}</div></div>{% endif %}
+{% if p.estado == "cancelado" %}<div class="alerta aviso">{{ icono("aviso") }}<div>Cancelado: {{ p.motivo_cancelacion }}</div></div>{% endif %}
+
+<div class="rejilla lateral-der">
+  <div class="col">
+    <section class="tarjeta"><div class="cab"><h2>Qué hace falta</h2></div>
+      {% if sesion.staff and p.estado == "solicitado" %}
+      <form class="cuerpo" method="post" action="/pedidos/{{ p.numero }}/lineas"><input type="hidden" name="csrf" value="{{ csrf }}">
+        {% set filas = range(1) %}{% include "it/_lineas.html" %}
+        <div class="campo mt"><label for="pd-desc">Explicación para administración</label><textarea id="pd-desc" name="descripcion_general" rows="3" maxlength="4000">{{ p.descripcion }}</textarea></div>
+        <div class="acciones"><button class="boton p">Guardar los cambios</button></div>
+      </form>
+      {% else %}
+      <div class="tabla-contenedor"><table class="tabla">
+        <thead><tr><th class="num">Cant.</th><th>Descripción</th><th>Inventario</th><th class="num">Recibidas</th></tr></thead>
+        <tbody>{% for l in lineas %}<tr><td class="num">{{ l.cantidad }}</td><td class="max">{{ l.descripcion }}</td><td>{{ TIPOS.get(l.tipo_equipo, "—") if l.tipo_equipo else "—" }}</td>
+          <td class="num">{% if l.recibidas >= l.cantidad %}<span class="chip ok">{{ l.recibidas }}</span>{% else %}{{ l.recibidas }}{% endif %}</td></tr>{% endfor %}</tbody>
+      </table></div>
+      {% if p.descripcion %}<div class="cuerpo pre">{{ p.descripcion }}</div>{% endif %}
+      {% endif %}
+    </section>
+
+    {% if recibe %}
+    <section class="tarjeta" id="recibir"><div class="cab"><h2>Recibir el material</h2></div>
+      <form class="cuerpo" method="post" action="/pedidos/{{ p.numero }}/recibir"><input type="hidden" name="csrf" value="{{ csrf }}">
+        {% for l in lineas if l.recibidas < l.cantidad %}
+        <div class="recepcion">
+          <div class="fila entre"><strong class="crece">{{ l.descripcion }}</strong><span class="mudo peq">Faltan {{ l.cantidad - l.recibidas }}</span></div>
+          {% if l.tipo_equipo %}
+          <div class="campo mt-p"><label for="se-{{ l.id }}">Números de serie (uno por línea)</label><textarea id="se-{{ l.id }}" name="series_{{ l.id }}" rows="{{ [l.cantidad - l.recibidas, 4]|min }}" maxlength="4000"></textarea>
+            <span class="ayuda">Cada número crea un equipo «Por preparar» en el inventario de {{ empresa.nombre }}. Sin número: indica las unidades.</span></div>
+          {% endif %}
+          <div class="campo"><label for="un-{{ l.id }}">Unidades recibidas ahora</label><input id="un-{{ l.id }}" type="number" name="unidades_{{ l.id }}" min="0" max="{{ l.cantidad - l.recibidas }}" value="0"></div>
+        </div>
+        {% endfor %}
+        <div class="acciones"><button class="boton primario">{{ icono("check", "p") }} Registrar la recepción</button></div>
+      </form>
+    </section>
+    {% endif %}
+
+    {% if equipos %}
+    <section class="tarjeta"><div class="cab"><h2>Equipos recibidos · {{ equipos|length }}</h2></div><div class="cuerpo sin"><ul class="lista-simple">
+      {% for e in equipos %}<li><a class="crece linea" href="/equipos/{{ e.id }}">{{ nombre_equipo(e) }}</a><span class="chip eq-{{ e.estado }}">{{ ESTADOS_EQ[e.estado] }}</span></li>{% endfor %}
+    </ul></div></section>
+    {% endif %}
+  </div>
+
+  <aside class="col">
+    {% if administra and p.estado in ("solicitado", "presupuestado", "aceptado", "pedido") %}
+    <section class="tarjeta"><div class="cab"><h3>Administración</h3></div><div class="cuerpo col">
+      {% if p.estado in ("solicitado", "presupuestado") %}
+      <form method="post" action="/pedidos/{{ p.numero }}/presupuesto"><input type="hidden" name="csrf" value="{{ csrf }}">
+        <label class="etiqueta-campo" for="ad-pres">{{ "Presupuesto enviado al responsable" if es_it else "Presupuesto enviado al cliente" }}</label>
+        <div class="fila nowrap mt-p"><input id="ad-pres" name="numero_presupuesto" maxlength="60" required placeholder="Nº de presupuesto" value="{{ p.numero_presupuesto }}"><button class="boton p">Guardar</button></div></form>
+      <details {{ "open" if p.estado == "presupuestado" }}><summary class="boton bloque primario">{{ "El responsable lo aprueba" if es_it else "El cliente lo acepta" }}</summary>
+        <form method="post" action="/pedidos/{{ p.numero }}/aceptar" class="mt-p"><input type="hidden" name="csrf" value="{{ csrf }}">
+          <div class="campo"><label for="ad-por">{{ "Quién lo aprueba" if es_it else "Quién lo acepta en el cliente" }}</label><input id="ad-por" name="aceptado_por" maxlength="160" required></div>
+          <div class="campo"><label for="ad-fec">Fecha</label><input id="ad-fec" type="date" name="fecha"></div>
+          {% if not p.numero_presupuesto %}<div class="campo"><label for="ad-np">Nº de presupuesto (si lo hay)</label><input id="ad-np" name="numero_presupuesto" maxlength="60"></div>{% endif %}
+          <button class="boton primario bloque">Registrar la aceptación</button></form></details>
+      <details><summary class="boton bloque peligro">{{ "El responsable lo rechaza" if es_it else "El cliente lo rechaza" }}</summary>
+        <form method="post" action="/pedidos/{{ p.numero }}/rechazar" class="mt-p"><input type="hidden" name="csrf" value="{{ csrf }}">
+          <input name="motivo" maxlength="500" required placeholder="Motivo" aria-label="Motivo del rechazo"><button class="boton peligro bloque mt-p">Registrar el rechazo</button></form></details>
+      {% endif %}
+      {% if p.estado in ("aceptado", "pedido") %}
+      <form method="post" action="/pedidos/{{ p.numero }}/pedir"><input type="hidden" name="csrf" value="{{ csrf }}">
+        <div class="campo"><label for="ad-prov">Proveedor</label><input id="ad-prov" name="proveedor" maxlength="160" required value="{{ p.proveedor }}"></div>
+        <div class="campo"><label for="ad-npp">Nº de pedido al proveedor</label><input id="ad-npp" name="numero_pedido" maxlength="60" value="{{ p.numero_pedido_proveedor }}"></div>
+        <div class="campo"><label for="ad-ent">Entrega prevista</label><input id="ad-ent" type="date" name="entrega_prevista" value="{{ p.entrega_prevista.isoformat() if p.entrega_prevista else '' }}"></div>
+        <button class="boton primario bloque">{{ "Guardar" if p.estado == "pedido" else "Pedido al proveedor" }}</button></form>
+      {% endif %}
+    </div></section>
+    {% endif %}
+    <section class="tarjeta"><div class="cab"><h3>Datos</h3></div><div class="cuerpo">
+      <dl class="dl">
+        <dt>{{ V.col_cliente }}</dt><dd>{{ empresa.nombre }}</dd>
+        <dt>Para</dt><dd>{% if contacto %}{{ "Contacto suprimido" if contacto.bloqueado_en else contacto.nombre }}{% else %}—{% endif %}</dd>
+        <dt>Presupuesto</dt><dd>{{ p.numero_presupuesto or "—" }}{% if p.presupuestado_en %}<div class="mudo peq">{{ p.presupuestado_en|fecha(request) }}</div>{% endif %}</dd>
+        {% if p.aceptado_en %}<dt>Aceptado</dt><dd>{{ p.aceptado_por }}<div class="mudo peq">{{ p.aceptado_en|fecha(request) }}</div></dd>{% endif %}
+        {% if p.proveedor %}<dt>Proveedor</dt><dd>{{ p.proveedor }}{% if p.numero_pedido_proveedor %} · {{ p.numero_pedido_proveedor }}{% endif %}</dd>{% endif %}
+        {% if p.entrega_prevista %}<dt>Entrega prevista</dt><dd>{{ p.entrega_prevista.strftime("%d/%m/%Y") }}</dd>{% endif %}
+        {% if p.recibido_en %}<dt>Recibido</dt><dd>{{ p.recibido_en|fecha(request) }}</dd>{% endif %}
+      </dl>
+    </div></section>
+    {% if asistencias %}<section class="tarjeta"><div class="cab"><h3>Asistencias que lo esperan</h3></div><div class="cuerpo sin"><ul class="lista-simple">
+      {% for a in asistencias %}<li><a class="crece" href="/asistencias/{{ a.numero }}">Asistencia {{ a.numero }}</a><span class="chip a-{{ a.estado }}">{{ a.estado|replace("_", " ")|capitalize }}</span></li>{% endfor %}</ul></div></section>{% endif %}
+    {% if puede_cancelar %}
+    <details class="tarjeta"><summary class="cab"><span class="peligro-texto">Cancelar el pedido</span></summary>
+      <form class="cuerpo" method="post" action="/pedidos/{{ p.numero }}/cancelar"><input type="hidden" name="csrf" value="{{ csrf }}">
+        <input name="motivo" maxlength="500" required placeholder="Motivo" aria-label="Motivo de la cancelación"><button class="boton peligro bloque mt-p">Cancelar el pedido</button></form></details>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, avatar %}
+{% block titulo %}Doble factor{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><h1>Doble factor</h1><div class="sub">Qué cuentas tienen que activar el doble factor para entrar. De partida: {{ por_defecto }}.</div></div></div>
+{% include "admin/_nav.html" %}
+<div class="alerta info mb">{{ icono("info") }}<div>Una cuenta marcada que aún no lo tiene activo tendrá que activarlo la próxima vez que entre (web y aplicación móvil). Se puede marcar o quitar en cualquier cuenta, también en la del administrador (recomendado tenerlo). Quitar la marca no lo desactiva: si la persona ya lo configuró, se le sigue pidiendo (también en la aplicación móvil) hasta que lo quite desde su perfil o pulses <strong>Quitar</strong> en su fila.</div></div>
+<form method="post" action="/admin/doble-factor"><input type="hidden" name="csrf" value="{{ csrf }}">
+{% for titulo, cuentas in secciones %}{% if cuentas %}
+<section class="tarjeta" id="dfa-{{ loop.index }}"><div class="cab"><h3 class="crece">{{ titulo }}</h3>
+  <button type="button" class="boton p" data-marcar-todos="dfa-{{ loop.index }}" data-valor="1">Todos</button>
+  <button type="button" class="boton p" data-marcar-todos="dfa-{{ loop.index }}" data-valor="0">Ninguno</button></div>
+<div class="tabla-contenedor"><table class="tabla">
+  <thead><tr><th>Persona</th><th>Rol</th><th>Activado</th><th data-ordenar="no">Obligatorio</th></tr></thead>
+  <tbody>{% for u in cuentas %}<tr>
+    <td><div class="fila nowrap">{{ avatar(u.nombre, u) }}<div><div>{{ u.nombre }}</div><div class="mudo peq">{{ u.email }}</div></div></div></td>
+    <td>{{ NOMBRES_ROL.get(u.rol, u.rol) }}</td>
+    <td>{% if u.totp_activo %}<div class="fila nowrap"><span class="chip ok">Sí</span><button class="boton p" form="quitar-{{ u.id }}">Quitar</button></div>{% elif exige_2fa(u) %}<span class="chip vencido">Pendiente</span>{% else %}<span class="chip gris">No</span>{% endif %}</td>
+    <td><label class="casilla"><input type="checkbox" name="obligatorio" value="{{ u.id }}" {{ "checked" if exige_2fa(u) }}><span>Obligatorio</span></label></td>
+  </tr>{% endfor %}</tbody>
+</table></div></section>
+{% endif %}{% endfor %}
+<div class="acciones"><button class="boton primario">Guardar</button></div>
+</form>
+{# Fuera del formulario principal (no se pueden anidar): los botones «Quitar» de la tabla los envían con form="…". #}
+{% for titulo, cuentas in secciones %}{% for u in cuentas if u.totp_activo %}
+<form id="quitar-{{ u.id }}" method="post" action="/admin/doble-factor/{{ u.id }}/quitar" data-boton="Quitar"
+      data-confirmar="Se quitará el doble factor de {{ u.nombre }} y se cerrarán sus sesiones (web y móvil).{{ ' Lo tiene obligatorio: tendrá que activarlo de nuevo al entrar.' if exige_2fa(u) }}"><input type="hidden" name="csrf" value="{{ csrf }}"></form>
+{% endfor %}{% endfor %}
+{% endblock %}

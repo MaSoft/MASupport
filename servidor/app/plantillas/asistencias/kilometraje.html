@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, avatar, vacio %}
+{% block titulo %}Asistencias · Kilómetros{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina">
+  <div><h1>Asistencias</h1><div class="sub">Kilómetros de ida y vuelta que pone cada técnico en el parte de las asistencias presenciales · por la fecha del parte firmado · para decidir si se pagan aparte</div></div>
+  <div class="fila">
+    <form method="get" action="/asistencias/kilometros" class="fila">
+      <label class="peq">Desde <input type="date" name="desde" value="{{ desde.isoformat() }}"></label>
+      <label class="peq">Hasta <input type="date" name="hasta" value="{{ hasta.isoformat() }}"></label>
+      <button class="boton">Ver</button>
+    </form>
+    <a class="boton" href="/asistencias/kilometros?desde={{ desde.isoformat() }}&hasta={{ hasta.isoformat() }}&formato=csv">{{ icono("descargar", "p") }} CSV</a>
+  </div>
+</div>
+{% if ve_asistencias %}<div class="pestanas"><a href="/asistencias">Asistencias</a><a href="/asistencias/kilometros" class="activa">{{ icono("ubicacion", "p") }} Kilómetros</a></div>{% endif %}
+<div class="rejilla lateral-der">
+  <section class="tarjeta"><div class="cab"><h3>Asistencias · {{ filas|length }}</h3></div>
+  {% if filas %}
+  <div class="tabla-contenedor"><table class="tabla">
+    <thead><tr><th>Fecha</th><th>Técnico</th><th class="num">Asistencia</th><th>{{ V.col_cliente }}</th><th class="num">Km</th><th>Estado</th></tr></thead>
+    <tbody>{% for a, t in filas %}<tr{% if ve_asistencias %} class="clic" data-href="/asistencias/{{ a.numero }}"{% endif %}>
+      <td class="nowrap" data-valor="{{ a.firmado_en.isoformat() }}">{{ a.firmado_en|fecha(request) }}</td>
+      <td>{{ personas[a.ejecutor_id].nombre if a.ejecutor_id in personas else "—" }}</td>
+      <td class="num">{% if ve_asistencias %}<a href="/asistencias/{{ a.numero }}">{{ a.numero }}</a>{% else %}{{ a.numero }}{% endif %}</td>
+      <td><span class="partir">{{ empresas.get(t.empresa_id, "—") }}</span></td>
+      <td class="num">{{ a.km }}</td>
+      <td>{{ NOMBRES_ESTADO.get(a.estado, a.estado) }}</td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<div class="cuerpo">{{ vacio("No hay kilómetros en este periodo.", "herramienta") }}</div>{% endif %}
+  </section>
+  <section class="tarjeta"><div class="cab"><h3>Por técnico · {{ total }} km</h3></div><div class="cuerpo sin">
+    {% if por_tecnico %}<ul class="lista-simple">{% for uid, x in por_tecnico.items()|sort(attribute="1.km", reverse=true) %}
+      <li>{{ avatar(personas[uid].nombre if uid in personas else "?") }}<div class="crece"><div class="linea">{{ personas[uid].nombre if uid in personas else "—" }}</div>
+        <div class="mudo peq">{{ x.asistencias }} {{ "asistencia" if x.asistencias == 1 else "asistencias" }}</div></div><strong class="nowrap">{{ x.km }} km</strong></li>{% endfor %}</ul>
+    {% else %}<div class="vacio peq">Sin datos</div>{% endif %}
+  </div></section>
+</div>
+{% endblock %}

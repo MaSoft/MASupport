@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, avatar, vacio, reloj %}
+{% block titulo %}Cronómetros{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina">
+  <div><div class="migas"><a href="/tiempo">Mi tiempo</a></div><h1>Cronómetros</h1>
+    <div class="sub">{{ "Los tuyos y los de tu equipo" if ver_equipo else "Los tuyos" }}: en marcha, en pausa y lo trabajado hoy · hasta {{ maximo }} en marcha por persona. Al detener uno, su tiempo pasa al ticket y el siguiente empieza de cero.</div></div>
+</div>
+<form method="get" action="/tiempo/cronometros" class="tarjeta mb" data-auto><div class="cuerpo fila">
+  <input type="search" name="q" value="{{ filtro.q }}" placeholder="Buscar ticket{{ ' o persona' if ver_equipo }}…" aria-label="Buscar" class="crece">
+  <select name="estado" aria-label="Estado" class="select-corto"><option value="">Todos los estados</option>
+    {% for k, v in [("en_marcha", "En marcha"), ("pausa", "En pausa"), ("detenido", "Detenido hoy")] %}<option value="{{ k }}" {{ "selected" if filtro.estado == k }}>{{ v }}</option>{% endfor %}</select>
+  {% if ver_equipo %}<select name="persona" aria-label="Persona" class="select-corto"><option value="">Todo el equipo</option>
+    {% for u in visibles %}<option value="{{ u.id }}" {{ "selected" if filtro.persona == (u.id|string) }}>{{ "Yo" if u.id == sesion.uid else u.nombre }} · {{ NOMBRES_ROL.get(u.rol, u.rol) }}</option>{% endfor %}</select>{% endif %}
+  {% if filtro.q or filtro.estado or filtro.persona %}<a class="boton p" href="/tiempo/cronometros">Quitar</a>{% endif %}
+</div></form>
+<div id="lista-cronos" hx-get="/tiempo/cronometros?{{ consulta }}" hx-trigger="every 30s" hx-headers='{"X-Sondeo": "1"}' hx-select="#lista-cronos" hx-swap="outerHTML">
+{% if filas %}
+<section class="tarjeta"><div class="tabla-contenedor"><table class="tabla">
+  <thead><tr>{% if ver_equipo %}<th class="ocultar-movil">Persona</th>{% endif %}<th>Ticket</th><th class="ocultar-movil">Estado</th><th class="num">Cronómetro</th><th class="num" title="Lo ya guardado hoy por esa persona en ese ticket">Hoy</th><th class="num ocultar-movil" title="Todo el tiempo registrado en el ticket">Total del ticket</th><th class="num" data-ordenar="no">Acciones</th></tr></thead>
+  <tbody>{% for f in filas %}{% set c = f.c %}{% set t = f.t %}{% set u = f.u %}{% set mio = u and u.id == sesion.uid %}
+  <tr>
+    {% if ver_equipo %}<td class="ocultar-movil"><div class="fila nowrap">{{ avatar(u.nombre if u else "?", u) }}<span>{{ u.nombre if u else "—" }}{% if mio %} <span class="chip gris">Tú</span>{% endif %}</span></div></td>{% endif %}
+    <td class="max">{% if t %}<a class="asunto partir" href="/tickets/{{ t.numero }}">{{ t.codigo }} {{ t.asunto }}</a>{% else %}—{% endif %}
+      <div class="solo-movil mudo peq">{% if ver_equipo %}{{ u.nombre if u else "—" }} · {% endif %}{{ {"en_marcha": "En marcha", "pausa": "En pausa", "detenido": "Detenido"}[f.estado] }}</div></td>
+    <td class="nowrap ocultar-movil">{% if f.estado == "en_marcha" %}<span class="chip ok">En marcha</span>{% elif f.estado == "pausa" %}<span class="chip gris">En pausa</span>{% else %}<span class="chip">Detenido</span>{% endif %}</td>
+    <td class="num nowrap">{% if c %}{{ reloj(c, segundos(c)) }}{% else %}—{% endif %}</td>
+    <td class="num nowrap" data-valor="{{ f.hoy }}">{{ f.hoy|duracion if f.hoy else "—" }}</td>
+    <td class="num nowrap ocultar-movil" data-valor="{{ f.total }}">{{ f.total|duracion if f.total else "—" }}</td>
+    <td class="num"><div class="fila nowrap derecha">
+      {% if c and c.estado == "en_marcha" %}
+      <form method="post" action="/tiempo/cronometros/{{ c.id }}/pausar"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton p">{{ icono("pausa", "p") }} Pausar</button></form>
+      {% elif c and mio %}
+      <form method="post" action="/tiempo/cronometros/{{ c.id }}/reanudar"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton p">{{ icono("play", "p") }} Reanudar</button></form>
+      {% elif not c and mio and t %}
+      <form method="post" action="/tiempo/cronometros/empezar/{{ t.numero }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton p">{{ icono("play", "p") }} Empezar</button></form>
+      {% endif %}
+      {% if c %}<form method="post" action="/tiempo/cronometros/{{ c.id }}/detener"{% if not mio %} data-confirmar="Se detendrá el cronómetro de {{ u.nombre if u else 'esa persona' }} y se le avisará. ¿Seguir?"{% endif %}><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton p">{{ icono("stop", "p") }} Detener</button></form>{% endif %}
+    </div></td>
+  </tr>{% endfor %}</tbody>
+</table></div></section>
+{% elif hay_cronos %}
+<section class="tarjeta">{{ vacio("Nada coincide con la búsqueda o los filtros.", "filtro") }}</section>
+{% else %}
+{{ vacio("Hoy no hay cronómetros en marcha, en pausa ni tiempo registrado. Empieza uno desde la ficha de un ticket o desde tus tickets asignados.", "reloj") }}
+{% endif %}
+{% if asignados %}
+<section class="tarjeta mt"><div class="cab"><h3>Mis tickets asignados</h3><span class="mudo peq">{{ asignados|length }} sin cronómetro · «Cambiar a este» pausa el que tengas en marcha y guarda su tiempo</span></div>
+<div class="tabla-contenedor"><table class="tabla">
+  <thead><tr><th>Ticket</th><th class="ocultar-movil">{{ V.empresa }}</th><th>Estado</th><th class="num" title="Lo que has registrado hoy en este ticket">Hoy</th><th class="num" data-ordenar="no">Acciones</th></tr></thead>
+  <tbody>{% for t in asignados %}{% set m = mis_hoy.get(t.id, 0) %}<tr>
+    <td><a class="asunto{{ ' t-' ~ t.atencion if t.atencion }}" href="/tickets/{{ t.numero }}">{{ t.codigo }} {{ t.asunto }}</a></td>
+    <td class="ocultar-movil">{{ empresas[t.empresa_id].nombre if t.empresa_id in empresas else "—" }}</td>
+    <td><span class="chip e-{{ t.estado }}">{{ NOMBRES_ESTADO[t.estado] }}</span></td>
+    <td class="num nowrap" data-valor="{{ m }}">{% if m %}{{ m // 60 }}:{{ "%02d"|format(m % 60) }} h{% else %}<span class="mudo">—</span>{% endif %}</td>
+    <td class="num"><div class="fila nowrap derecha">
+      {% if en_marcha %}<form method="post" action="/tiempo/cronometros/empezar/{{ t.numero }}?cambiar=1"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton p primario">{{ icono("play", "p") }} Cambiar a este</button></form>{% endif %}
+      {% if en_marcha < maximo %}<form method="post" action="/tiempo/cronometros/empezar/{{ t.numero }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton p{{ ' primario' if not en_marcha }}">{{ icono("play", "p") }} {{ "Empezar también" if en_marcha else "Empezar" }}</button></form>{% endif %}
+    </div></td>
+  </tr>{% endfor %}</tbody>
+</table></div></section>
+{% endif %}
+</div>
+{% endblock %}

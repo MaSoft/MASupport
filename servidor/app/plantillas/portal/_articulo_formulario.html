@@ -1,0 +1,9 @@
+{% from "_macros.html" import icono %}
+<div class="cab"><h2>{{ a.titulo }}</h2><button type="button" class="boton-icono" data-cerrar-dialogo aria-label="Cerrar">{{ icono("x") }}</button></div>
+{% if a.sintomas %}<h3>Cuándo pasa</h3><div class="texto-largo">{{ a.sintomas }}</div>{% endif %}
+{% if a.solucion_mostrar %}<h3 class="mt">Qué hacer</h3><div class="texto-largo">{{ a.solucion_mostrar }}</div>{% endif %}
+{% if ve_interna and a.solucion %}<h3 class="mt">Solución detallada</h3><div class="texto-largo">{{ a.solucion }}</div>{% endif %}
+<div class="acciones mt">
+  <a class="boton" href="/portal">{{ icono("check", "p") }} Se ha solucionado</a>
+  <button type="button" class="boton primario" data-cerrar-dialogo>No se ha solucionado: seguir con la solicitud</button>
+</div>

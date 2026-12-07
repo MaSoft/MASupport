@@ -1,0 +1,12 @@
+<form method="post" action="/admin/usuarios/{{ u.id }}">
+  <h2>Sedes de {{ u.nombre }}</h2>
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="accion" value="sedes">
+  <p class="mudo peq">Solo verá los tickets, equipos, pedidos y asistencias de las sedes marcadas (y lo que aún no tiene sede o se le asigna a él). Sin ninguna marcada ve todas.</p>
+  {% if sedes %}
+  <div class="opciones-lista mt" id="sedes-{{ u.id }}">
+    {% for x in sedes %}<label class="fila"><input type="checkbox" name="sedes" value="{{ x.id }}" {{ "checked" if x.id in marcadas }}> {{ x.nombre }}{% if not x.activa %} <span class="chip gris">De baja</span>{% endif %}</label>{% endfor %}
+  </div>
+  <div class="fila mt"><button type="button" class="boton p" data-marcar-todos="sedes-{{ u.id }}" data-valor="0">Ninguna (todas)</button></div>
+  {% else %}<p class="mudo">No hay sedes. Créalas en <a href="/empresas#sedes">Departamentos</a>.</p>{% endif %}
+  <div class="acciones mt"><button type="button" class="boton" data-cerrar-dialogo>Cancelar</button><button class="boton primario">Guardar</button></div>
+</form>

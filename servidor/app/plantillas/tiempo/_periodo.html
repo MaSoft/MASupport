@@ -1,0 +1,21 @@
+{# Selector de periodo (día, semana, mes o fechas) con flechas. Variables: base, vista, dia, desde, hasta, ant, sig, url, extra. #}
+{% from "_macros.html" import icono %}
+<div class="periodo">
+  <nav class="segmentos" aria-label="Periodo">
+    {% for k, v in VISTAS.items() %}
+    {% if k == "fechas" %}<button type="button" class="{{ 'activo' if vista == k }}" data-alternar="periodo-fechas" aria-pressed="{{ 'true' if vista == k else 'false' }}">{{ v }}</button>
+    {% else %}<a href="{{ base }}?vista={{ k }}&dia={{ (dia if vista == 'dia' else desde).isoformat() }}{{ extra }}" class="{{ 'activo' if vista == k }}" {% if vista == k %}aria-current="page"{% endif %}>{{ v }}</a>{% endif %}
+    {% endfor %}
+  </nav>
+  <div class="fila nowrap">
+    <a class="boton" href="{{ url(base, ant, extra) }}" aria-label="Anterior">{{ icono("izquierda", "p") }}</a>
+    {% if vista == "dia" %}<form method="get" action="{{ base }}" class="enlinea" data-auto><input type="hidden" name="vista" value="dia">{% if extra %}<input type="hidden" name="usuario" value="{{ persona.id }}">{% endif %}<input type="date" name="dia" value="{{ dia.isoformat() }}" aria-label="Día"></form>{% endif %}
+    <a class="boton" href="{{ url(base, sig, extra) }}" aria-label="Siguiente">{{ icono("derecha", "p") }}</a>
+  </div>
+  <form id="periodo-fechas" method="get" action="{{ base }}" class="fila periodo-fechas {{ '' if vista == 'fechas' else 'oculto' }}">
+    <input type="hidden" name="vista" value="fechas">{% if extra %}<input type="hidden" name="usuario" value="{{ persona.id }}">{% endif %}
+    <label class="fila nowrap">Desde <input type="date" name="desde" value="{{ desde.isoformat() }}" required></label>
+    <label class="fila nowrap">Hasta <input type="date" name="hasta" value="{{ hasta.isoformat() }}" required></label>
+    <button class="boton primario p">Ver</button>
+  </form>
+</div>

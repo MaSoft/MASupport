@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, vacio %}
+{% block titulo %}Informes{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><h1>Informes</h1><div class="sub">{{ "Informes internos en PDF por departamento" ~ (" o por sede" if sedes_activas else "") if es_it else "Informes en PDF para los clientes" }}. Ninguno sale sin la aprobación de coordinación o de un administrador.</div></div>
+  <button class="boton primario" type="button" data-alternar="nuevo-informe">{{ icono("mas", "p") }} Nuevo informe</button></div>
+
+<section class="tarjeta {{ '' if not informes and not estado else 'oculto' }}" id="nuevo-informe"><div class="cab"><h2>Nuevo informe</h2></div>
+<div class="cuerpo rejilla d3">
+  <form method="post" action="/informes/nuevo" class="caja-opcion"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="tipo" value="mensual">
+    <h3>{{ icono("calendario", "p") }} Mensual</h3>
+    <div class="campo"><label for="n-e">{{ V.col_cliente }}{{ " o sede" if sedes }}</label><select id="n-e" name="empresa_id" required>
+      <option value="todas">Todos los que tuvieron actividad</option>
+      {% if sedes %}<optgroup label="Sedes (todos sus departamentos)">{% for x in sedes %}<option value="sede:{{ x.id }}">{{ x.nombre }}</option>{% endfor %}</optgroup><optgroup label="{{ V.empresas }}">{% endif %}
+      {% for e in activas %}<option value="{{ e.id }}">{{ e.nombre }}</option>{% endfor %}{% if sedes %}</optgroup>{% endif %}</select></div>
+    <div class="campo"><label for="n-m">Mes</label><input id="n-m" type="month" name="mes" value="{{ mes_defecto }}" required></div>
+    <div class="acciones"><button class="boton primario">Preparar</button></div>
+  </form>
+  <form method="post" action="/informes/nuevo" class="caja-opcion"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="tipo" value="proyecto">
+    <h3>{{ icono("documento", "p") }} De un proyecto</h3>
+    <div class="campo"><label for="n-p">Proyecto</label><select id="n-p" name="proyecto_id" required>{% for p in proyectos %}<option value="{{ p.id }}">{{ p.numero }} · {{ p.nombre }}</option>{% else %}<option value="">No hay proyectos</option>{% endfor %}</select></div>
+    <div class="acciones"><button class="boton primario" {{ "disabled" if not proyectos }}>Preparar</button></div>
+  </form>
+  <form method="post" action="/informes/nuevo" class="caja-opcion"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="tipo" value="ticket">
+    <h3>{{ icono("ticket", "p") }} De una incidencia</h3>
+    <div class="campo"><label for="n-t">Número del ticket</label><input id="n-t" name="ticket" inputmode="numeric" required placeholder="Por ejemplo, 125"></div>
+    <div class="acciones"><button class="boton primario">Preparar</button></div>
+  </form>
+</div></section>
+
+<nav class="pestanas" aria-label="Estado">
+  <a href="/informes" class="{{ 'activa' if not estado }}">Todos</a>
+  {% for k, v in ESTADOS.items() %}<a href="/informes?estado={{ k }}" class="{{ 'activa' if estado == k }}">{{ v }}{% if cuentas.get(k) %} <span class="contador{{ ' rojo' if k == 'pendiente' and aprueba }}">{{ cuentas[k] }}</span>{% endif %}</a>{% endfor %}
+</nav>
+<section class="tarjeta">
+  {% if informes %}
+  <div class="tabla-contenedor"><table class="tabla">
+    <thead><tr><th>Nº</th><th>Tipo</th><th>Informe</th><th class="ocultar-movil">{{ V.col_cliente }}</th><th>Estado</th><th class="ocultar-movil">Fecha</th></tr></thead>
+    <tbody>{% for i in informes %}<tr class="clic" data-href="/informes/{{ i.numero }}">
+      <td><a href="/informes/{{ i.numero }}">{{ i.numero }}</a></td>
+      <td class="nowrap">{{ {'mensual': 'Mensual', 'proyecto': 'Proyecto', 'ticket': 'Incidencia'}[i.tipo] }}</td>
+      <td class="max"><div class="partir">{{ titulos[i.id] }}</div></td>
+      <td class="ocultar-movil"><div class="partir">{{ empresas[i.empresa_id].nombre if i.empresa_id in empresas else (("Sede " ~ nombre_sede[i.sede_id]) if i.sede_id in nombre_sede else "—") }}</div></td>
+      <td class="nowrap"><span class="chip {{ 'ok' if i.estado == 'enviado' else 'a-propuesta' if i.estado == 'pendiente' else 'gris' }}">{{ ESTADOS[i.estado] }}</span>{% if i.estado == "borrador" and i.motivo_rechazo %} <span class="chip vencido">Devuelto</span>{% endif %}</td>
+      <td class="ocultar-movil nowrap" data-valor="{{ (i.enviado_en or i.solicitado_en or i.creado).isoformat() }}">{{ (i.enviado_en or i.solicitado_en or i.creado)|fecha(request) }}</td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}{{ vacio("No hay informes" ~ (" en este estado" if estado else " todavía") ~ ".", "documento") }}{% endif %}
+</section>
+{% endblock %}

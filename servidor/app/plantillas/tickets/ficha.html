@@ -1,0 +1,347 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, estado, prioridad, plazo, adjuntos_lista, avatar, reloj, asignador %}
+{% block titulo %}{{ t.codigo }} {{ t.asunto }}{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina">
+  <div class="crece">
+    <div class="migas"><a href="/tickets">Tickets</a> · {{ t.codigo }} · {{ NOMBRES_ORIGEN.get(t.origen, t.origen) }} · {{ t.creado|fecha(request) }} {{ t.creado|hora(request) }}</div>
+    <h1>{{ t.asunto }}</h1>
+    <div class="fila mt-p">{{ estado(t.estado) }} {{ prioridad(t.prioridad) }} <span class="chip gris">{{ NOMBRES_TIPO.get(t.tipo, t.tipo) }}</span> {{ plazo(t, request) }}</div>
+  </div>
+  <div class="fila">
+    {% if t.estado not in ("resuelto", "cerrado") %}{% set asignado_nombre = (personal|selectattr("id", "equalto", t.asignado_id)|map(attribute="nombre")|first) if t.asignado_id else "Sin asignar" %}
+      {%- if puede_asignar and (not t.asignado_id or sesion.rol in ("admin", "coordinador")) %}{% set personas, accion = personal, "/tickets/" ~ t.numero ~ "/asignar" %}
+      {%- elif puede_cola %}{% set personas, accion = [sesion.usuario], "/tickets/" ~ t.numero ~ "/asignarme" %}
+      {%- else %}{% set personas, accion = [], "" %}{% endif %}
+    <span class="boton asignador-boton">{{ icono("contacto", "p") }} {{ asignador(asignado_nombre or "—", personas, accion, csrf, t.asignado_id, sesion.uid, fuera=fuera_sede) }}</span>
+    {% endif %}
+    {% if crono %}
+      <span class="crono{{ ' pausado' if crono.estado != 'en_marcha' }}" title="{{ 'Cronómetro en marcha' if crono.estado == 'en_marcha' else 'Cronómetro en pausa' }}">
+        {{ reloj(crono, crono_seg) }}
+        {% if crono.estado == "en_marcha" %}
+        <form method="post" action="/tiempo/cronometros/{{ crono.id }}/pausar"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit" title="Pausar" aria-label="Pausar">{{ icono("pausa") }}</button></form>
+        {% else %}
+        <form method="post" action="/tiempo/cronometros/{{ crono.id }}/reanudar"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit" title="Reanudar" aria-label="Reanudar">{{ icono("play") }}</button></form>
+        {% endif %}
+        <form method="post" action="/tiempo/cronometros/{{ crono.id }}/detener"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit" title="Detener y guardar" aria-label="Detener">{{ icono("stop") }}</button></form>
+      </span>
+    {% else %}
+      <form method="post" action="/tickets/{{ t.numero }}/cronometro"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton">{{ icono("play", "p") }} Empezar cronómetro</button></form>
+    {% endif %}
+    {% if t.estado not in ("resuelto", "cerrado") %}<a class="boton" href="/tickets/{{ t.numero }}/resolver">{{ icono("check", "p") }} Resolver</a>{% endif %}
+    {% if puede_asignar and not t.fusionado_en_id %}<a class="boton" href="/tickets/{{ t.numero }}/fusionar">Fusionar</a>{% endif %}
+    {% if sesion.rol in ("admin", "coordinador") and t.empresa_id %}<form method="post" action="/tickets/{{ t.numero }}/informe"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton" title="{{ 'Informe interno en PDF' if es_it else 'Informe en PDF para el cliente' }} (necesita aprobación)">{{ icono("documento", "p") }} Informe</button></form>{% endif %}
+
+  </div>
+</div>
+
+{% if fusionado_en %}<div class="alerta info mb">{{ icono("info") }}<div><strong>Este ticket está fusionado en el <a href="/tickets/{{ fusionado_en.numero }}">{{ fusionado_en.codigo }} {{ fusionado_en.asunto }}</a></strong>: sigue allí.</div></div>{% endif %}
+{% for x in fusionados %}<div class="alerta info mb">{{ icono("info") }}<div><strong>TICKET FUSIONADO CON EL NÚMERO: <a href="/tickets/{{ x.numero }}">{{ x.codigo }}</a></strong> · {{ x.asunto }}</div></div>{% endfor %}
+{% if escalado %}
+<div class="alerta peligro mb">{{ icono("aviso") }}<div class="crece"><strong>Escalado: {{ TIPOS_ESCALADO[escalado.tipo] }}</strong>
+  · {{ escalado.motivo }}<div class="mudo peq">{{ escalado_por.nombre if escalado_por else "—" }} · {{ escalado.creado|fecha(request) }} {{ escalado.creado|hora(request) }}</div>
+  {% if puede_atender %}<form method="post" action="/tickets/{{ t.numero }}/escalado/atendido" class="fila mt-p"><input type="hidden" name="csrf" value="{{ csrf }}">
+    <input name="respuesta" maxlength="2000" placeholder="Qué se ha hecho (opcional; le llega a quien lo escaló)" class="crece" aria-label="Respuesta">
+    <button class="boton p">{{ icono("check", "p") }} Dar por atendido</button></form>{% endif %}</div></div>
+{% endif %}
+{% if reclamacion %}{% set e_rec, quien_rec = reclamacion %}
+<div class="alerta peligro mb">{{ icono("aviso") }}<div class="crece"><strong>Reclamación del cliente</strong> · {{ e_rec.motivo }}
+  <div class="mudo peq">{{ quien_rec.nombre if quien_rec else "—" }}{{ " (IT del cliente)" if quien_rec and quien_rec.rol == "it_interino" else " (directivo del cliente)" if quien_rec else "" }} · {{ e_rec.creado|fecha(request) }} {{ e_rec.creado|hora(request) }}{% if es_gestion(sesion.rol) %} · <a href="/escalados#externos">Responder en Escalados externos</a>{% else %} · la responde coordinación{% endif %}</div></div></div>
+{% endif %}
+<div class="rejilla lateral-der{{ ' plegada' if lat.plegada }}" id="rejilla-ficha">
+  <div class="col">
+    <div class="hilo">
+      {% for m in mensajes %}
+        {% if m.tipo == "sistema" %}
+          <div class="sistema-msg">{{ m.cuerpo }} · {{ m.creado|fecha(request) }} {{ m.creado|hora(request) }}</div>
+        {% else %}
+          {% set clase = "it" if m.tipo == "it" else ("interno" if m.tipo == "interno" else ("cliente" if m.autor_contacto_id or (not m.autor_usuario_id) else "agente")) %}
+          {% set de_gestion = m.tipo == "interno" and m.autor_usuario_id in notas_gestion %}
+          <article class="mensaje {{ clase }}{{ ' directivo' if m.autor_contacto_id in directivos }}{{ ' nota-gestion' if de_gestion }}">
+            <div class="cab-msg">{{ avatar(m.autor_nombre) }}<span class="quien">{{ m.autor_nombre or "—" }}</span>
+              {% if m.autor_contacto_id in directivos %}<span class="chip directivo">{{ icono("estrella", "p") }} Directivo</span>{% endif %}
+              {% if m.tipo == "it" %}<span class="chip it">{{ icono("candado", "p") }} IT del cliente</span>{% endif %}
+              {% if de_gestion %}<span class="chip vencido">{{ icono("candado", "p") }} Nota de coordinación</span>{% elif m.tipo == "interno" %}<span class="chip gris">{{ icono("candado", "p") }} Nota interna</span>{% endif %}
+              {% if m.origen == "correo" %}<span class="chip gris">{{ icono("correo", "p") }} Correo</span>{% endif %}
+              <span class="crece"></span><span class="mudo peq">{{ m.creado|fecha(request) }} {{ m.creado|hora(request) }}</span></div>
+            {% if m.cuerpo_html %}<div class="cuerpo-msg html">{{ m.cuerpo_html|safe }}</div>{% else %}<div class="cuerpo-msg">{{ m.cuerpo }}</div>{% endif %}
+            {% if por_mensaje.get(m.id) %}<div class="adjuntos-msg">{{ adjuntos_lista(por_mensaje[m.id]) }}</div>{% endif %}
+          </article>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    <section class="tarjeta respuesta" id="responder">
+      <form method="post" action="/tickets/{{ t.numero }}/responder" enctype="multipart/form-data" class="cuerpo">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <div class="fila entre mb">
+          <div class="fila">
+            <label class="casilla"><input type="radio" name="tipo" value="publico" {{ "checked" if contacto else "disabled" }}><span>Responder {{ V.al_cliente }}</span></label>
+            <label class="casilla"><input type="radio" name="tipo" value="interno" {{ "checked" if not contacto }}><span>{{ icono("candado", "p") }} Nota interna</span></label>
+          </div>
+          <div class="fila">
+          {% if predefinidas %}
+          <select data-predefinida="cuerpo" aria-label="Respuesta predefinida">
+            <option value="">Respuesta predefinida…</option>
+            {% for r in predefinidas %}<option value="{{ r.id }}" data-cuerpo="{{ r.cuerpo }}">{{ r.titulo }}</option>{% endfor %}
+          </select>
+          {% endif %}
+          {% if autorizadores %}
+          <select data-autorizacion="cuerpo" data-copia="r-copia" aria-label="Solicitar autorización" title="Pone en copia a una persona con autorización {{ V.de_la_empresa }} y añade el texto de la solicitud">
+            <option value="">Solicitar autorización…</option>
+            {% for a in autorizadores %}<option value="{{ a.email }}" data-nombre="{{ a.nombre }}">{{ a.nombre }} · {{ NIVELES_CONTACTO.get(a.nivel, a.nivel) }}</option>{% endfor %}
+          </select>
+          {% endif %}
+          </div>
+        </div>
+        <div class="campo"><textarea id="cuerpo" name="cuerpo" rows="6" placeholder="Escribe la respuesta… (puedes pegar capturas con Ctrl+V)"></textarea></div>
+        <div class="campo"><label for="r-copia">Poner en copia (opcional)</label><input id="r-copia" name="copia" type="email" multiple maxlength="3000" list="copia-sugerencias" autocomplete="off" placeholder="correo@empresa.com, otro@proveedor.com"></div>
+        <div class="fila entre">
+          <input type="file" name="adjuntos" multiple aria-label="Adjuntos">
+          <div class="fila">
+            <select name="estado_despues" aria-label="Estado después de enviar" data-motivo="r-motivo">
+              <option value="">Sin cambiar el estado</option>
+              <option value="pendiente">y esperar {{ V.al_cliente }}</option>
+              <option value="tercero">y esperar a un tercero</option>
+              <option value="resuelto">y marcar resuelto</option>
+            </select>
+            <input id="r-motivo" name="motivo" class="oculto" maxlength="300" placeholder="Motivo de la espera" aria-label="Motivo de la espera">
+            <button class="boton primario">{{ icono("enviar", "p") }} Enviar</button>
+          </div>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <aside class="col lateral-ficha">
+    <div class="barra-lateral">
+      <button type="button" class="boton p fantasma boton-organizar" data-abrir-dialogo="dlg-organizar" title="Ordenar u ocultar los apartados de esta columna">{{ icono("ajustes", "p") }} Organizar</button>
+      <button type="button" class="boton p fantasma ocultar-movil" data-plegar="rejilla-ficha" data-clave="ficha_plegada" data-clase="plegada" title="Plegar o desplegar esta columna" aria-label="Plegar o desplegar esta columna">
+        <span class="icono-plegar">{{ icono("derecha", "p") }}</span><span class="icono-desplegar">{{ icono("izquierda", "p") }}</span></button>
+    </div>
+    <section class="tarjeta {{ lat.clases.marcas }}" id="marcas" data-apartado="marcas"><div class="cab"><h3>{{ icono("estrella", "p") }} Destacar y escalar</h3></div><div class="cuerpo">
+      {% if destacado %}
+      <div class="fila"><span class="chip">{{ icono("estrella", "p") }} Destacado</span>
+        <button class="boton p fantasma" data-abrir-dialogo="dlg-destacar" title="{{ 'Editar' if destacado.nota else 'Añadir' }} observaciones" aria-label="{{ 'Editar' if destacado.nota else 'Añadir' }} observaciones">{{ icono("lapiz", "p") }}</button></div>
+      {% if destacado.nota %}<div class="texto-largo peq mt-p">{{ destacado.nota }}</div>{% endif %}
+      <form method="post" action="/marcas/{{ destacado.id }}/quitar" class="mt-p"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton p">{{ icono("x", "p") }} Quitar de destacados</button></form>
+      {% else %}
+      <button class="boton p" data-abrir-dialogo="dlg-destacar">{{ icono("estrella", "p") }} Destacar</button>
+      {% endif %}
+      <dialog id="dlg-destacar"><form method="post" action="{{ '/marcas/' ~ destacado.id ~ '/nota' if destacado else '/tickets/' ~ t.numero ~ '/marca/destacado' }}">
+        <div class="cab"><h2>{{ "Observaciones" if destacado else "Destacar ticket" }}</h2><button type="button" class="boton-icono" data-cerrar-dialogo aria-label="Cerrar">{{ icono("x") }}</button></div>
+        <div class="cuerpo"><input type="hidden" name="csrf" value="{{ csrf }}">
+          <div class="campo"><label for="m-nota">Observaciones ({{ "solo" if destacado else "opcional, solo" }} las ves tú)</label><textarea id="m-nota" name="nota" rows="5" maxlength="4000">{{ destacado.nota if destacado else "" }}</textarea></div></div>
+        <div class="acciones"><button type="button" class="boton" data-cerrar-dialogo>Cancelar</button><button class="boton primario">{{ "Guardar" if destacado else "Destacar" }}</button></div>
+      </form></dialog>
+      {% if puede_seguir %}
+      <div class="mt">{% if seguido %}<form method="post" action="/marcas/{{ seguido.id }}/quitar"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton p">{{ icono("ojo", "p") }} Dejar de seguir</button></form>
+      {% else %}<form method="post" action="/tickets/{{ t.numero }}/marca/seguimiento"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton p" title="Se te avisará de cualquier cambio en la sección Seguimiento">{{ icono("ojo", "p") }} Seguir este ticket</button></form>{% endif %}</div>
+      {% endif %}
+      {% if not escalado %}
+      <details class="mt"><summary>{{ icono("aviso", "p") }} Escalar a coordinación</summary>
+        <form method="post" action="/tickets/{{ t.numero }}/escalar" class="mt-p"><input type="hidden" name="csrf" value="{{ csrf }}">
+          <div class="campo"><label for="e-tipo">Tipo</label><select id="e-tipo" name="tipo">{% for k, v in TIPOS_ESCALADO.items() %}<option value="{{ k }}">{{ v }}{{ " (descríbelo)" if k == "otros" }}</option>{% endfor %}</select></div>
+          <div class="campo"><label for="e-motivo">Motivo</label><textarea id="e-motivo" name="motivo" rows="3" maxlength="2000" required placeholder="Qué pasa y qué necesitas"></textarea>
+            <span class="ayuda">Avisa a coordinación; si es para administración, también a administración, que podrá ver este ticket.</span></div>
+          <button class="boton p peligro">Escalar</button></form></details>
+      {% endif %}
+    </div></section>
+    <section class="tarjeta {{ lat.clases.asistente }}" id="asistente" data-apartado="asistente"><div class="cab"><h3>{{ icono("chispa", "p") }} Asistente</h3></div><div class="cuerpo">
+      {% set sug = (t.ia or {}).get("clasificacion") %}
+      {% if sug and sug.estado == "pendiente" %}
+        <div class="alerta info">{{ icono("chispa") }}<div><strong>Clasificación sugerida por la IA:</strong>
+          {{ NOMBRES_TIPO.get(sug.tipo, sug.tipo) }} · prioridad {{ NOMBRES_PRIORIDAD.get(sug.prioridad, sug.prioridad)|lower }}{% if sug.grupo %} · grupo {{ sug.grupo }}{% endif %}{% if sug.categoria %} · {{ sug.categoria }}{% endif %}
+          {% if sug.motivo %}<div class="mudo peq">{{ sug.motivo }}</div>{% endif %}
+          <div class="fila mt-p">
+            <form method="post" action="/tickets/{{ t.numero }}/ia-sugerencia"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="accion" value="aplicar"><button class="boton p primario">Aplicar</button></form>
+            <form method="post" action="/tickets/{{ t.numero }}/ia-sugerencia"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="accion" value="descartar"><button class="boton p">Descartar</button></form>
+          </div></div></div>
+      {% endif %}
+      {% if ia_ok %}
+        <div class="botonera-ia">
+          <button type="button" class="boton p" hx-post="/tickets/{{ t.numero }}/ia/analizar" hx-target="#ia-salida" hx-indicator="#ia-cargando">{{ icono("chispa", "p") }} Analizar con IA</button>
+          <button type="button" class="boton p" hx-post="/tickets/{{ t.numero }}/ia/borrador" hx-include="#ia-indicaciones" hx-target="#ia-salida" hx-indicator="#ia-cargando">Borrador de respuesta</button>
+          <button type="button" class="boton p" hx-post="/tickets/{{ t.numero }}/ia/resumen" hx-target="#ia-salida" hx-indicator="#ia-cargando">Resumir</button>
+          {% if not sug %}<form method="post" action="/tickets/{{ t.numero }}/ia/clasificar"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton p">Clasificar</button></form>{% endif %}
+        </div>
+        <div class="campo mt-p"><input id="ia-indicaciones" name="indicaciones" maxlength="500" placeholder="Indicaciones para el borrador (opcional): «pedir acceso remoto»…" aria-label="Indicaciones para el borrador"></div>
+        <span id="ia-cargando" class="indicador">{{ icono("reloj", "p") }} La IA está pensando…</span>
+        <div id="ia-salida"></div>
+        <p class="mudo peq mt-p">Son sugerencias de IA ({{ ia_proveedor }}): revísalas antes de usarlas. Al proveedor se envía el texto del ticket sin correos, teléfonos ni nombres.</p>
+      {% else %}
+        <p class="mudo peq">{{ ia_falta }}</p>
+      {% endif %}
+    </div></section>
+
+    <section class="tarjeta {{ lat.clases.conocimiento }}" id="conocimiento" data-apartado="conocimiento"><div class="cab"><h3>{{ icono("libro", "p") }} Base de conocimiento</h3>
+      <a class="boton p fantasma" href="/conocimiento?q={{ t.asunto|urlencode }}">{{ icono("buscar", "p") }} Buscar</a></div><div class="cuerpo sin">
+      {% if kb.enlazados or kb.parecidos %}
+      <ul class="lista-simple">
+        {% for a, ta in kb.enlazados %}{% set p = kb_pct(a) %}
+        <li><div class="crece"><a class="linea" href="/conocimiento/{{ a.id }}">{{ a.titulo }}</a>
+            <div class="mudo peq">{{ "A mostrar · " if a.publico else "Interna · " }}{% if ta.resultado == "sirvio" %}Ha servido aquí{% elif ta.resultado == "no_sirvio" %}No sirvió aquí{% else %}Parecido{% endif %}{% if p is not none %} · {{ p }} % de acierto en {{ a.usos }} tickets{% endif %}</div></div>
+          {% if ta.resultado != "sirvio" %}<form method="post" action="/tickets/{{ t.numero }}/conocimiento/{{ a.id }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="resultado" value="sirvio"><button class="boton p" title="Este artículo ha servido">{{ icono("check", "p") }}</button></form>{% endif %}
+          {% if ta.resultado != "no_sirvio" %}<form method="post" action="/tickets/{{ t.numero }}/conocimiento/{{ a.id }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="resultado" value="no_sirvio"><button class="boton p" title="No ha servido">{{ icono("x", "p") }}</button></form>{% endif %}
+        </li>{% endfor %}
+        {% for a, r in kb.parecidos %}{% set p = kb_pct(a) %}
+        <li><div class="crece"><a class="linea" href="/conocimiento/{{ a.id }}">{{ a.titulo }}</a>
+            <div class="mudo peq">{{ "A mostrar · " if a.publico else "Interna · " }}{{ a.categoria or "Parecido" }}{% if p is not none %} · resuelto {{ a.aciertos }} veces ({{ p }} %){% endif %}</div></div>
+          <form method="post" action="/tickets/{{ t.numero }}/conocimiento/{{ a.id }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="resultado" value="sirvio"><button class="boton p" title="Me ha servido">{{ icono("check", "p") }} Sirve</button></form>
+        </li>{% endfor %}
+      </ul>
+      {% else %}<div class="vacio peq">Nada parecido en la base de conocimiento</div>{% endif %}
+      {% if t.estado in ("resuelto", "cerrado") %}
+      <form class="cuerpo" method="post" action="/tickets/{{ t.numero }}/articulo">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <p class="mudo peq">¿Puede volver a pasar? Guárdalo en la base de conocimiento{% if ia_ok %}: la IA prepara el artículo y tú lo revisas{% endif %}.</p>
+        <button class="boton p primario">{{ icono("libro", "p") }} Proponer artículo</button>
+      </form>
+      {% endif %}
+    </div></section>
+
+    {% if t.cierre %}{% set ci = t.cierre %}
+    <section class="tarjeta {{ lat.clases.cierre }}" id="cierre" data-apartado="cierre"><div class="cab"><h3>{{ icono("check", "p") }} Cómo se cerró</h3></div><div class="cuerpo">
+      <dl class="dl">
+        <dt>Forma</dt><dd>{{ MODOS_CIERRE.get(ci.modo, ci.modo) }}{% if ci.ia %} <span class="etiqueta-ia">{{ icono("chispa", "p") }} con IA</span>{% endif %}</dd>
+        <dt>Por</dt><dd>{{ ci.por }}{% if ci.desde == "movil" %} <span class="mudo peq">(móvil)</span>{% endif %}</dd>
+        <dt>Cuándo</dt><dd>{{ ci.en|fecha_hora_iso(request) }}</dd>
+        <dt>Tiempo</dt><dd>{{ ci.minutos|duracion }}</dd>
+        <dt>Avisados</dt><dd>{{ ci.avisados or 0 }}</dd>
+      </dl>
+      {% if ci.texto %}<details class="mt-p"><summary class="peq">Ver el resumen enviado</summary><div class="texto-largo mt-p">{{ ci.texto }}</div></details>{% endif %}
+    </div></section>
+    {% endif %}
+    <section class="tarjeta {{ lat.clases.propiedades }}" id="propiedades" data-apartado="propiedades"><div class="cab"><h3>Propiedades</h3></div>
+      <form class="cuerpo" method="post" action="/tickets/{{ t.numero }}/propiedades">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <div class="campo"><label for="p-estado">Estado</label><select id="p-estado" name="estado" data-motivo="p-motivo-campo">{% for k, v in NOMBRES_ESTADO.items() %}<option value="{{ k }}" {{ "selected" if t.estado == k }}>{{ v }}</option>{% endfor %}</select></div>
+        <div id="p-motivo-campo" class="campo {{ '' if t.estado in ('pendiente', 'tercero') else 'oculto' }}"><label for="p-motivo">Motivo de la espera</label>
+          <input id="p-motivo" name="motivo" value="{{ t.motivo_espera }}" maxlength="300" placeholder="p. ej. Esperando la respuesta del proveedor">
+          <span class="ayuda">Lo ve {{ V.el_cliente }} en su portal.</span></div>
+        <div class="campo"><label for="p-categoria">Categoría</label><select id="p-categoria" name="categoria_id"><option value="">— Sin categoría —</option>
+          {% for c in categorias %}<option value="{{ c.id }}" {{ "selected" if t.categoria_id == c.id }}>{{ c.nombre }}</option>{% endfor %}
+          {% if t.categoria_id and t.categoria_id not in categorias|map(attribute="id")|list %}<option value="{{ t.categoria_id }}" selected>(categoría desactivada)</option>{% endif %}</select></div>
+        <div class="campos d2">
+          <div class="campo"><label for="p-prioridad">Prioridad</label><select id="p-prioridad" name="prioridad">{% for p in ["urgente", "alta", "media", "baja"] %}<option value="{{ p }}" {{ "selected" if t.prioridad == p }}>{{ NOMBRES_PRIORIDAD[p] }}</option>{% endfor %}</select></div>
+          <div class="campo"><label for="p-tipo">Tipo</label><select id="p-tipo" name="tipo">{% for k, v in NOMBRES_TIPO.items() %}<option value="{{ k }}" {{ "selected" if t.tipo == k }}>{{ v }}</option>{% endfor %}</select></div>
+        </div>
+        {% if puede_asignar %}
+        <div class="campo"><label for="p-grupo">Grupo</label><select id="p-grupo" name="grupo_id"><option value="">— Ninguno —</option>{% for g in grupos %}<option value="{{ g.id }}" {{ "selected" if t.grupo_id == g.id }}>{{ g.nombre }}</option>{% endfor %}</select></div>
+        <div class="campo"><label for="p-asig">Técnico</label><select id="p-asig" name="asignado_id"><option value="">— Sin asignar —</option>{% for u in personal %}<option value="{{ u.id }}" {{ "selected" if t.asignado_id == u.id }}>{{ u.nombre }}{% if not u.disponible %} (no disponible){% endif %}</option>{% endfor %}</select></div>
+        {% else %}
+        <dl class="dl mb"><dt>Técnico</dt><dd>{{ nombres.get(t.asignado_id, "Sin asignar") }}</dd></dl>
+        {% endif %}
+        <div class="campo"><label for="p-etq">Etiquetas</label><input id="p-etq" name="etiquetas" value="{{ t.etiquetas }}" maxlength="300" placeholder="separadas por comas"></div>
+        <div class="acciones"><button class="boton primario p">Guardar</button></div>
+      </form>
+    </section>
+
+    <section class="tarjeta {{ lat.clases.cliente }}" id="cliente" data-apartado="cliente"><div class="cab"><h3>{{ V.seccion_ticket }}</h3></div><div class="cuerpo">
+      <dl class="dl">
+        <dt>{{ V.empresa }}</dt><dd>{% if empresa %}{% if gestion %}<a href="/empresas/{{ empresa.id }}">{{ empresa.nombre }}</a>{% else %}{{ empresa.nombre }}{% endif %}{% else %}—{% endif %}</dd>
+        {% if sedes_activas %}<dt>Sede</dt><dd>{% if sedes_elegibles and t.estado not in ("cerrado",) %}
+          <form method="post" action="/tickets/{{ t.numero }}/sede" data-auto class="enlinea"><input type="hidden" name="csrf" value="{{ csrf }}">
+            <select name="sede_id" aria-label="Sede del ticket"><option value="">Sin sede</option>
+              {% for x in sedes_elegibles %}<option value="{{ x.id }}" {{ "selected" if sede_ticket and sede_ticket.id == x.id }}>{{ x.nombre }}</option>{% endfor %}
+              {% if sede_ticket and sede_ticket not in sedes_elegibles %}<option value="{{ sede_ticket.id }}" selected>{{ sede_ticket.nombre }}</option>{% endif %}</select></form>
+          {% elif sede_ticket %}{% if gestion %}<a href="/sedes/{{ sede_ticket.id }}">{{ sede_ticket.nombre }}</a>{% else %}{{ sede_ticket.nombre }}{% endif %}{% else %}—{% endif %}</dd>{% endif %}
+        <dt>{{ V.contacto }}</dt><dd>{% if contacto %}{% if contacto.bloqueado_en %}<span class="mudo">{{ V.contacto }} suprimido</span>{% else %}{{ contacto.nombre }}{% endif %}{% else %}—{% endif %}</dd>
+        {% if contacto and not contacto.bloqueado_en %}
+        {% if contacto.email %}<dt>Correo</dt><dd><a href="mailto:{{ contacto.email }}">{{ contacto.email }}</a></dd>{% endif %}
+        {% if contacto.telefono %}<dt>Teléfono</dt><dd><a href="tel:{{ contacto.telefono }}">{{ contacto.telefono }}</a></dd>{% endif %}
+        {% endif %}
+      </dl>
+      {% if gestion and empresa %}
+      <form class="mt" method="post" action="/tickets/{{ t.numero }}/proyecto">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <div class="campo"><label for="t-proy">Proyecto</label>
+          <div class="fila nowrap"><select id="t-proy" name="proyecto_id" class="crece"><option value="">— Ninguno —</option>{% for pr in proyectos_cliente %}<option value="{{ pr.id }}" {{ "selected" if t.proyecto_id == pr.id }}>{{ pr.numero }} · {{ pr.nombre[:50] }}</option>{% endfor %}</select>
+          <button class="boton p">Guardar</button></div>
+          {% if proyecto %}<span class="ayuda"><a href="/proyectos/{{ proyecto.numero }}">Ver el proyecto {{ proyecto.numero }}</a> · su tiempo no cuenta para la bolsa</span>{% endif %}</div>
+      </form>
+      {% elif proyecto %}
+      <dl class="dl mt"><dt>Proyecto</dt><dd>{{ proyecto.numero }} · {{ proyecto.nombre }}</dd></dl>
+      {% endif %}
+      {% if bolsa and not proyecto %}
+      <div class="mt"><div class="fila entre peq"><span>Bolsa de horas</span><span>{{ bolsa.usados|duracion }} de {{ bolsa.contratados|duracion }}</span></div>
+        <div class="barra {{ 'peligro' if bolsa.porcentaje >= 100 else ('aviso' if bolsa.porcentaje >= 80 else '') }}"><i class="ancho-{{ [bolsa.porcentaje, 100]|min // 5 * 5 }}"></i></div></div>
+      {% endif %}
+    </div></section>
+
+    {% set ruta = "/tickets/" ~ t.numero %}{% set portal = false %}
+    {% set clase_copias = lat.clases.copias %}{% include "_copias.html" %}
+
+    <section class="tarjeta {{ lat.clases.tiempo }}" id="tiempo" data-apartado="tiempo"><div class="cab"><h3>Tiempo · {{ total_min|duracion }}</h3><button class="boton p fantasma" data-alternar="tiempo-manual">{{ icono("mas", "p") }} Añadir</button></div>
+      <form id="tiempo-manual" class="cuerpo oculto" method="post" action="/tickets/{{ t.numero }}/tiempo">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <div class="campos d2">
+          <div class="campo"><label for="tm-f">Fecha</label><input id="tm-f" type="date" name="fecha" value="{{ hoy }}" required></div>
+          <div class="campo"><label for="tm-h">Hora</label><input id="tm-h" type="time" name="hora" required></div>
+        </div>
+        <div class="campos d2">
+          <div class="campo"><label for="tm-m">Minutos</label><input id="tm-m" type="number" name="minutos" min="1" max="1440" required></div>
+          <div class="campo"><label for="tm-fa">Facturable</label><select id="tm-fa" name="facturable"><option value="1">Sí</option><option value="0">No</option></select></div>
+        </div>
+        <div class="campo"><label for="tm-n">Nota</label><input id="tm-n" name="nota" maxlength="500"></div>
+        <div class="acciones"><button class="boton primario p">Añadir tiempo</button></div>
+      </form>
+      <div class="cuerpo sin">
+        {% if registros %}<ul class="lista-simple">
+          {% for r in registros[:8] %}<li><div class="crece"><div>{{ nombres.get(r.usuario_id, "—") }} · <strong>{{ r.minutos|duracion }}</strong></div><div class="mudo peq">{{ r.inicio|fecha(request) }} {{ r.inicio|hora(request) }}{% if r.nota %} · {{ r.nota }}{% endif %}</div></div>
+            {% if r.revisar %}<span class="chip vencido">Revisar</span>{% elif r.estado == "confirmado" %}<span class="chip ok">Confirmado</span>{% else %}<span class="chip gris" title="Lo confirma el propio técnico en Mi tiempo o al resolver el ticket">Sin confirmar (lo confirma el técnico)</span>{% endif %}</li>{% endfor %}
+        </ul>{% else %}<div class="vacio peq">Sin tiempo registrado</div>{% endif %}
+      </div>
+    </section>
+
+    <section class="tarjeta {{ lat.clases.asistencias }}" id="asistencias" data-apartado="asistencias"><div class="cab"><h3>Asistencias</h3>
+      {% if sesion.rol in ("admin", "coordinador", "supervisor") %}<a class="boton p fantasma" href="/asistencias/nueva?ticket={{ t.numero }}">{{ icono("mas", "p") }} Pedir</a>{% endif %}</div>
+      <div class="cuerpo sin">
+        {% if asistencias %}<ul class="lista-simple">{% for a in asistencias %}<li><a class="crece" href="/asistencias/{{ a.numero }}">Asistencia {{ a.numero }}{% if a.fecha_prevista %} · {{ a.fecha_prevista|fecha(request) }} {{ a.fecha_prevista|hora(request) }}{% endif %}</a><span class="chip a-{{ a.estado }}">{{ a.estado|replace("_", " ")|capitalize }}</span></li>{% endfor %}</ul>
+        {% else %}<div class="vacio peq">Ninguna</div>{% endif %}
+      </div>
+    </section>
+
+    <section class="tarjeta {{ lat.clases.equipos }}" id="equipos" data-apartado="equipos"><div class="cab"><h3>Equipos</h3>{% if gestion and empresa %}<a class="boton p fantasma" href="/inventario/nuevo?empresa={{ empresa.id }}">{{ icono("mas", "p") }} Alta</a>{% endif %}</div>
+      <div class="cuerpo sin">
+        {% if equipos_t %}<ul class="lista-simple">{% for e in equipos_t %}<li><a class="crece linea" href="/equipos/{{ e.id }}">{{ nombre_equipo(e) }}</a>
+          <form method="post" action="/tickets/{{ t.numero }}/equipos"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="equipo" value="{{ e.id }}"><input type="hidden" name="quitar" value="1">
+            <button class="boton-icono" aria-label="Quitar {{ nombre_equipo(e) }} del ticket" title="Quitar del ticket">{{ icono("x", "p") }}</button></form></li>{% endfor %}</ul>
+        {% elif not empresa %}<div class="vacio peq">El ticket no tiene {{ V.cliente_m if es_it else "cliente" }}</div>{% endif %}
+        {% if equipos_cliente %}<form method="post" action="/tickets/{{ t.numero }}/equipos" class="relleno fila"><input type="hidden" name="csrf" value="{{ csrf }}">
+          <select name="equipo" aria-label="Equipo del cliente" class="crece">{% for e in equipos_cliente %}<option value="{{ e.id }}">{{ nombre_equipo(e) }}</option>{% endfor %}</select><button class="boton p">Añadir</button></form>
+        {% elif empresa and not equipos_t %}<div class="vacio peq">{{ "El departamento" if es_it else "El cliente" }} no tiene equipos en el inventario</div>{% endif %}
+      </div>
+    </section>
+
+    <section class="tarjeta {{ lat.clases.pedidos }}" id="pedidos" data-apartado="pedidos"><div class="cab"><h3>Pedidos</h3>{% if empresa %}<a class="boton p fantasma" href="/pedidos/nuevo?ticket={{ t.numero }}">{{ icono("mas", "p") }} Pedir material</a>{% endif %}</div>
+      <div class="cuerpo sin">
+        {% if pedidos_t %}<ul class="lista-simple">{% for p in pedidos_t %}<li><a class="crece" href="/pedidos/{{ p.numero }}">Pedido {{ p.numero }}</a><span class="chip pe-{{ p.estado }}">{{ ESTADOS_PED[p.estado] }}</span></li>{% endfor %}</ul>
+        {% else %}<div class="vacio peq">Ninguno</div>{% endif %}
+      </div>
+    </section>
+
+    <section class="tarjeta {{ lat.clases.plazos }}" id="plazos" data-apartado="plazos"><div class="cab"><h3>Plazos</h3></div><div class="cuerpo">
+      <dl class="dl">
+        <dt>1.ª respuesta</dt><dd>{% if t.primera_respuesta_en %}{{ t.primera_respuesta_en|fecha(request) }} {{ t.primera_respuesta_en|hora(request) }}{% elif t.vence_respuesta %}antes del {{ t.vence_respuesta|fecha(request) }} {{ t.vence_respuesta|hora(request) }}{% else %}—{% endif %}</dd>
+        <dt>Resolución</dt><dd>{% if t.vence_resolucion %}antes del {{ t.vence_resolucion|fecha(request) }} {{ t.vence_resolucion|hora(request) }}{% else %}—{% endif %}</dd>
+        {% if t.satisfaccion %}<dt>Valoración</dt><dd>{{ "★" * t.satisfaccion }}{{ "☆" * (5 - t.satisfaccion) }}{% if t.satisfaccion_comentario %}<div class="mudo peq">{{ t.satisfaccion_comentario }}</div>{% endif %}</dd>{% endif %}
+      </dl>
+    </div></section>
+  </aside>
+</div>
+<dialog id="dlg-organizar"><form method="post" action="/perfil/preferencias" data-orden-form>
+  <div class="cab"><h2>Organizar el panel</h2><button type="button" class="boton-icono" data-cerrar-dialogo aria-label="Cerrar">{{ icono("x") }}</button></div>
+  <div class="cuerpo"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="clave" value="ficha_apartados">
+    <input type="hidden" name="volver" value="/tickets/{{ t.numero }}"><input type="hidden" name="orden"><input type="hidden" name="ocultos">
+    <p class="mudo peq">Sube o baja cada apartado y desmarca los que no quieras ver. Se aplica a todos tus tickets.</p>
+    <ul class="lista-orden">{% for k in lat.orden %}
+      <li data-id="{{ k }}"><span class="crece">{{ lat.nombres[k] }}</span>
+        <label class="fila nowrap peq"><input type="checkbox" data-visible {{ "checked" if k not in lat.ocultos }}> Visible</label>
+        <button type="button" class="boton p fantasma" data-mover="-1" aria-label="Subir {{ lat.nombres[k] }}"><span class="girar">{{ icono("abajo", "p") }}</span></button>
+        <button type="button" class="boton p fantasma" data-mover="1" aria-label="Bajar {{ lat.nombres[k] }}">{{ icono("abajo", "p") }}</button></li>{% endfor %}
+    </ul></div>
+  <div class="acciones">{% if lat.personalizada %}<button class="boton" name="restablecer" value="1">Restablecer</button>{% endif %}<span class="crece"></span>
+    <button type="button" class="boton" data-cerrar-dialogo>Cancelar</button><button class="boton primario">Guardar</button></div>
+</form></dialog>
+{% endblock %}

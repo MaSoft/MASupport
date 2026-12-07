@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, adjuntos_lista %}
+{% block titulo %}Asistencia {{ a.numero }}{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina">
+  <div class="crece">
+    <div class="migas"><a href="/asistencias">Asistencias</a>{% if sesion.staff %} · <a href="/tickets/{{ t.numero }}">Ticket {{ t.codigo }}</a>{% endif %}</div>
+    <h1>Asistencia {{ a.numero }} · {{ t.asunto }}</h1>
+    <div class="fila mt-p"><span class="chip a-{{ a.estado }}">{{ NOMBRES[a.estado] }}</span><span class="chip gris">{{ a.modalidad|capitalize }}</span>
+      {% if a.fecha_prevista %}<span class="mudo">{{ icono("calendario", "p") }} {{ a.fecha_prevista|fecha(request) }} {{ a.fecha_prevista|hora(request) }}</span>{% endif %}</div>
+  </div>
+  <div class="fila">
+    {% if a.estado in ("terminada", "validada") %}<a class="boton" href="/asistencias/{{ a.numero }}/parte.pdf">{{ icono("documento", "p") }} Parte en PDF</a>{% endif %}
+  </div>
+</div>
+{% if a.estado == "rechazada" %}<div class="alerta peligro">{{ icono("aviso") }}<div>Rechazada: {{ a.motivo_rechazo }}</div></div>{% endif %}
+{% if espera %}<div class="alerta aviso">{{ icono("aviso") }}<div>{{ espera }}: no se puede empezar hasta que llegue el material.</div></div>{% endif %}
+{% if a.estado == "devuelta" %}<div class="alerta aviso">{{ icono("aviso") }}<div>Devuelta para corregir: {{ a.motivo_devolucion }}. Corrige el parte y vuelve a pedir la firma.</div></div>{% endif %}
+
+<div class="rejilla lateral-der">
+  <div class="col">
+    <section class="tarjeta"><div class="cab"><h2>Trabajo</h2></div><div class="cuerpo">
+      <dl class="dl">
+        <dt>{{ V.col_cliente }}</dt><dd>{{ empresa.nombre if empresa else "—" }}</dd>
+        <dt>Dirección</dt><dd>{% if a.modalidad == "remota" %}Remota{% elif a.direccion %}{{ a.direccion }}{% else %}—{% endif %}</dd>
+        <dt>Contacto</dt><dd>{{ a.persona_contacto or "—" }}{% if a.telefono_contacto %} · <a href="tel:{{ a.telefono_contacto }}">{{ a.telefono_contacto }}</a>{% endif %}</dd>
+        <dt>Instrucciones</dt><dd class="pre">{{ a.instrucciones or "—" }}</dd>
+        {% if descripcion and descripcion.cuerpo %}<dt>Problema</dt><dd class="pre">{{ descripcion.cuerpo }}</dd>{% endif %}
+      </dl>
+    </div></section>
+
+    {% if es_ejecutor and a.estado in ("en_curso", "devuelta") %}
+    <section class="tarjeta"><div class="cab"><h2>Parte de trabajo</h2></div>
+      <form class="cuerpo" method="post" action="/asistencias/{{ a.numero }}/parte" enctype="multipart/form-data">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <div class="campo"><label for="tr">Trabajo realizado</label><textarea id="tr" name="trabajo" rows="5" required>{{ a.trabajo_realizado }}</textarea></div>
+        <div class="campo"><label for="ma">Materiales</label><textarea id="ma" name="materiales" rows="2" placeholder="Uno por línea">{{ a.materiales }}</textarea></div>
+        <div class="campos d2">
+          <div class="campo"><label for="mi">Minutos</label><input id="mi" type="number" name="minutos" min="1" max="1440" value="{{ a.minutos or minutos_calc or '' }}"><span class="ayuda">Desde el inicio: {{ minutos_calc or "se calcula al enviar" }} {% if minutos_calc %}min{% endif %}</span></div>
+          <div class="campo"><label for="fo">Fotos (hasta 10)</label><input id="fo" type="file" name="fotos" accept="image/*" multiple capture="environment"></div>
+        </div>
+        {% if a.modalidad == "presencial" %}<label class="casilla"><input type="checkbox" name="desplazamiento" value="1" {{ "checked" if a.desplazamiento }}><span>Con desplazamiento</span></label>
+        <div class="campo"><label for="km">Kilómetros (ida y vuelta)</label><input id="km" type="number" name="km" min="0" max="5000" step="1" inputmode="numeric" value="{{ a.km or '' }}" placeholder="0">
+          <span class="ayuda">Desde tu punto de partida hasta {{ V.el_cliente if not es_it else "el lugar" }} y la vuelta.</span></div>{% endif %}
+        <h3 class="mt">{{ V.conforme }}</h3>
+        <canvas class="firma" id="lienzo" data-campo="firma-dato" aria-label="Firma {{ V.del_cliente }}"></canvas>
+        <input type="hidden" name="firma" id="firma-dato">
+        <div class="fila entre mt-p"><button class="enlace-boton peq" data-borrar-firma="lienzo" type="button">Borrar la firma</button><span class="mudo peq">Firma con el dedo o el ratón</span></div>
+        <div class="campo mt"><label for="fi">Nombre de quien firma</label><input id="fi" name="firmante" maxlength="160" value="{{ a.persona_contacto }}"></div>
+        <details><summary class="enlace-boton peq">{{ V.El_cliente }} no puede firmar</summary>
+          <label class="casilla mt-p"><input type="checkbox" name="sin_firma" value="1"><span>Enviar sin firma</span></label>
+          <input name="motivo_sin_firma" maxlength="300" placeholder="Motivo (p. ej. nadie en el local, remota)"></details>
+        <div class="alerta info mt">{{ icono("info") }}<div>Al enviar, el parte queda cerrado con la fecha, el nombre y una huella que demuestra que no se ha cambiado después.</div></div>
+        <div class="acciones"><button class="boton primario">{{ icono("firma", "p") }} Enviar el parte</button></div>
+      </form>
+    </section>
+    {% elif a.estado in ("terminada", "validada") %}
+    <section class="tarjeta"><div class="cab"><h2>Parte</h2>
+      {% if integra is not none %}{% if integra %}<span class="chip ok">{{ icono("escudo", "p") }} Íntegro</span>{% else %}<span class="chip vencido">Alterado</span>{% endif %}{% endif %}</div>
+      <div class="cuerpo">
+        <dl class="dl">
+          <dt>Inicio</dt><dd>{{ a.llegada_en|fecha(request) }} {{ a.llegada_en|hora(request) }}</dd>
+          <dt>Fin</dt><dd>{{ a.salida_en|fecha(request) }} {{ a.salida_en|hora(request) }}</dd>
+          <dt>Duración</dt><dd>{{ a.minutos|duracion }}</dd>
+          {% if a.km %}<dt>Kilómetros</dt><dd>{{ a.km }} km (ida y vuelta)</dd>{% endif %}
+          <dt>Trabajo</dt><dd class="pre">{{ a.trabajo_realizado }}</dd>
+          {% if a.materiales %}<dt>Materiales</dt><dd class="pre">{{ a.materiales }}</dd>{% endif %}
+          <dt>Conforme</dt><dd>{{ a.firmante_nombre }} · {{ a.firmado_en|fecha(request) }} {{ a.firmado_en|hora(request) }}</dd>
+        </dl>
+        {% if a.firma_ruta %}<img class="firma-img" src="/asistencias/{{ a.numero }}/firma" alt="Firma {{ V.del_cliente }}">{% endif %}
+        <p class="mudo peq">Huella: <code>{{ a.huella[:32] }}…</code></p>
+      </div>
+    </section>
+    {% endif %}
+    {% if fotos %}<section class="tarjeta"><div class="cab"><h3>Fotos</h3></div><div class="cuerpo fila">{{ adjuntos_lista(fotos) }}</div></section>{% endif %}
+    {% set cambia_equipos = (es_ejecutor or coordina) and a.estado in ("propuesta", "aceptada", "en_curso", "devuelta") %}
+    {% if equipos_a or cambia_equipos %}
+    <section class="tarjeta" id="equipos"><div class="cab"><h3>Equipos</h3></div><div class="cuerpo sin">
+      {% if equipos_a %}<ul class="lista-simple">{% for ae, e in equipos_a %}<li><span class="chip {{ 'ok' if ae.papel == 'instalado' else ('gris' if ae.papel == 'retirado' else 'a-aceptada') }}">{{ PAPELES[ae.papel] }}</span>
+        <a class="crece linea" href="/equipos/{{ e.id }}">{{ nombre_equipo(e) }}</a>
+        {% if cambia_equipos %}<form method="post" action="/asistencias/{{ a.numero }}/equipos"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="equipo" value="{{ e.id }}"><input type="hidden" name="quitar" value="1">
+          <button class="boton-icono" aria-label="Quitar {{ nombre_equipo(e) }}" title="Quitar">{{ icono("x", "p") }}</button></form>{% endif %}</li>{% endfor %}</ul>{% endif %}
+      {% if cambia_equipos and equipos_cliente %}
+      <form method="post" action="/asistencias/{{ a.numero }}/equipos" class="relleno"><input type="hidden" name="csrf" value="{{ csrf }}">
+        <div class="fila"><select name="equipo" aria-label="Equipo {{ V.de_la_empresa }}" class="crece">{% for e in equipos_cliente %}<option value="{{ e.id }}">{{ nombre_equipo(e) }}</option>{% endfor %}</select>
+          <select name="papel" aria-label="Qué se hace con él">{% for k, v in PAPELES.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select><button class="boton p">Añadir</button></div>
+        <p class="mudo peq mt-p">Al firmar el parte, los entregados pasan a «En uso» y los retirados a «Retirado».</p>
+      </form>{% elif cambia_equipos %}<div class="vacio peq">{{ V.la_empresa|capitalize }} no tiene equipos en el inventario</div>{% endif %}
+    </div></section>
+    {% endif %}
+  </div>
+
+  <aside class="col">
+    {% set hay_acciones = (es_ejecutor and a.estado in ("propuesta", "aceptada")) or (tecnicos_externa and a.estado in ("propuesta", "aceptada", "devuelta"))
+       or ((coordina or es_ejecutor) and a.estado in ("propuesta", "aceptada", "devuelta")) or (sesion.rol in ("admin", "coordinador") and a.estado not in ("validada", "anulada")) %}
+    {% if hay_acciones %}
+    <section class="tarjeta"><div class="cab"><h3>Acciones</h3></div><div class="cuerpo col">
+      {% if es_ejecutor and a.estado == "propuesta" %}
+        <form method="post" action="/asistencias/{{ a.numero }}/aceptar"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton primario bloque">{{ icono("check", "p") }} Aceptar</button></form>
+      {% endif %}
+      {% if es_ejecutor and a.estado in ("propuesta", "aceptada") %}
+        <details><summary class="boton bloque peligro">Rechazar</summary>
+          <form method="post" action="/asistencias/{{ a.numero }}/rechazar" class="mt-p"><input type="hidden" name="csrf" value="{{ csrf }}">
+            <input name="motivo" required maxlength="500" placeholder="Motivo"><button class="boton peligro bloque mt-p">Confirmar el rechazo</button></form></details>
+      {% endif %}
+      {% if es_ejecutor and a.estado == "aceptada" and espera %}
+        <button class="boton bloque" disabled>{{ icono("play", "p") }} {{ espera }}</button>
+      {% elif es_ejecutor and a.estado == "aceptada" %}
+        <form method="post" action="/asistencias/{{ a.numero }}/llegada"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton verde bloque">{{ icono("play", "p") }} {{ "He llegado" if a.modalidad == "presencial" else "Empezar" }}</button></form>
+      {% endif %}
+      {% if tecnicos_externa and a.estado in ("propuesta", "aceptada", "devuelta") %}
+        <form method="post" action="/asistencias/{{ a.numero }}/repartir"><input type="hidden" name="csrf" value="{{ csrf }}">
+          <label class="etiqueta-campo" for="rep">Técnico de la subcontrata</label>
+          <div class="fila nowrap mt-p"><select id="rep" name="tecnico">{% for u in tecnicos_externa %}<option value="{{ u.id }}" {{ "selected" if a.ejecutor_id == u.id }}>{{ u.nombre }}</option>{% endfor %}</select><button class="boton p">Asignar</button></div></form>
+      {% endif %}
+      {% if (coordina or es_ejecutor) and a.estado in ("propuesta", "aceptada", "devuelta") %}
+        <form method="post" action="/asistencias/{{ a.numero }}/fecha"><input type="hidden" name="csrf" value="{{ csrf }}">
+          <label class="etiqueta-campo">Fecha prevista</label>
+          <div class="fila mt-p"><input type="date" name="fecha" value="{{ a.fecha_prevista|fecha_iso(request) }}" aria-label="Fecha"><input type="time" name="hora" value="{{ a.fecha_prevista|hora(request) }}" aria-label="Hora"><button class="boton p">Cambiar</button></div></form>
+      {% endif %}
+      {% if sesion.rol in ("admin", "coordinador") and a.estado == "terminada" %}
+        <form method="post" action="/asistencias/{{ a.numero }}/validar"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton primario bloque">{{ icono("check", "p") }} Validar el parte</button></form>
+        <details><summary class="boton bloque">Devolver para corregir</summary>
+          <form method="post" action="/asistencias/{{ a.numero }}/devolver" class="mt-p"><input type="hidden" name="csrf" value="{{ csrf }}">
+            <input name="motivo" required maxlength="500" placeholder="Qué hay que corregir"><button class="boton bloque mt-p">Devolver</button></form></details>
+      {% endif %}
+      {% if sesion.rol in ("admin", "coordinador") and a.estado not in ("validada", "anulada") %}
+        <form method="post" action="/asistencias/{{ a.numero }}/anular" data-confirmar="Se anulará la asistencia {{ a.numero }} y se avisará al técnico." data-boton="Anular"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton peligro bloque">{{ icono("x", "p") }} Anular</button></form>
+      {% endif %}
+    </div></section>
+    {% endif %}
+    {% if pedidos_a or pedidos_libres or (coordina and a.estado in ("propuesta", "aceptada", "devuelta")) %}
+    <section class="tarjeta" id="material"><div class="cab"><h3>Material</h3>
+      {% if coordina and a.estado in ("propuesta", "aceptada", "devuelta") %}<a class="boton p fantasma" href="/pedidos/nuevo?asistencia={{ a.numero }}">{{ icono("mas", "p") }} Pedir</a>{% endif %}</div>
+      <div class="cuerpo sin">
+        {% if pedidos_a %}<ul class="lista-simple">{% for p in pedidos_a %}<li>{% if sesion.staff %}<a class="crece" href="/pedidos/{{ p.numero }}">Pedido {{ p.numero }}</a>{% else %}<span class="crece">Pedido {{ p.numero }}</span>{% endif %}
+          <span class="chip pe-{{ p.estado }}">{{ ESTADOS_PED[p.estado] }}</span>
+          {% if coordina and a.estado in ("propuesta", "aceptada", "devuelta") %}<form method="post" action="/asistencias/{{ a.numero }}/pedidos"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="pedido" value="{{ p.numero }}"><input type="hidden" name="quitar" value="1">
+            <button class="boton-icono" aria-label="Quitar el pedido {{ p.numero }}" title="Ya no hace falta esperarlo">{{ icono("x", "p") }}</button></form>{% endif %}</li>{% endfor %}</ul>
+        {% else %}<div class="vacio peq">Sin material pendiente</div>{% endif %}
+        {% if pedidos_libres %}<form method="post" action="/asistencias/{{ a.numero }}/pedidos" class="relleno fila"><input type="hidden" name="csrf" value="{{ csrf }}">
+          <select name="pedido" aria-label="Pedido {{ V.de_la_empresa }}" class="crece">{% for p in pedidos_libres %}<option value="{{ p.numero }}">Pedido {{ p.numero }} · {{ ESTADOS_PED[p.estado] }}</option>{% endfor %}</select><button class="boton p">Esperar este</button></form>{% endif %}
+      </div>
+    </section>
+    {% endif %}
+    <section class="tarjeta"><div class="cab"><h3>Datos</h3></div><div class="cuerpo">
+      <dl class="dl">
+        <dt>Subcontrata</dt><dd>{{ externa.nombre if externa else "Técnicos propios" }}</dd>
+        <dt>Técnico</dt><dd>{{ ejecutor.nombre if ejecutor else "Sin asignar" }}</dd>
+        <dt>Duración prevista</dt><dd>{{ a.duracion_prevista_min|duracion }}</dd>
+        <dt>Pedida</dt><dd>{{ a.creado|fecha(request) }} {{ a.creado|hora(request) }}</dd>
+        {% if a.aceptada_en %}<dt>Aceptada</dt><dd>{{ a.aceptada_en|fecha(request) }} {{ a.aceptada_en|hora(request) }}</dd>{% endif %}
+        {% if a.validada_en %}<dt>Validada</dt><dd>{{ a.validada_en|fecha(request) }} {{ a.validada_en|hora(request) }}</dd>{% endif %}
+      </dl>
+    </div></section>
+  </aside>
+</div>
+{% endblock %}

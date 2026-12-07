@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono %}
+{% block titulo %}Nuevo ticket{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><div class="migas"><a href="/tickets">Tickets</a></div><h1>Nuevo ticket</h1></div></div>
+<form method="post" action="/tickets/nuevo" enctype="multipart/form-data">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<div class="rejilla lateral-der">
+  <section class="tarjeta"><div class="cab"><h2>Incidencia</h2></div><div class="cuerpo">
+    <div class="campo"><label for="asunto">Asunto</label><input id="asunto" name="asunto" required maxlength="250" autofocus></div>
+    <div class="campo"><label for="descripcion">Descripción</label><textarea id="descripcion" name="descripcion" rows="8" placeholder="Qué pasa, desde cuándo, a quién afecta… (puedes pegar capturas con Ctrl+V)"></textarea></div>
+    <div class="campo"><label for="adj">Adjuntos</label><input id="adj" type="file" name="adjuntos" multiple><span class="ayuda">Hasta 15 MB por archivo. PDF, imágenes, Office, texto, ZIP.</span></div>
+  </div></section>
+  <div class="col">
+    <section class="tarjeta"><div class="cab"><h2>{{ V.seccion_ticket }}</h2></div><div class="cuerpo">
+      <div class="campo"><label for="empresa">{{ V.empresa }}</label>
+        <select id="empresa" name="empresa_id" hx-get="/tickets/contactos" hx-target="#contacto" hx-trigger="change" hx-include="this">
+          <option value="">{{ V.sin_empresa_part }}</option>
+          {% for e in empresas %}<option value="{{ e.id }}">{{ e.nombre }}</option>{% endfor %}
+        </select>
+        <details class="mt-p"><summary class="enlace-boton peq">{{ icono("mas", "p") }} {{ V.empresa_nueva }}</summary>
+          <input class="mt-p" name="empresa_nueva" placeholder="{{ V.nombre_empresa_nueva }}" maxlength="160"></details>
+      </div>
+      <div class="campo"><label for="contacto">{{ V.contacto }}</label>
+        <select id="contacto" name="contacto_id"><option value="">{{ V.elige_empresa }}</option></select>
+        <details class="mt-p"><summary class="enlace-boton peq">{{ icono("mas", "p") }} {{ V.contacto_nuevo }}</summary>
+          <div class="mt-p col">
+            <input name="contacto_nombre" placeholder="Nombre" maxlength="120">
+            <input name="contacto_email" type="email" placeholder="Correo" maxlength="254">
+            <input name="contacto_telefono" type="tel" placeholder="Teléfono" maxlength="40">
+          </div></details>
+      </div>
+      <div class="campo"><label for="copia">Poner en copia (opcional)</label><input id="copia" name="copia" type="email" multiple maxlength="3000" autocomplete="off" placeholder="correo@empresa.com, otro@proveedor.com">
+        <span class="ayuda">Separa varios con comas. {{ V.un_contacto|capitalize }} {{ V.de_la_empresa }} lo verá en su portal; cualquier otro correo recibe los mensajes.</span></div>
+      <label class="casilla"><input type="checkbox" name="avisar_cliente" value="1" checked><span>Enviar {{ "al empleado" if es_it else "al contacto" }} (y a quien esté en copia) el acuse con el número</span></label>
+    </div></section>
+    <section class="tarjeta"><div class="cab"><h2>Clasificación</h2></div><div class="cuerpo">
+      <div class="campos d2">
+        <div class="campo"><label for="origen">Entrada</label><select id="origen" name="origen"><option value="telefono">Teléfono</option><option value="manual">Manual</option><option value="correo">Correo</option></select></div>
+        <div class="campo"><label for="tipo">Tipo</label><select id="tipo" name="tipo">{% for k, v in NOMBRES_TIPO.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div>
+      </div>
+      <div class="campo"><label for="n-categoria">Categoría</label><select id="n-categoria" name="categoria_id"><option value="">— Sin categoría —</option>{% for c in categorias %}<option value="{{ c.id }}">{{ c.nombre }}</option>{% endfor %}</select></div>
+      <div class="campo"><label for="prioridad">Prioridad</label><select id="prioridad" name="prioridad"><option value="">Automática (por entrada y contrato)</option>{% for p in ["urgente", "alta", "media", "baja"] %}<option value="{{ p }}">{{ NOMBRES_PRIORIDAD[p] }}</option>{% endfor %}</select></div>
+      {% if sedes %}<div class="campo"><label for="n-sede">Sede</label><select id="n-sede" name="sede_id"><option value="">La de {{ V.la_empresa }}</option>{% for x in sedes %}<option value="{{ x.id }}" {{ "selected" if sede_vista == x.id }}>{{ x.nombre }}</option>{% endfor %}</select>
+        <span class="ayuda">Sin elegir, la de {{ V.la_empresa }}. Decide quién lo ve y a quién se reparte.</span></div>{% endif %}
+      {% if grupos %}<div class="campo"><label for="grupo">Grupo</label><select id="grupo" name="grupo_id"><option value="">— Ninguno —</option>{% for g in grupos %}<option value="{{ g.id }}">{{ g.nombre }}</option>{% endfor %}</select></div>{% endif %}
+      {% if puede_asignar %}
+      <div class="campo"><label for="asignado">Asignar a</label><select id="asignado" name="asignado_id"><option value="">— Sin asignar (o reparto del grupo) —</option>{% for u in personal %}<option value="{{ u.id }}">{{ u.nombre }}</option>{% endfor %}</select></div>
+      {% else %}
+      <label class="casilla"><input type="checkbox" name="asignarme" value="1" checked><span>Asignármelo a mí</span></label>
+      {% endif %}
+    </div></section>
+    <div class="acciones"><a class="boton" href="/tickets">Cancelar</a><button class="boton primario" type="submit">Crear ticket</button></div>
+  </div>
+</div>
+</form>
+{% endblock %}

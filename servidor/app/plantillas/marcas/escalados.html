@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, estado, vacio %}
+{% block titulo %}Escalados{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina">
+  <div><h1>Escalados</h1><div class="sub">{{ "Tickets que el equipo ha escalado a administración" if sesion.rol == "administracion" else "Tickets que el equipo ha escalado a coordinación" }}</div></div>
+</div>
+{#- Las situaciones de conflicto, siempre las primeras y destacadas (petición del usuario, 21/10/2026). #}
+{% set n_conflicto = abiertos|selectattr("0.tipo", "equalto", "conflicto")|list|length %}
+{% if n_conflicto %}<div class="alerta peligro">{{ icono("aviso") }}<div><strong>{{ n_conflicto }} {{ "situación" if n_conflicto == 1 else "situaciones" }} de conflicto sin atender.</strong> Atiéndela{{ "s" if n_conflicto > 1 }} primero. El administrador tiene además un aviso permanente en Coordinación › Situaciones de conflicto, que no se borra aunque se atienda, se resuelva o se borre el ticket.</div></div>{% endif %}
+<section class="tarjeta"><div class="cab"><h3>Pendientes · {{ abiertos|length }}</h3></div>
+{% if abiertos %}
+<div class="tabla-contenedor"><table class="tabla">
+  <thead><tr><th>Ticket</th><th>Tipo</th><th>Motivo</th><th>Escalado por</th><th>Cuándo</th></tr></thead>
+  <tbody>{% for e, t in (abiertos|selectattr("0.tipo", "equalto", "conflicto")|list) + (abiertos|rejectattr("0.tipo", "equalto", "conflicto")|list) %}<tr class="clic{{ ' fila-conflicto' if e.tipo == 'conflicto' }}" data-href="{{ '/escalados/' if sesion.rol == 'administracion' else '/tickets/' }}{{ t.numero }}">
+    <td class="max"><a class="asunto" href="{{ '/escalados/' if sesion.rol == 'administracion' else '/tickets/' }}{{ t.numero }}">{{ t.codigo }} {{ t.asunto }}</a></td>
+    <td>{% if e.tipo == "conflicto" %}<span class="chip conflicto">{{ icono("aviso", "p") }} {{ TIPOS[e.tipo] }}</span>{% else %}<span class="chip vencido">{{ TIPOS[e.tipo] }}</span>{% endif %}</td>
+    <td class="max"><span class="partir">{{ e.motivo }}</span></td>
+    <td>{{ personas.get(e.por_id, "—") }}</td>
+    <td class="nowrap" data-valor="{{ e.creado.isoformat() }}">{{ e.creado|fecha(request) }} {{ e.creado|hora(request) }}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+{% else %}<div class="cuerpo">{{ vacio("No hay escalados pendientes.", "check") }}</div>{% endif %}
+</section>
+{% if atendidos %}
+<section class="tarjeta mt"><div class="cab"><h3>Atendidos recientemente</h3></div>
+<div class="tabla-contenedor"><table class="tabla">
+  <thead><tr><th>Ticket</th><th>Tipo</th><th>Motivo</th><th>Atendido por</th><th>Respuesta</th><th>Cuándo</th></tr></thead>
+  <tbody>{% for e, t in atendidos %}<tr class="{{ 'fila-conflicto' if e.tipo == 'conflicto' }}">
+    <td class="max">{% if sesion.rol == "administracion" %}{{ t.codigo }} {{ t.asunto }}{% else %}<a class="asunto" href="/tickets/{{ t.numero }}">{{ t.codigo }} {{ t.asunto }}</a>{% endif %}</td>
+    <td>{% if e.tipo == "conflicto" %}<span class="chip conflicto">{{ icono("aviso", "p") }} {{ TIPOS[e.tipo] }}</span>{% else %}{{ TIPOS[e.tipo] }}{% endif %}</td><td class="max"><span class="partir">{{ e.motivo }}</span></td>
+    <td>{{ personas.get(e.atendido_por_id, "—") }}</td><td class="max"><span class="partir">{{ e.respuesta or "—" }}</span></td>
+    <td class="nowrap" data-valor="{{ e.atendido_en.isoformat() }}">{{ e.atendido_en|fecha(request) }} {{ e.atendido_en|hora(request) }}</td>
+  </tr>{% endfor %}</tbody>
+</table></div></section>
+{% endif %}
+{% if ver_externos %}
+{#- Escalados externos (0.27.0): reclamaciones del IT interino o de un directivo del cliente con el plazo vencido hace más de
+    24 horas laborables. La respuesta la ve el cliente en su ticket. #}
+<section class="tarjeta mt{{ ' aviso-conflicto' if ext_abiertos }}" id="externos"><div class="cab"><div class="crece"><h3>Escalados externos · {{ ext_abiertos|length }} sin responder</h3>
+  <span class="mudo peq">Reclamaciones del IT del cliente o de sus directivos con el plazo de resolución vencido hace más de 24 horas laborables. Tu respuesta la ven en su ticket.</span></div></div>
+{% if ext_abiertos %}
+<div class="tabla-contenedor"><table class="tabla">
+  <thead><tr><th>Ticket</th><th>Reclama</th><th>Motivo</th><th>Cuándo</th><th data-ordenar="no"></th></tr></thead>
+  <tbody>{% for e, t in ext_abiertos %}<tr class="fila-conflicto">
+    <td class="max"><a class="asunto" href="/tickets/{{ t.numero }}">{{ t.codigo }} {{ t.asunto }}</a><div class="mudo peq">{{ empresas_ext.get(t.empresa_id, "—") }}</div></td>
+    <td>{{ personas.get(e.por_id, "—") }}<div class="mudo peq">{{ papel.get(e.por_id, "") }}</div></td>
+    <td class="max"><span class="partir">{{ e.motivo }}</span></td>
+    <td class="nowrap" data-valor="{{ e.creado.isoformat() }}">{{ e.creado|fecha(request) }} {{ e.creado|hora(request) }}</td>
+    <td class="derecha"><button type="button" class="boton p primario" data-abrir-dialogo="dlg-rec-{{ e.id }}">Responder</button></td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+{% for e, t in ext_abiertos %}
+<dialog id="dlg-rec-{{ e.id }}"><form method="post" action="/escalados/externos/{{ e.id }}/responder">
+  <div class="cab"><h2>Responder la reclamación</h2><button type="button" class="boton-icono" data-cerrar-dialogo aria-label="Cerrar">{{ icono("x") }}</button></div>
+  <div class="cuerpo"><input type="hidden" name="csrf" value="{{ csrf }}">
+    <p><strong>{{ t.codigo }} {{ t.asunto }}</strong></p>
+    <p class="mudo peq">{{ personas.get(e.por_id, "—") }} · {{ e.motivo }}</p>
+    <div class="campo"><label for="rec-{{ e.id }}">Respuesta para el cliente</label><textarea id="rec-{{ e.id }}" name="respuesta" rows="5" required minlength="5" maxlength="2000" placeholder="Qué se va a hacer y cuándo"></textarea></div>
+  </div>
+  <div class="acciones"><button type="button" class="boton" data-cerrar-dialogo>Cancelar</button><button class="boton primario">Enviar la respuesta</button></div>
+</form></dialog>
+{% endfor %}
+{% else %}<div class="cuerpo">{{ vacio("No hay reclamaciones del cliente pendientes.", "check") }}</div>{% endif %}
+{% if ext_atendidos %}
+<div class="tabla-contenedor mt"><table class="tabla">
+  <thead><tr><th>Ticket</th><th>Reclamó</th><th>Motivo</th><th>Respondió</th><th>Respuesta</th><th>Cuándo</th></tr></thead>
+  <tbody>{% for e, t in ext_atendidos %}<tr>
+    <td class="max"><a class="asunto" href="/tickets/{{ t.numero }}">{{ t.codigo }} {{ t.asunto }}</a></td>
+    <td>{{ personas.get(e.por_id, "—") }}</td><td class="max"><span class="partir">{{ e.motivo }}</span></td>
+    <td>{{ personas.get(e.atendido_por_id, "—") }}</td><td class="max"><span class="partir">{{ e.respuesta }}</span></td>
+    <td class="nowrap" data-valor="{{ e.atendido_en.isoformat() }}">{{ e.atendido_en|fecha(request) }} {{ e.atendido_en|hora(request) }}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>{% endif %}
+</section>
+{% endif %}
+{% endblock %}

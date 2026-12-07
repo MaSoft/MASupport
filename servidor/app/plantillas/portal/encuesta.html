@@ -1,0 +1,18 @@
+{% extends "base_simple.html" %}
+{% block titulo %}Valoración{% endblock %}
+{% block lema %}Tu opinión nos ayuda{% endblock %}
+{% block lema2 %}Valora en un clic cómo te hemos atendido.{% endblock %}
+{% block contenido %}
+<h2>Solicitud {{ t.codigo }}</h2>
+<p class="mudo">{{ t.asunto }}</p>
+{% if hecho %}
+<div class="alerta ok">¡Gracias por tu valoración!</div>
+{% else %}
+<form method="post" action="/encuesta/{{ token }}" class="mt">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="estrellas">{% for n in [5, 4, 3, 2, 1] %}<input type="radio" id="n{{ n }}" name="nota" value="{{ n }}" required><label for="n{{ n }}" title="{{ n }} de 5">★</label>{% endfor %}</div>
+  <div class="campo mt"><label for="c">¿Algo que quieras contarnos? (opcional)</label><textarea id="c" name="comentario" rows="3" maxlength="1000"></textarea></div>
+  <button class="boton primario bloque">Enviar</button>
+</form>
+{% endif %}
+{% endblock %}

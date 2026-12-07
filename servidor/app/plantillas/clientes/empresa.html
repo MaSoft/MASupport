@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, estado, prioridad, vacio %}
+{% block titulo %}{{ e.nombre }}{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina">
+  <div><div class="migas"><a href="/empresas">{{ V.empresas }}</a></div><h1>{{ e.nombre }}</h1><div class="sub">{% if es_it %}{{ (sedes|selectattr("id", "equalto", e.sede_id)|map(attribute="nombre")|first) or V.empresa }}{% else %}{{ e.nif or "Sin NIF" }}{% endif %}{% if not e.activo %} · de baja{% endif %}</div></div>
+  <div class="fila"><a class="boton" href="/tickets?vista=todos&empresa={{ e.id }}">{{ icono("ticket", "p") }} Sus tickets</a>
+    <a class="boton" href="/inventario?empresa={{ e.id }}">{{ icono("monitor", "p") }} Inventario</a>
+    <a class="boton" href="/pedidos?estado=todos&empresa={{ e.id }}">{{ icono("caja", "p") }} Pedidos</a></div>
+</div>
+<div class="rejilla lateral-der">
+  <form class="tarjeta" method="post" action="/empresas/{{ e.id }}"><div class="cab"><h2>Datos</h2></div><div class="cuerpo">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    {% include "clientes/_empresa_campos.html" %}
+    <div class="acciones"><button class="boton primario">Guardar</button></div>
+  </div></form>
+  <div class="col">
+    {% if not es_it %}{# IT interno: una sola conexión con Intune para toda la empresa, en Administración › Intune #}
+    <section class="tarjeta" id="intune"><div class="cab"><h3>{{ icono("monitor", "p") }} Intune</h3>{% if e.intune_sincronizado %}<span class="mudo peq">Última importación {{ e.intune_sincronizado|fecha(request) }} {{ e.intune_sincronizado|hora(request) }}</span>{% endif %}</div><div class="cuerpo">
+      {% if e.intune_resultado %}<p class="mudo peq">{{ e.intune_resultado }}</p>{% endif %}
+      <form method="post" action="/empresas/{{ e.id }}/intune"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="accion" value="guardar">
+        <div class="campo"><label for="in-t">Inquilino del cliente (Directory ID)</label><input id="in-t" name="inquilino" maxlength="64" value="{{ intune.inquilino }}" placeholder="00000000-0000-0000-0000-000000000000"></div>
+        <div class="campo"><label for="in-a">Id de la aplicación (Client ID)</label><input id="in-a" name="aplicacion" maxlength="64" value="{{ intune.aplicacion }}"></div>
+        <div class="campo"><label for="in-s">Secreto</label><input id="in-s" name="secreto" type="password" maxlength="300" autocomplete="new-password" placeholder="{{ 'Guardado: déjalo vacío para no cambiarlo' if intune.con_secreto else '' }}">
+          <span class="ayuda">En el Entra ID del cliente: registro de aplicación con el permiso de aplicación <strong>DeviceManagementManagedDevices.Read.All</strong> (solo lectura) y consentimiento del administrador. Se guarda cifrado.</span></div>
+        <div class="fila"><button class="boton p">Guardar</button></div></form>
+      {% if intune.inquilino %}
+      <div class="fila mt">
+        <form method="post" action="/empresas/{{ e.id }}/intune"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="accion" value="importar"><button class="boton p primario">{{ icono("descargar", "p") }} Importar ahora</button></form>
+        <form method="post" action="/empresas/{{ e.id }}/intune" data-confirmar="Se quitará la conexión; los equipos ya importados se quedan."><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="accion" value="quitar"><button class="boton p">Quitar la conexión</button></form>
+      </div>
+      <p class="mudo peq mt-p">No duplica: busca por el id de Intune y por número de serie. Vincula cada equipo con el contacto de su mismo correo. Los Windows y macOS nuevos entran como «Portátil»: revisa el tipo.</p>
+      {% endif %}
+    </div></section>
+    {% endif %}
+    {% if bolsa %}
+    <section class="tarjeta"><div class="cab"><h3>Bolsa de horas</h3></div><div class="cuerpo">
+      <div class="fila entre"><span>{{ bolsa.usados|duracion }} de {{ bolsa.contratados|duracion }}</span><strong>{{ bolsa.porcentaje }} %</strong></div>
+      <div class="barra mt-p {{ 'peligro' if bolsa.porcentaje >= 100 else ('aviso' if bolsa.porcentaje >= 80 else '') }}"><i class="ancho-{{ [bolsa.porcentaje, 100]|min // 5 * 5 }}"></i></div>
+      <p class="mudo peq mt-p">Desde el {{ bolsa.desde.strftime("%d/%m/%Y") }} · tiempo confirmado con mínimo y redondeo</p>
+    </div></section>
+    {% endif %}
+    <section class="tarjeta"><div class="cab"><h3>{{ V.contactos }}</h3><button class="boton p fantasma" data-alternar="nuevo-contacto">{{ icono("mas", "p") }} Nuevo</button></div>
+      <form id="nuevo-contacto" class="cuerpo oculto" method="post" action="/contactos/nuevo">
+        <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="empresa_id" value="{{ e.id }}"><input type="hidden" name="volver" value="/empresas/{{ e.id }}">
+        <div class="campo"><input name="nombre" placeholder="Nombre" required maxlength="120"></div>
+        <div class="campo"><input name="email" type="email" placeholder="Correo" maxlength="254"></div>
+        <div class="campos d2"><div class="campo"><input name="telefono" type="tel" placeholder="Teléfono" maxlength="40"></div><div class="campo"><input name="cargo" placeholder="Cargo" maxlength="80"></div></div>
+        <div class="acciones"><button class="boton primario p">Añadir</button></div>
+      </form>
+      <div class="cuerpo sin">{% if contactos %}<ul class="lista-simple">{% for c in contactos %}
+        <li><a class="crece" href="/contactos/{{ c.id }}"><div class="linea">{{ c.nombre }}</div><div class="mudo peq linea">{{ c.email or c.telefono or "—" }}</div></a>
+          {% if c.id in con_portal and con_portal[c.id].activo %}<span class="chip ok">Portal</span>{% endif %}</li>{% endfor %}</ul>
+        {% else %}<div class="vacio peq">Sin {{ V.contactos_m }}</div>{% endif %}</div>
+    </section>
+    <section class="tarjeta"><div class="cab"><h3>Últimos tickets</h3></div><div class="cuerpo sin">
+      {% if tickets %}<ul class="lista-simple">{% for t in tickets %}<li><a class="crece linea" href="/tickets/{{ t.numero }}">{{ t.codigo }} {{ t.asunto }}</a>{{ estado(t.estado) }}</li>{% endfor %}</ul>
+      {% else %}<div class="vacio peq">Ninguno</div>{% endif %}</div></section>
+  </div>
+</div>
+{% endblock %}

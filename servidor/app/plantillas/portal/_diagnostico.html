@@ -1,0 +1,18 @@
+{% from "_macros.html" import icono %}
+{% if d.datos %}
+<div id="diagnostico" class="diagnostico recibido">
+  <input type="hidden" name="diagnostico_id" value="{{ d.id }}">
+  <div class="fila nowrap">{{ icono("check", "p") }}<strong>Datos de tu equipo recibidos</strong></div>
+  <div class="mudo peq mt-p">{{ d.datos.equipo }}{% if d.datos.fabricante or d.datos.modelo %} · {{ d.datos.fabricante }} {{ d.datos.modelo }}{% endif %}{% if d.datos.sistema %} · {{ d.datos.sistema }}{% endif %}</div>
+  <div class="mudo peq">Se añadirán a la solicitud al enviarla.</div>
+</div>
+{% else %}
+<div id="diagnostico" class="diagnostico" hx-get="/portal/diagnostico/{{ d.id }}" hx-trigger="every 3s" hx-headers='{"X-Sondeo": "1"}' hx-swap="outerHTML">
+  <ol class="pasos-diagnostico">
+    <li><a class="boton p" href="/portal/diagnostico/{{ d.id }}/archivo" download>{{ icono("descargar", "p") }} Descargar el diagnóstico</a></li>
+    <li>Abre el archivo descargado (<strong>diagnostico-equipo.bat</strong>). Si Windows avisa, pulsa «Más información» y «Ejecutar de todas formas».</li>
+    <li>Lee qué datos se envían y escribe <strong>S</strong> para aceptar.</li>
+  </ol>
+  <div class="fila nowrap mudo peq mt-p"><span class="girando" aria-hidden="true"></span><span>Esperando los datos de tu equipo… (el archivo vale 2 horas)</span></div>
+</div>
+{% endif %}

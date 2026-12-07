@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono %}
+{% block titulo %}Resolver {{ t.codigo }}{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><div class="migas"><a href="/tickets/{{ t.numero }}">{{ t.codigo }}</a></div><h1>Resolver el ticket</h1>
+  <div class="sub partir">{{ t.asunto }}</div></div></div>
+<form method="post" action="/tickets/{{ t.numero }}/resolver" class="rejilla lateral-der">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <section class="tarjeta"><div class="cab"><h3>Cómo se lo comunicamos {{ V.al_cliente }}</h3></div><div class="cuerpo">
+    {% if not contacto and not copias %}
+      <div class="alerta info">{{ icono("info") }}<div>Este ticket no tiene contacto: se marcará resuelto sin avisar a nadie.</div></div>
+      <input type="hidden" name="modo" value="encuesta">
+    {% else %}
+    <p class="mudo peq">Se avisará a {{ contacto.nombre if contacto else "" }}{% if copias %}{{ " y " if contacto }}{{ copias|length }} {{ "persona" if copias|length == 1 else "personas" }} en copia{% endif %}.</p>
+    <div class="opciones-cierre">
+      <label class="opcion-cierre"><input type="radio" name="modo" value="encuesta" {{ "checked" }} data-alternar-campo="resolver-resumen" data-ocultar>
+        <span><strong>{{ "Enviar la encuesta de valoración" if encuesta else "Solo avisar de que está resuelto" }}</strong>
+          <span class="mudo peq">{{ "Le llega el aviso de resuelto con un enlace para valorar la atención en un clic." if encuesta else "La encuesta de valoración está desactivada en Ajustes: le llega solo el aviso." }}</span></span></label>
+      <label class="opcion-cierre"><input type="radio" name="modo" value="resumen" data-alternar-campo="resolver-resumen">
+        <span><strong>Enviar un resumen del trabajo</strong>
+          <span class="mudo peq">Un texto con lo que se ha hecho y el tiempo dedicado. Queda también en la conversación del ticket.</span></span></label>
+      <label class="opcion-cierre"><input type="radio" name="modo" value="sin_aviso" data-alternar-campo="resolver-resumen" data-ocultar>
+        <span><strong>Resolver sin notificar</strong>
+          <span class="mudo peq">No se envía nada {{ V.al_cliente }} ni a quien esté en copia. Queda registrado en la ficha.</span></span></label>
+    </div>
+    <div id="resolver-resumen" class="oculto mt">
+      {% if ia_ok %}<button type="button" class="boton p" hx-post="/tickets/{{ t.numero }}/resolver/ia" hx-target="#resolver-texto" hx-swap="outerHTML" hx-indicator="#ia-cargando">{{ icono("chispa", "p") }} Preparar con IA</button>
+      <span id="ia-cargando" class="indicador">{{ icono("reloj", "p") }} La IA está preparando el resumen…</span>{% endif %}
+      {% include "tickets/_resolver_texto.html" %}
+      {% if minutos %}<label class="casilla"><input type="checkbox" name="detalle" value="1" checked><span>Incluir el detalle del tiempo (fecha, persona y minutos)</span></label>{% endif %}
+    </div>
+    {% endif %}
+    <div class="acciones mt"><a class="boton" href="/tickets/{{ t.numero }}">Cancelar</a><button class="boton primario">{{ icono("check", "p") }} Marcar resuelto</button></div>
+  </div></section>
+  <section class="tarjeta"><div class="cab"><h3>{{ icono("reloj", "p") }} Tiempo dedicado · {{ minutos|duracion }}</h3></div><div class="cuerpo">
+    {% if lineas %}<ul class="lista-tiempo">{% for l in lineas %}<li>{{ l[2:] }}</li>{% endfor %}</ul>
+    {% else %}<p class="mudo">No hay tiempo registrado en este ticket.</p>{% endif %}
+    <p class="mudo peq mt">Queda registrado cómo se cerró: lo ven coordinación y administración en la ficha.</p>
+  </div></section>
+</form>
+{% endblock %}

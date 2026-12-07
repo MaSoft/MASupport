@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, vacio %}
+{% block titulo %}Estadísticas{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina">
+  <div><h1>Estadísticas</h1><div class="sub">Del {{ d.strftime("%d/%m/%Y") }} al {{ h.strftime("%d/%m/%Y") }}</div></div>
+  <div class="fila">
+    <a class="boton" href="/estadisticas/exportar?que=tiempo&desde={{ d.isoformat() }}&hasta={{ h.isoformat() }}">{{ icono("descargar", "p") }} Tiempo facturable (Excel)</a>
+    <a class="boton" href="/estadisticas/exportar?que=asistencias&desde={{ d.isoformat() }}&hasta={{ h.isoformat() }}">{{ icono("descargar", "p") }} Asistencias (Excel)</a>
+  </div>
+</div>
+{% set accion = "/estadisticas" %}{% include "estadisticas/_periodo.html" %}
+<div class="kpis">
+  <div class="kpi"><div class="etiqueta">Tickets nuevos</div><div class="valor">{{ e.creados }}</div></div>
+  <div class="kpi verde"><div class="etiqueta">Resueltos</div><div class="valor">{{ e.resueltos }}</div></div>
+  <div class="kpi"><div class="etiqueta">Abiertos ahora</div><div class="valor">{{ e.abiertos }}</div></div>
+  <div class="kpi {{ 'rojo' if e.pct_respuesta is not none and e.pct_respuesta < 80 }}"><div class="etiqueta">Respuesta en plazo</div><div class="valor">{{ e.pct_respuesta ~ " %" if e.pct_respuesta is not none else "—" }}</div><div class="detalle">media {{ e.media_respuesta|duracion }}</div></div>
+  <div class="kpi {{ 'rojo' if e.pct_resolucion is not none and e.pct_resolucion < 80 }}"><div class="etiqueta">Resolución en plazo</div><div class="valor">{{ e.pct_resolucion ~ " %" if e.pct_resolucion is not none else "—" }}</div><div class="detalle">media {{ e.media_resolucion|duracion }}</div></div>
+  <div class="kpi"><div class="etiqueta">Satisfacción</div><div class="valor">{{ (e.satisfaccion ~ " / 5") if e.satisfaccion else "—" }}</div><div class="detalle"><a href="/estadisticas/valoraciones?desde={{ d.isoformat() }}&hasta={{ h.isoformat() }}">{{ e.valoraciones }} {{ "valoración" if e.valoraciones == 1 else "valoraciones" }}</a></div></div>
+  <div class="kpi"><div class="etiqueta">Tiempo registrado</div><div class="valor">{{ e.minutos|duracion }}</div><div class="detalle">{{ e.minutos_confirmados|duracion }} confirmado</div></div>
+  <div class="kpi"><div class="etiqueta">Tiempo facturable</div><div class="valor">{{ e.facturable|duracion }}</div><div class="detalle">con mínimo y redondeo</div></div>
+  <div class="kpi"><div class="etiqueta">Asistencias validadas</div><div class="valor">{{ e.asistencias }}</div><div class="detalle">{{ e.minutos_asis|duracion }} en total</div></div>
+</div>
+<div class="rejilla d2 tablas-anchas">
+  {#- Lo de cada técnico se ha movido a «Equipo» (petición del usuario, 21/10/2026). #}
+  <section class="tarjeta"><div class="cab"><h2>Por persona del equipo</h2></div><div class="cuerpo">
+    <p class="mudo">Las cifras y valoraciones de cada técnico y supervisor, comparadas con la media y con el periodo anterior, están en <strong>Equipo</strong>.</p>
+    <a class="boton primario" href="/estadisticas/equipo?desde={{ d.isoformat() }}&hasta={{ h.isoformat() }}">{{ icono("usuarios", "p") }} Ver Equipo</a>
+  </div></section>
+  <section class="tarjeta"><div class="cab"><h2>{{ V.por_empresa }}</h2><span class="mudo peq">Pulsa en una para ver su detalle</span></div><div class="cuerpo sin">
+    {% if e.por_empresa %}<div class="tabla-contenedor"><table class="tabla">
+      <thead><tr><th>{{ V.empresa }}</th><th class="num">Nuevos</th><th class="num">Tiempo</th>{% if not es_it %}<th class="num">Facturable</th>{% endif %}</tr></thead>
+      <tbody>{% for x in e.por_empresa %}{% if x.id %}{% set url = "/estadisticas/empresa/" ~ x.id ~ "?desde=" ~ d.isoformat() ~ "&hasta=" ~ h.isoformat() %}<tr class="clic" data-href="{{ url }}"><td><a href="{{ url }}">{{ x.nombre }}</a></td>{% else %}<tr><td>{{ x.nombre }}</td>{% endif %}<td class="num">{{ x.get("creados", 0) }}</td><td class="num" data-valor="{{ x.minutos }}">{{ x.minutos|duracion }}</td>
+        {% if not es_it %}<td class="num" data-valor="{{ x.facturable }}">{{ x.facturable|duracion }}</td>{% endif %}</tr>{% endfor %}</tbody>
+    </table></div>{% else %}{{ vacio("Sin actividad en el periodo", "empresa") }}{% endif %}
+  </div></section>
+  {% if sedes_activas %}
+  <section class="tarjeta"><div class="cab"><h2>Por sede</h2><span class="mudo peq">Por la sede de cada ticket</span></div><div class="cuerpo sin">
+    {% if e.por_sede %}<div class="tabla-contenedor"><table class="tabla">
+      <thead><tr><th>Sede</th><th class="num">Departamentos</th><th class="num">Nuevos</th><th class="num">Tiempo</th></tr></thead>
+      <tbody>{% for x in e.por_sede %}<tr><td>{{ x.nombre }}</td><td class="num">{{ x.departamentos }}</td><td class="num">{{ x.creados }}</td>
+        <td class="num" data-valor="{{ x.minutos }}">{{ x.minutos|duracion }}</td></tr>{% endfor %}</tbody>
+    </table></div>{% else %}{{ vacio("Sin actividad en el periodo", "empresa") }}{% endif %}
+  </div></section>
+  {% endif %}
+  <section class="tarjeta"><div class="cab"><h3>Por dónde entran</h3></div><div class="cuerpo">
+    {% for o, n in e.origen.items() %}<div class="mb"><div class="fila entre peq"><span>{{ NOMBRES_ORIGEN.get(o, o) }}</span><span>{{ n }}</span></div><div class="barra"><i class="ancho-{{ (n * 100 // max_origen) // 5 * 5 }}"></i></div></div>{% else %}<div class="vacio peq">—</div>{% endfor %}
+  </div></section>
+  <section class="tarjeta"><div class="cab"><h3>Por categoría</h3></div><div class="cuerpo">
+    {% for nombre, n in e.categoria.items() %}<div class="mb"><div class="fila entre peq"><span>{{ nombre }}</span><span>{{ n }}</span></div><div class="barra"><i class="ancho-{{ ((n * 100 // (e.creados or 1))) // 5 * 5 }}"></i></div></div>{% else %}<div class="vacio peq">—</div>{% endfor %}
+  </div></section>
+  <section class="tarjeta"><div class="cab"><h3>Por prioridad</h3></div><div class="cuerpo">
+    {% for p in ["urgente", "alta", "media", "baja"] %}{% set n = e.prioridad.get(p, 0) %}<div class="mb"><div class="fila entre peq"><span>{{ NOMBRES_PRIORIDAD[p] }}</span><span>{{ n }}</span></div><div class="barra {{ 'peligro' if p == 'urgente' else ('aviso' if p == 'alta' else '') }}"><i class="ancho-{{ ((n * 100 // (e.creados or 1))) // 5 * 5 }}"></i></div></div>{% endfor %}
+  </div></section>
+</div>
+<p class="mudo peq mt">La facturación se hace fuera de MASupport: exporta el tiempo facturable y las asistencias validadas a Excel para tu programa de facturación.</p>
+{% endblock %}

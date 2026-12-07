@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manual del técnico</title>
+<style>
+:root{--primary:#1a3a5c;--primary-light:#2c5f8a;--accent:#7c3aed;--bg:#f7f9fc;--card-bg:#ffffff;--text:#1a1a2e;--text-light:#555;--border:#dde3ea;--code-bg:#0d1117;--code-text:#e6edf3;--success:#16a34a;--warning:#ca8a04;--danger:#dc2626;--info:#2563eb}
+html{scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+nav{position:fixed;top:0;left:0;width:280px;height:100vh;overflow-y:auto;background:var(--primary);color:#fff;padding:20px 0}
+nav .nav-title{font-size:20px;font-weight:600;padding:0 22px}
+nav .nav-subtitle{font-size:12px;opacity:.7;padding:2px 22px 16px;border-bottom:1px solid rgba(255,255,255,.12)}
+nav ul{list-style:none;margin:0;padding:10px 0}
+nav ul li a{display:block;color:#dbe5f0;text-decoration:none;padding:6px 22px;font-size:14px}
+nav ul li a:hover{background:rgba(255,255,255,.08);color:#fff}
+nav li.section-title{font-size:11px;text-transform:uppercase;letter-spacing:.08em;opacity:.55;padding:14px 22px 4px}
+nav a.sub{padding-left:38px;font-size:13px}
+main{margin-left:280px;padding:0 48px 48px}
+.page-header{background:linear-gradient(135deg,#0f2440 0%,#1a3a5c 55%,#2c5f8a 100%);color:#fff;margin:0 -48px 32px;padding:46px 48px 40px}
+.page-header h1{font-size:36px;font-weight:300;margin:0 0 6px}
+.page-header .version{opacity:.85}
+.page-header .tagline{margin-top:10px;max-width:780px;opacity:.9}
+h2{color:var(--primary);border-bottom:2px solid var(--primary);padding-bottom:6px;margin-top:42px}
+h3{color:var(--primary-light);margin-top:26px}
+.card{background:var(--card-bg);border:1px solid var(--border);border-radius:10px;padding:18px 22px;margin:14px 0}
+.card-header{font-weight:600;color:var(--primary);margin-bottom:8px}
+.module-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.module-card{background:#fff;border:1px solid var(--border);border-top:4px solid var(--accent);border-radius:10px;padding:16px 18px}
+.module-card h4{margin:0 0 6px;color:var(--primary)}
+table{width:100%;border-collapse:collapse;margin:12px 0;background:#fff;font-size:14px}
+th{background:var(--primary);color:#fff;text-align:left;padding:8px 10px;font-weight:600}
+td{padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:nth-child(even) td{background:#f8fafc}
+tr:hover td{background:#eef4fb}
+.param-name{font-family:Consolas,monospace;color:var(--accent);font-weight:600}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:600}
+.badge-required{background:#fdecec;color:var(--danger)}
+.badge-optional{background:#e8effd;color:var(--info)}
+.badge-default{background:#e8f6ed;color:var(--success)}
+pre{background:var(--code-bg);color:var(--code-text);padding:14px 16px;border-radius:8px;overflow-x:auto;font-size:13px}
+pre .cmd{color:#79c0ff}pre .param{color:#ffa657}pre .string{color:#a5d6ff}pre .comment{color:#8b949e}
+code{font-family:Consolas,monospace;background:#eef1f5;padding:1px 5px;border-radius:4px;font-size:13px}
+pre code{background:none;padding:0}
+.alert-info,.alert-warning,.alert-danger,.alert-success{padding:12px 16px;border-radius:8px;margin:14px 0;border-left:4px solid}
+.alert-info{background:#e8effd;border-color:var(--info)}
+.alert-warning{background:#fdf6e3;border-color:var(--warning)}
+.alert-danger{background:#fdecec;border-color:var(--danger)}
+.alert-success{background:#e8f6ed;border-color:var(--success)}
+.flow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.flow-step{background:#fff;border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:14px;position:relative}
+.flow-step:not(:last-child)::after{content:'▶';position:absolute;right:-12px;top:50%;transform:translateY(-50%);color:var(--accent);font-size:10px}
+.dir-tree{font-family:Consolas,monospace;background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:14px 16px;font-size:13px;white-space:pre;overflow-x:auto}
+.dir-tree .folder{color:var(--primary);font-weight:600}.dir-tree .file{color:var(--text-light)}.dir-tree .highlight-file{color:var(--accent);font-weight:600}
+.feature-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.feature-item{display:flex;gap:12px;background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px}
+.feature-icon{font-size:22px;line-height:1}
+.feature-text strong{display:block;color:var(--primary)}
+.feature-text span{font-size:13px;color:var(--text-light)}
+footer{text-align:center;color:var(--text-light);font-size:13px;margin-top:48px;padding-top:16px;border-top:1px solid var(--border)}
+@media (max-width:900px){nav{display:none}main{margin-left:0;padding:0 18px 32px}.page-header{margin:0 -18px 24px;padding:32px 18px}}
+@media print{nav{display:none}main{margin:0;padding:0}body{font-size:10pt;background:#fff}.page-break{page-break-before:always}}
+td,.card,li,p{overflow-wrap:break-word}
+td code{overflow-wrap:anywhere}
+@media (max-width:900px){table{display:block;overflow-x:auto}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-title">MASupport</div>
+  <div class="nav-subtitle">Técnico · soporte multiempresa · 0.25.2</div>
+  <ul>
+    <li class="section-title">Manual</li>
+    <li><a href="#introduccion">1. Introducción y propósito</a></li>
+    <li><a href="#caracteristicas">2. Qué puedes hacer</a></li>
+    <li><a href="#requisitos">3. Requisitos</a></li>
+    <li><a href="#acceso">4. Acceso</a></li>
+    <li><a href="#interfaz">5. Uso diario</a></li>
+    <li><a class="sub" href="#barra">5.1 Barra superior y menú</a></li>
+    <li><a class="sub" href="#inicio">5.2 Inicio</a></li>
+    <li><a class="sub" href="#tickets">5.3 Lista de tickets</a></li>
+    <li><a class="sub" href="#nuevo">5.4 Nuevo ticket</a></li>
+    <li><a class="sub" href="#ficha">5.5 Ficha del ticket</a></li>
+    <li><a class="sub" href="#estados">5.6 Estados</a></li>
+    <li><a class="sub" href="#resolver">5.7 Resolver</a></li>
+    <li><a class="sub" href="#escalar">5.8 Escalar y destacar</a></li>
+    <li><a class="sub" href="#ia">5.9 Conocimiento e IA</a></li>
+    <li><a class="sub" href="#crono">5.10 Cronómetros</a></li>
+    <li><a class="sub" href="#mitiempo">5.11 Mi tiempo</a></li>
+    <li><a class="sub" href="#jornada">5.12 Control horario</a></li>
+    <li><a class="sub" href="#documentacion">5.13 Documentación</a></li>
+    <li><a class="sub" href="#agenda">5.14 Agenda</a></li>
+    <li><a class="sub" href="#asistencias">5.15 Asistencias</a></li>
+    <li><a class="sub" href="#pedidos">5.16 Pedidos</a></li>
+    <li><a class="sub" href="#equipos">5.17 Equipos y configuraciones</a></li>
+    <li><a class="sub" href="#proyectos">5.18 Proyectos</a></li>
+    <li><a class="sub" href="#perfil">5.19 Mi perfil y avisos</a></li>
+    <li><a class="sub" href="#movil">5.20 Aplicación móvil</a></li>
+    <li><a class="sub" href="#externos">5.21 Técnico de subcontrata</a></li>
+    <li><a href="#parametros">6. Referencia de campos</a></li>
+    <li><a href="#ejemplos">7. Ejemplos</a></li>
+    <li><a href="#problemas">8. Resolución de problemas</a></li>
+    <li><a href="#legal">9. Aviso legal</a></li>
+  </ul>
+</nav>
+<main>
+<header class="page-header">
+  <h1>Manual del técnico</h1>
+  <div class="version">Soporte multiempresa · versión 0.25.2 · Masoft.es · 20/10/2026</div>
+  <div class="tagline">Atender los tickets de los clientes, cronometrar el trabajo, fichar la jornada, recibir la documentación de administración, organizar la agenda, hacer asistencias con parte firmado, pedir y recibir material y usar la aplicación móvil. Para técnicos propios y técnicos de subcontrata.</div>
+</header>
+
+<section id="introduccion">
+<h2>1. Introducción y propósito</h2>
+<p>Este manual es para los <strong>técnicos</strong> de una empresa de soporte que atiende a varias empresas cliente: el personal propio con el rol <em>Técnico</em> y los técnicos de las <strong>subcontratas</strong> (apartado 5.21). Explica, pantalla a pantalla, todo lo que puedes hacer en la web y en la aplicación móvil.</p>
+<p>Hay un manual para cada perfil. Lo que hacen el supervisor y el coordinador (repartir, coordinación, validar partes…) está en el <strong>Manual de supervisión y coordinación</strong>; lo del rol Administración, en el suyo; la configuración de la empresa, en el del <strong>administrador</strong>, y lo que ve el cliente, en el <strong>Manual de usuarios</strong>.</p>
+<div class="card">
+  <div class="card-header">Qué ves como técnico</div>
+  <p>Lo decide el servidor en cada consulta, no solo la pantalla:</p>
+  <ul>
+    <li>Los tickets <strong>asignados a ti</strong>, aquellos en los que tienes una <strong>asistencia</strong> y los de los <strong>proyectos</strong> en los que estás.</li>
+    <li>Los tickets <strong>sin asignar</strong>, solo si tu empresa deja a los técnicos ver la cola (Administración › Ajustes).</li>
+    <li>Los equipos de esos tickets, de tus asistencias y de tus pedidos, y los que tienen una configuración a tu cargo.</li>
+    <li>Tus cronómetros, tu tiempo, tu jornada y tu agenda. Nunca los de otras personas.</li>
+  </ul>
+</div>
+</section>
+
+<section id="caracteristicas">
+<h2>2. Qué puedes hacer</h2>
+<div class="feature-list">
+  <div class="feature-item"><div class="feature-icon">&#127915;</div><div class="feature-text"><strong>Tickets</strong><span>Responder, notas internas, copias, capturas pegadas, estados con motivo y resolver con encuesta, resumen o sin notificar.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128161;</div><div class="feature-text"><strong>Conocimiento e IA</strong><span>Artículos parecidos en cada ticket, proponer artículos y, si tu empresa lo activa, análisis, borrador y resumen con IA.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#9201;</div><div class="feature-text"><strong>Cronómetros</strong><span>Hasta dos en marcha a la vez y los que quieras en pausa; cambiar de ticket en un clic.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128337;</div><div class="feature-text"><strong>Mi tiempo</strong><span>Por día, semana, mes o fechas; corrige y confirma cada día.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128336;</div><div class="feature-text"><strong>Control horario</strong><span>Fichar entrada, pausas y salida; tu registro mensual en PDF y correcciones.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128196;</div><div class="feature-text"><strong>Documentación</strong><span>Nóminas, vacaciones y avisos de administración con «He leído» y aceptación.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128197;</div><div class="feature-text"><strong>Agenda</strong><span>Tu semana o tu mes, con búsqueda; arrastra una cita para cambiarla de día.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128295;</div><div class="feature-text"><strong>Asistencias</strong><span>Llegada, parte con materiales, kilómetros, fotos, equipos y firma de quien recibe el trabajo.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128230;</div><div class="feature-text"><strong>Pedidos y equipos</strong><span>Pedir material, recibirlo con números de serie, configurar equipos y cambios de equipo.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128241;</div><div class="feature-text"><strong>Aplicación móvil</strong><span>Tickets, cronómetro, jornada, agenda y partes con firma, también sin cobertura.</span></div></div>
+</div>
+</section>
+
+<section id="requisitos">
+<h2>3. Requisitos</h2>
+<table>
+  <tr><th>Elemento</th><th>Requisito</th><th>Notas</th></tr>
+  <tr><td>Navegador</td><td>Edge, Chrome, Firefox o Safari actuales</td><td>Ordenador, tableta o móvil. Documentación solo está en la web.</td></tr>
+  <tr><td>Invitación</td><td>Enlace de activación que te envía el administrador</td><td>Caduca en 72 horas y sirve una vez.</td></tr>
+  <tr><td>Móvil (opcional)</td><td>Android 8 o superior</td><td>La aplicación se descarga desde <em>Mi perfil</em> (apartado 5.20).</td></tr>
+  <tr><td>Aplicación de autenticación</td><td>Microsoft Authenticator, Google Authenticator u otra</td><td>Opcional y recomendada. Solo es obligatoria si el administrador la marca para tu cuenta.</td></tr>
+</table>
+</section>
+
+<section id="acceso">
+<h2>4. Acceso</h2>
+<div class="flow"><div class="flow-step">Enlace de invitación</div><div class="flow-step">Contraseña (12+ caracteres)</div><div class="flow-step">Aceptar la privacidad</div><div class="flow-step">Guardar y entrar</div><div class="flow-step">Inicio</div></div>
+<ul>
+  <li><strong>Dirección:</strong> la de tu empresa de soporte, por ejemplo <code>https://tuempresa.masupport.es</code> o su dominio propio. Si tu empresa tiene además un dominio para clientes y entras por él, MASupport te lleva al del equipo y te lo indica.</li>
+  <li><strong>Contraseña:</strong> al menos 12 caracteres, sin tu nombre ni tu correo y que no sea fácil de adivinar. Mejor una frase.</li>
+  <li><strong>Doble factor:</strong> si lo tienes activado, te pide el código de 6 cifras. Puedes marcar <strong>Confiar en este dispositivo</strong> y no se vuelve a pedir en ese navegador durante los días que fije tu empresa (30 de partida). Deja de valer si cierras todas tus sesiones, cambias la contraseña o cambias el doble factor.</li>
+  <li><strong>Doble factor obligatorio:</strong> si el administrador lo ha marcado para tu cuenta y aún no lo tienes, al entrar vas directo a <em>Verificación en dos pasos</em> para configurarlo y no puedes seguir hasta activarlo.</li>
+  <li><strong>Entrar con Microsoft:</strong> si tu empresa lo ha configurado, con tu cuenta de Microsoft 365 de la empresa. Los técnicos de subcontrata la vinculan antes en <em>Mi perfil</em>.</li>
+  <li><strong>Contraseñas erróneas:</strong> tras 5 seguidas la cuenta se bloquea 15 minutos.</li>
+  <li><strong>¿Has olvidado la contraseña?</strong> Te llega un enlace por correo que caduca en 1 hora.</li>
+  <li><strong>Cierre por inactividad:</strong> si no tocas la página durante el tiempo que fije tu empresa (30 minutos de partida), la sesión se cierra sola. Antes sale «¿Sigues ahí?» con <em>Seguir conectado</em>. Escribir una respuesta larga cuenta como actividad.</li>
+</ul>
+</section>
+
+<section id="interfaz">
+<h2>5. Uso diario</h2>
+
+<h3 id="barra">5.1 Barra superior y menú</h3>
+<p>A la izquierda está el menú (en el móvil se abre con las tres rayas). Arriba, de izquierda a derecha:</p>
+<table>
+  <tr><th>Elemento</th><th>Qué hace</th></tr>
+  <tr><td>Buscador</td><td>Busca tickets por código, número antiguo, asunto, empresa o contacto.</td></tr>
+  <tr><td>Contadores del día</td><td><strong>Hoy</strong> (tiempo registrado), <strong>Sin registrar</strong> (frente a tu horario) y <strong>Tickets</strong> tocados. Se ocultan en pantallas estrechas.</td></tr>
+  <tr><td>Jornada</td><td>Si tu empresa usa control horario: «Sin fichar» con el botón <strong>Fichar</strong>; con la jornada abierta, un reloj y los botones de pausa (o reanudar) y finalizar. <strong>Pulsa el reloj</strong> para ver u ocultar el tiempo trabajado hoy; el navegador recuerda tu elección.</td></tr>
+  <tr><td>Cronómetros</td><td>Solo los que tienes <strong>en marcha</strong> (uno o dos, el máximo), con el código del ticket, el tiempo y los botones de pausar y detener. Los pausados no salen aquí: están en <em>Cronómetros</em>. Al pasar el ratón se ve el asunto.</td></tr>
+  <tr><td>Campana</td><td>Tus avisos; el punto indica cuántos no has leído.</td></tr>
+  <tr><td>Tu nombre</td><td>Abre <em>Mi perfil</em>.</td></tr>
+  <tr><td>Sol / luna</td><td>Tema claro u oscuro (se recuerda).</td></tr>
+  <tr><td>Salir</td><td>Cierra la sesión.</td></tr>
+</table>
+<p>Los mensajes que salen arriba al hacer algo (fichar, pausar, guardar…) desaparecen solos a los 15 segundos; los de <strong>error</strong> se quedan hasta que pulsas su <strong>X</strong>.</p>
+<p>El menú de un técnico tiene: <strong>Inicio</strong>, <strong>Tickets</strong> (con tus abiertos), <strong>Cronómetros</strong>, <strong>Destacados</strong> (solo si tienes alguno), <strong>Asistencias</strong> (pendientes), <strong>Agenda</strong>, <strong>Control horario</strong> (si fichas), <strong>Documentación</strong> (si tu empresa la usa; en rojo lo que te falta leer o aceptar), <strong>Pedidos</strong> (material por recibir), <strong>Mi tiempo</strong> (en rojo lo marcado «Revisar»), <strong>Proyectos</strong> (si estás en alguno), <strong>Conocimiento</strong> y <strong>Estadísticas</strong> (las tuyas: tickets, plazos, valoraciones, tiempo, jornada en tickets, asistencias y escalados del periodo que elijas).</p>
+
+<h3 id="inicio">5.2 Inicio</h3>
+<ul>
+  <li>Cuadros de <strong>Mis tickets abiertos</strong>, <strong>Fuera de plazo</strong> y tu tiempo de <strong>Hoy</strong> con lo que queda sin registrar y los tickets tocados.</li>
+  <li><strong>Mis tickets por plazo:</strong> los más urgentes primero, con estado, prioridad y plazo. <em>Ver todos</em> abre la lista.</li>
+  <li><strong>Configuraciones a tu cargo</strong> (si tienes alguna): cada equipo con los pasos hechos.</li>
+  <li><strong>Agenda de hoy y mañana.</strong></li>
+  <li>Botón <strong>Nuevo ticket</strong>.</li>
+  <li>Si tu empresa usa control horario y no has fichado, al abrir el día te lo pregunta (puedes contestar <em>Ahora no</em>).</li>
+</ul>
+
+<h3 id="tickets">5.3 Lista de tickets</h3>
+<p>Cada ticket se identifica por su <strong>código</strong>: «#12» o, si tu empresa ha elegido una numeración propia, algo como «INC-001000». Sale en las pantallas y en el asunto de los correos; el buscador lo encuentra por el código y por el número antiguo.</p>
+<ul>
+  <li><strong>Vista</strong> (selector a la izquierda de <em>Nuevo ticket</em>): <em>Sin filtros (todos)</em>, <em>Mis tickets</em> (todos los asignados a ti, también los cerrados; es la de partida), <em>Mis tickets + sin asignar</em> o <em>Abiertos + sin asignar</em>. Los sin asignar solo salen si tu empresa te deja ver la cola. MASupport recuerda la última que elegiste.</li>
+  <li><strong>Filtros</strong> en árbol a la izquierda (entre 901 y 1200 px de ancho y en el móvil, tras el botón «Filtros»): <em>Vista rápida</em> (las mismas vistas, <em>Solo sin asignar</em> y <em>Fuera de plazo</em>), <strong>Estado</strong>, <strong>Prioridad</strong>, <strong>Categoría</strong> (también «Sin categoría»), <strong>Entrada</strong> (portal, correo, teléfono, manual o móvil) y <strong>Orden</strong>.</li>
+  <li>Con la flecha <strong>&#8249;</strong> junto a «Quitar», la columna de filtros se pliega en una tira estrecha (con el número de filtros activos). Se recuerda.</li>
+  <li>La tabla se ordena pulsando la cabecera y cada columna se ensancha arrastrando su borde.</li>
+</ul>
+<table>
+  <tr><th>Color del asunto</th><th>Significado</th></tr>
+  <tr><td><strong style="color:var(--danger)">Rojo</strong></td><td><strong>Reabierto por el cliente:</strong> respondió a un ticket resuelto o cerrado.</td></tr>
+  <tr><td><strong style="color:var(--info)">Azul</strong></td><td><strong>El cliente ha respondido</strong> y espera al equipo.</td></tr>
+  <tr><td>Normal</td><td>No espera nada del equipo.</td></tr>
+</table>
+<p>El color se quita cuando alguien del equipo contesta o al resolver. Al pasar el ratón por el asunto se ve el motivo. Los mismos colores salen en Inicio, Cronómetros, Proyectos y la aplicación móvil. Un ticket escalado lleva además la etiqueta «Escalado».</p>
+
+<h3 id="nuevo">5.4 Nuevo ticket</h3>
+<p>Para lo que llega por teléfono o por otra vía. Botón <strong>Nuevo ticket</strong> en Inicio o en Tickets:</p>
+<ul>
+  <li><strong>Asunto</strong> y <strong>Descripción</strong> (puedes pegar capturas con Ctrl+V) y <strong>Adjuntos</strong> (hasta 15 MB por archivo: PDF, imágenes, Office, texto, ZIP).</li>
+  <li><strong>Cliente:</strong> la empresa (o <em>Sin empresa (particular)</em>, o <em>Empresa nueva</em>) y el contacto (o <em>Contacto nuevo</em>), <strong>Poner en copia</strong> y la casilla para <strong>enviar al contacto el acuse</strong> con el número.</li>
+  <li><strong>Clasificación:</strong> entrada (<em>Teléfono</em>, <em>Manual</em> o <em>Correo</em>), tipo, categoría, prioridad (<em>Automática</em>, por entrada y contrato, o la que elijas) y grupo.</li>
+  <li><strong>Asignármelo a mí</strong> (marcada de partida). Sin marcar, queda sin asignar o lo reparte su grupo. Elegir a otra persona solo pueden hacerlo quienes reparten.</li>
+</ul>
+
+<h3 id="ficha">5.5 Ficha del ticket</h3>
+<ul>
+  <li><strong>Columna derecha a tu gusto:</strong> la flecha <strong>&#8250;</strong> la pliega para dar todo el ancho a la conversación (la <strong>&#8249;</strong> la vuelve a abrir). <strong>Organizar</strong> abre un diálogo para subir o bajar cada apartado (Destacar y escalar, Propiedades, Cliente, En copia, Tiempo, Asistente, Base de conocimiento, Cómo se cerró, Asistencias, Equipos, Pedidos y Plazos) y desmarcar los que no quieras ver; <em>Restablecer</em> vuelve al orden de partida. Vale para todos tus tickets, solo para ti, y se recuerda.</li>
+  <li><strong>Conversación:</strong> cliente en azul, equipo en verde, <strong>directivo del cliente en violeta</strong> (etiqueta «Directivo»), notas internas en amarillo y mensajes del sistema en gris. Las notas internas de <strong>coordinación o administración</strong> en un ticket tuyo salen <strong>en rojo</strong>, con la etiqueta «Nota de coordinación», para que no se pasen por alto. Las del <strong>IT del cliente</strong> (su informático propio, con cuenta de IT interino) salen en <strong>morado</strong> con la etiqueta «IT del cliente».</li>
+  <li><strong>Responder al cliente</strong> o <strong>Nota interna</strong> (no la ve el cliente ni el IT del cliente). Puedes usar una <em>Respuesta predefinida</em>, adjuntar archivos, pegar capturas con Ctrl+V y <strong>Poner en copia</strong> a contactos de la empresa o correos externos (separados por comas). Al enviar eliges: <em>Sin cambiar el estado</em>, <em>y esperar al cliente</em>, <em>y esperar a un tercero</em> (las dos piden motivo) o <em>y marcar resuelto</em> (lleva a Resolver).</li>
+  <li><strong>Solicitar autorización</strong> (junto a «Respuesta predefinida»): eliges a la persona del cliente con nivel autorizado o directivo; se pone en copia y se añade «Para esta solicitud es necesaria autorización explícita. Pongo a @Nombre en copia para agilizar dicha autorización.».</li>
+  <li><strong>Asignármelo:</strong> en un ticket sin asignar (si tu empresa deja ver la cola), pulsa sobre <em>Sin asignar</em> en la lista o en la ficha y elige tu nombre. Un técnico solo se asigna a sí mismo y solo en tickets sin asignar; un ticket ya asignado lo reasigna coordinación.</li>
+  <li><strong>Si te quitan un ticket</strong> (lo reasignan), tu cronómetro de ese ticket se para y tu tiempo queda a tu nombre: te llega el aviso «Te han quitado el ticket» con lo guardado y lo confirmas en <em>Mi tiempo</em>.</li>
+  <li><strong>Propiedades:</strong> estado, motivo de la espera, categoría, prioridad, tipo (incidencia, petición, consulta o notificación) y etiquetas (separadas por comas), con <strong>Guardar</strong>. Grupo y técnico solo los cambia quien reparte.</li>
+  <li><strong>Cliente:</strong> empresa, contacto, correo, teléfono, proyecto y bolsa de horas.</li>
+  <li><strong>En copia:</strong> quién recibe los mensajes; la X quita a una persona.</li>
+  <li><strong>Tiempo:</strong> lo registrado (estado <em>Pendiente</em>, <em>Revisar</em> o <em>Confirmado</em>), el <strong>cronómetro</strong> (Empezar, Pausar, Reanudar, Detener y guardar) y <strong>Añadir tiempo</strong> a mano: fecha, hora, minutos, facturable y nota.</li>
+  <li><strong>Asistencias</strong>, <strong>Equipos</strong> del cliente (<em>Añadir</em>, <em>Quitar del ticket</em>), <strong>Pedidos</strong> (<em>Pedir material</em>) y <strong>Plazos</strong> de primera respuesta y de resolución.</li>
+  <li><strong>Base de conocimiento:</strong> artículos parecidos, con su <em>solución interna</em> (para el equipo) y, si la tiene, la <em>solución a mostrar</em> (la que ve el cliente en el portal).</li>
+  <li><strong>Cómo se cerró</strong> (si está resuelto): forma, quién, cuándo, tiempo, a cuántos se avisó y el resumen enviado; y la <strong>Valoración</strong> del cliente con su comentario, si contestó la encuesta.</li>
+  <li>Si un ticket se ha <strong>fusionado</strong>, el principal muestra al principio «TICKET FUSIONADO CON EL NÚMERO» con el enlace, y el fusionado indica en cuál sigue.</li>
+</ul>
+<div class="alert-info">A falta de 30 minutos para vencer un plazo te llega un aviso; al vencer, se avisa también a coordinación. En «Esperando al cliente», «Esperando a un tercero» y «Aparcado» el plazo se para y al salir se alarga lo que estuvo parado.</div>
+<div class="alert-info"><strong>El IT del cliente</strong> ve todos los tickets de su empresa y solo añade notas: no responde a sus usuarios ni cambia nada, así que lo que pida en sus notas moradas lo haces tú. No ve tus notas internas.</div>
+
+<h3 id="estados">5.6 Estados</h3>
+<table>
+  <tr><th>Estado</th><th>Cuándo usarlo</th><th>Qué pasa si el cliente escribe</th></tr>
+  <tr><td>Nuevo</td><td>Recién llegado. Pasa a abierto al empezar a trabajarlo o al responder.</td><td>Sigue igual.</td></tr>
+  <tr><td>Abierto</td><td>En curso.</td><td>Sigue abierto y el asunto se pone azul.</td></tr>
+  <tr><td>Esperando al cliente</td><td>Esperas una respuesta suya. <strong>Motivo obligatorio</strong> (lo ve en su portal). El plazo se para.</td><td>Vuelve a <strong>Abierto</strong>.</td></tr>
+  <tr><td>Esperando a un tercero</td><td>Esperas a un proveedor, al fabricante, a otra empresa… <strong>Motivo obligatorio</strong>. El plazo se para.</td><td>No cambia: solo te avisa.</td></tr>
+  <tr><td>Aparcado</td><td>Trabajos largos sin fecha. No cuenta en listas, contadores, plazos ni estadísticas; no se cierra ni se reabre solo. Solo sale a mano. El tiempo trabajado sí se registra.</td><td>No cambia: solo te avisa.</td></tr>
+  <tr><td>Resuelto</td><td>Solucionado (apartado 5.7). Se cierra solo pasados los días que fije tu empresa (3 de partida).</td><td>Vuelve a <strong>Abierto</strong> y el asunto se pone rojo.</td></tr>
+  <tr><td>Cerrado</td><td>Terminado.</td><td>Vuelve a <strong>Abierto</strong> y el asunto se pone rojo.</td></tr>
+</table>
+
+<h3 id="resolver">5.7 Resolver</h3>
+<p>Al elegir <em>Resuelto</em> (en Propiedades, al responder o con el botón <strong>Resolver</strong>) se abre <strong>Resolver el ticket</strong>. A la derecha ves el <strong>tiempo dedicado</strong> con su detalle. Eliges cómo se le comunica al cliente:</p>
+<table>
+  <tr><th>Opción</th><th>Qué recibe el cliente</th></tr>
+  <tr><td>Enviar la encuesta de valoración</td><td>El aviso de resuelto con un enlace para valorar la atención de 1 a 5 estrellas (solo quien abrió la solicitud; los que están en copia reciben el aviso). Si tu empresa tiene la encuesta desactivada, la opción se llama <em>Solo avisar de que está resuelto</em>.</td></tr>
+  <tr><td>Enviar un resumen del trabajo</td><td>Tu texto con lo que se ha hecho y el tiempo dedicado (puedes incluir el detalle de fecha, persona y minutos). Queda también en la conversación. Con la IA activa, <strong>Preparar con IA</strong> redacta un borrador que revisas antes.</td></tr>
+  <tr><td>Resolver sin notificar</td><td>Nada: no se envía nada ni al cliente ni a quien esté en copia. Útil si ya se lo has dicho por teléfono.</td></tr>
+</table>
+<p>Si el ticket no tiene contacto, se marca resuelto sin avisar a nadie. En todos los casos queda registrado <strong>Cómo se cerró</strong>, que ven coordinación y el administrador.</p>
+<p>Al resolver, <strong>tu tiempo de ese ticket que estaba sin confirmar queda confirmado</strong> (lo confirmas tú, nadie más). Lo marcado <em>Revisar</em> (cronómetro parado solo) sigue pendiente hasta que lo corrijas, y el tiempo de otras personas en el ticket lo confirma cada una. En la ficha, el tiempo pendiente sale como «Sin confirmar (lo confirma el técnico)».</p>
+
+<h3 id="escalar">5.8 Escalar y destacar</h3>
+<p>En la ficha del ticket, la tarjeta <strong>Destacar y escalar</strong>:</p>
+<ul>
+  <li><strong>Escalar a coordinación:</strong> eliges el tipo (<em>Necesito apoyo técnico</em>, <em>Ticket para administración</em>, <em>Ticket para soporte externo</em>, <em>Situación de conflicto</em> u <em>Otros</em>) y escribes el motivo (obligatorio). Avisa a coordinación y a los administradores; si es para administración, también a ese rol, que podrá ver el ticket mientras siga escalado. El ticket muestra el aviso rojo «Escalado». Solo puede haber uno abierto por ticket; cuando lo dan por atendido te llega su respuesta.</li>
+  <li><strong>Destacar:</strong> un diálogo para escribir tus <em>observaciones</em> (opcionales; solo las ves tú). El menú muestra <strong>Destacados</strong> en cuanto tienes alguno: ahí el lápiz cambia las observaciones, <em>Archivar</em> lo saca de la lista (<em>Ver archivados</em> / <em>Ocultar archivados</em>) y la X lo quita.</li>
+</ul>
+<div class="alert-warning">Un escalado por <strong>Situación de conflicto</strong> deja un aviso permanente que solo ve el administrador, aunque el ticket se resuelva o se borre. Úsalo para conflictos reales con el cliente.</div>
+
+<h3 id="ia">5.9 Conocimiento e IA</h3>
+<ul>
+  <li><strong>Artículos parecidos:</strong> la ficha muestra los artículos de la base de conocimiento que encajan con el ticket. Marca <em>Me ha servido</em> o <em>No ha servido</em>: así mejora el orden.</li>
+  <li><strong>Conocimiento</strong> (menú): busca y consulta los artículos publicados. <em>Nuevo artículo</em> o, en la ficha, <em>Proponer artículo</em> (con la IA si está activa) crea un <strong>borrador</strong>: lo puedes cambiar mientras sea borrador y lo publica coordinación o un supervisor. Un artículo publicado ya solo lo cambian ellos.</li>
+  <li><strong>Asistente de IA</strong> (si tu empresa lo activa y tu cuenta puede usarlo): <em>Analizar con IA</em> (resumen, causa probable, pasos, qué preguntar al cliente, cuidados y artículos que encajan), <em>Borrador de respuesta</em> (con indicaciones opcionales), <em>Resumir</em> y <em>Clasificar</em>. Al llegar un ticket puede proponer tipo, prioridad, grupo y categoría: <strong>Aplicar</strong> o <strong>Descartar</strong>. Siempre es una sugerencia: nada se envía sin que lo revises.</li>
+</ul>
+<div class="alert-warning">Antes de enviar texto a la IA se quitan correos, teléfonos y nombres si tu empresa lo tiene así (lo tiene de partida). Aun así, no pegues contraseñas ni datos sensibles en las indicaciones.</div>
+
+<h3 id="crono">5.10 Cronómetros</h3>
+<div class="flow"><div class="flow-step">Empezar</div><div class="flow-step">Pausar / Reanudar</div><div class="flow-step">Detener y guardar</div><div class="flow-step">Mi tiempo</div><div class="flow-step">Confirmar el día</div></div>
+<ul>
+  <li><strong>Hasta 2 cronómetros en marcha</strong> a la vez y los que quieras en pausa. Con 2 en marcha, pausa o detén uno antes de empezar otro.</li>
+  <li>Cada pausa guarda el tramo trabajado; <strong>Detener</strong> guarda el último tramo y quita el cronómetro. Un tramo de menos de 30 segundos no se guarda.</li>
+  <li>Si se te queda en marcha, te avisa a las 2 horas y se para solo a las 10 (valores de tu empresa); ese registro queda marcado <strong>Revisar</strong>.</li>
+  <li>La página <strong>Cronómetros</strong> muestra los tuyos en marcha, en pausa y los detenidos hoy, con el tiempo del cronómetro, lo guardado hoy en ese ticket y el total del ticket. Arriba, búsqueda (número, asunto) y filtro por estado. Abajo, <strong>Mis tickets asignados</strong> que aún no tienen cronómetro:
+    <ul>
+      <li>La columna <strong>Hoy</strong> dice lo que ya has registrado hoy en cada uno (lo del cronómetro que tengas en marcha o en pausa se ve arriba).</li>
+      <li><strong>Empezar</strong> (o <strong>Empezar también</strong> si ya tienes uno en marcha).</li>
+      <li><strong>Cambiar a este:</strong> pausa los que tengas en marcha (guardando su tiempo) y empieza el de ese ticket.</li>
+    </ul></li>
+  <li>Coordinación, el administrador y el supervisor de tu grupo ven tus cronómetros y pueden pausarlos o detenerlos (nunca ponerlos en marcha por ti). Si lo hacen, te llega un aviso y queda en la auditoría.</li>
+</ul>
+
+<h3 id="mitiempo">5.11 Mi tiempo</h3>
+<ul>
+  <li>Vistas: <strong>Día</strong>, <strong>Semana</strong> (lunes a domingo), <strong>Mes</strong> o <strong>Fechas</strong> (hasta un año), con flechas para el periodo anterior y el siguiente.</li>
+  <li>Contadores: registrado, <strong>Sin registrar</strong> frente a tu horario, tickets, sesiones y por revisar; gráfico por día (por mes en periodos de más de 62 días).</li>
+  <li>Cada registro muestra ticket, minutos, nota y estado. Mientras está <em>Pendiente</em> puedes cambiar minutos, nota y si es facturable (<strong>Guardar</strong>) o quitarlo.</li>
+  <li><strong>Confirmar el día:</strong> una vez confirmado, solo lo puede cambiar un administrador.</li>
+</ul>
+<div class="alert-warning">El cronómetro mide el trabajo en cada ticket. No sustituye al registro de jornada (apartado 5.12).</div>
+
+<h3 id="jornada">5.12 Control horario</h3>
+<p>Si tu empresa lo usa, registras tu jornada diaria (art. 34.9 del Estatuto de los Trabajadores). Los socios y autónomos pueden estar exentos: lo decide el administrador.</p>
+<ul>
+  <li><strong>Fichar:</strong> botón en la barra superior (o en la pantalla <em>Hoy</em> de la aplicación). Después, <strong>Pausar</strong> (motivo opcional, por ejemplo la comida), <strong>Reanudar</strong> y <strong>Finalizar</strong> la jornada (pide confirmación). Las pausas no cuentan como trabajo.</li>
+  <li>Si no has fichado, MASupport solo te avisa: no te impide trabajar.</li>
+  <li><strong>Control horario</strong> (menú): tu registro del mes (día, entrada, pausas, salida, trabajado e incidencias como «Sin salida» o «En curso») y <strong>Resumen del mes (PDF)</strong>.</li>
+  <li><strong>Pedir una corrección:</strong> <em>Olvidé fichar</em> (añadir un fichaje con fecha y hora) o <em>Fiché por error</em> (anular un fichaje), con motivo. Lo registrado no se borra: la corrección se añade y la aprueba coordinación o un administrador (nunca tú). Si es coordinación quien te propone una corrección, la <strong>aceptas</strong> o la <strong>rechazas</strong> tú.</li>
+  <li>Una jornada sin salida solo cuenta hasta su último fichaje; nunca se cierra sola. La de hoy, aún abierta, sale en el PDF como «Jornada en curso». A las horas que fije tu empresa (10 de partida) se te avisa.</li>
+</ul>
+<div class="alert-info">Se guarda la hora de cada fichaje, desde dónde se hizo (web o aplicación) y la dirección IP; <strong>sin ubicación</strong>. Se conserva 4 años y lo pueden consultar tú, la representación legal y la Inspección de Trabajo. Si alguien alterase el registro, aparece el aviso «Registro alterado».</div>
+
+<h3 id="documentacion">5.13 Documentación</h3>
+<p>Si tu empresa la usa, administración te envía aquí <strong>nóminas</strong>, <strong>calendarios de vacaciones</strong>, <strong>avisos</strong> e <strong>información administrativa</strong>. Solo en la web.</p>
+<div class="flow"><div class="flow-step">Aviso en la campana</div><div class="flow-step">Documentación</div><div class="flow-step">Abrir</div><div class="flow-step">He leído</div><div class="flow-step">Acepto (si se pide)</div></div>
+<ul>
+  <li>El menú muestra en rojo cuántos te faltan por leer o aceptar. La lista indica título, tipo, fecha y estado (<em>Sin leer</em>, <em>Falta aceptar</em>, <em>Leído</em>, <em>Aceptado</em>, <em>No conforme</em> o <em>Retirado</em>).</li>
+  <li>Al abrirlo ves el texto y, si lo hay, el archivo para <strong>descargar</strong>.</li>
+  <li><strong>He leído:</strong> queda la fecha, la hora y la dirección IP.</li>
+  <li>Si piden aceptación: <strong>Acepto / Recibí conforme</strong> o <strong>No conforme</strong> (comentario obligatorio, le llega a quien lo envió). Una vez respondido no se cambia.</li>
+  <li>Si no lo lees en los días que fije tu empresa (7 de partida), se avisa a quien lo envió.</li>
+  <li>Un documento <em>Retirado</em> ya no se puede abrir, pero tu registro se conserva.</li>
+</ul>
+
+<h3 id="agenda">5.14 Agenda</h3>
+<ul>
+  <li><strong>Colores:</strong> en naranja, las <strong>asistencias</strong> (visitas de un ticket: se cambian desde la asistencia); en azul, las <strong>citas</strong> (reuniones, revisiones, llamadas…). La leyenda está encima del calendario.</li>
+  <li><strong>Semana</strong> o <strong>Mes</strong> (se recuerda), con flechas y <em>Hoy</em>. En el mes cada día muestra hasta tres citas y «+N más»; pulsar el número del día abre esa semana (en el móvil, cada día muestra cuántas citas tiene).</li>
+  <li><strong>Buscador:</strong> en todas tus citas, también las pasadas, por título, lugar, notas o número de ticket (#123): primero las próximas y después las anteriores.</li>
+  <li><strong>Nueva cita:</strong> título, fecha, hora, duración, ticket (opcional), lugar, aviso antes (minutos) y notas.</li>
+  <li><strong>Arrastra</strong> una cita a otro día para moverla; si es de una asistencia, la asistencia cambia con ella. Al pulsarla ves sus datos y los accesos a su ticket o asistencia.</li>
+  <li>Coordinación puede ponerte citas y moverlas desde la Agenda del equipo.</li>
+</ul>
+
+<h3 id="asistencias">5.15 Asistencias</h3>
+<div class="flow"><div class="flow-step">Aceptada</div><div class="flow-step">He llegado / Empezar</div><div class="flow-step">Parte, fotos y firma</div><div class="flow-step">Enviar el parte</div><div class="flow-step">Validada</div></div>
+<p>Una asistencia es un trabajo concreto, presencial o remoto, que te encarga coordinación a partir de un ticket. A un técnico propio le llega ya aceptada (a las subcontratas, para aceptar o rechazar: apartado 5.21).</p>
+<ul>
+  <li>En la ficha tienes el trabajo, el cliente, la dirección, la persona de contacto y su teléfono, las instrucciones y el problema.</li>
+  <li>Puedes cambiar la <strong>fecha prevista</strong> mientras no haya empezado.</li>
+  <li>Si espera material, aparece <em>Esperando presupuesto</em> o <em>Esperando material</em> y no se puede empezar hasta que llegue.</li>
+  <li>Al llegar pulsa <strong>He llegado</strong> (o <strong>Empezar</strong> si es remota): desde ahí se cuentan los minutos y queda en el ticket.</li>
+  <li><strong>Parte de trabajo:</strong> trabajo realizado (obligatorio), materiales (uno por línea), minutos, hasta 10 fotos, si hubo desplazamiento, los <strong>kilómetros de ida y vuelta</strong> desde tu punto de partida (en las presenciales) y la <strong>firma</strong> de quien recibe el trabajo, con el dedo o el ratón, y su nombre. Si no puede firmar, marca <em>El cliente no puede firmar</em> y escribe el motivo.</li>
+  <li><strong>Equipos:</strong> añade los del cliente e indica si se revisa, se entrega o se retira; al firmar, los entregados pasan a «En uso» y los retirados a «Retirado».</li>
+  <li><strong>Enviar el parte:</strong> queda cerrado con fecha, nombre y una huella que demuestra que no se ha cambiado después. Coordinación lo valida o lo <em>devuelve para corregir</em>; en ese caso, corrige y vuelve a pedir la firma.</li>
+  <li><strong>Parte en PDF:</strong> cabecera con el logotipo y el color de tu empresa, datos de la asistencia, llegada, salida, tiempo y kilómetros, trabajo realizado, materiales y equipos, recuadros de conformidad y la huella. <strong>Tú no firmas</strong>: tu recuadro se rellena con tu nombre, la hora y «Parte registrado por el técnico con su usuario de MASupport».</li>
+</ul>
+<table>
+  <tr><th>Estado</th><th>Significado</th></tr>
+  <tr><td>Pendiente de aceptar</td><td>Propuesta a una subcontrata.</td></tr>
+  <tr><td>Aceptada</td><td>Pendiente de hacer.</td></tr>
+  <tr><td>En curso</td><td>Has llegado o empezado.</td></tr>
+  <tr><td>Parte por validar</td><td>Parte enviado; falta que coordinación lo valide.</td></tr>
+  <tr><td>Validada</td><td>Terminada y validada.</td></tr>
+  <tr><td>Devuelta para corregir</td><td>Hay que corregir el parte y volver a firmar.</td></tr>
+  <tr><td>Rechazada / Anulada</td><td>No se hará.</td></tr>
+</table>
+
+<h3 id="pedidos">5.16 Pedidos</h3>
+<div class="flow"><div class="flow-step">Nuevo pedido</div><div class="flow-step">En administración</div><div class="flow-step">Pendiente del cliente</div><div class="flow-step">Aceptado</div><div class="flow-step">Pedido al proveedor</div><div class="flow-step">Recibir</div></div>
+<ul>
+  <li><strong>Pedir material:</strong> desde el ticket o <em>Pedidos › Nuevo pedido</em>. Eliges el cliente (si no vienes de un ticket), el <strong>motivo</strong> (equipo nuevo, cambio de equipo, ampliación, material u otro), <strong>para</strong> quién (opcional) y una línea por artículo: cantidad, qué hace falta y, si cada unidad debe entrar en el inventario, el tipo de equipo. Añade una <em>explicación para administración</em> si hace falta. <strong>Sin importes</strong>: solo qué hace falta. Se envía a administración.</li>
+  <li>Mientras está <em>En administración</em> puedes cambiar sus líneas. Puedes <strong>cancelar</strong> los que pediste tú (con motivo) mientras no se hayan recibido.</li>
+  <li><strong>Recibir el material:</strong> en la ficha del pedido, cuando está aceptado o pedido al proveedor. Escribe los números de serie (uno por línea): cada uno crea un equipo «Por preparar» en el inventario del cliente. Sin número, indica las unidades. Se puede recibir en varias veces.</li>
+  <li>El menú <strong>Pedidos</strong> cuenta el material pedido al proveedor que falta por recibir de tus pedidos y tickets.</li>
+</ul>
+
+<h3 id="equipos">5.17 Equipos y configuraciones</h3>
+<ul>
+  <li>Ves los equipos de tus tickets, asistencias y pedidos y los que tienen una configuración a tu cargo. El inventario completo de los clientes es de coordinación.</li>
+  <li>En la ficha del equipo puedes añadir <strong>notas al historial</strong> y marcar los pasos de su <strong>configuración</strong>.</li>
+  <li><strong>Configuraciones a tu cargo:</strong> coordinación da de alta el equipo y te asigna su configuración (una plantilla con sus pasos). Te llega un aviso y en <em>Inicio</em> aparece con los pasos hechos; al marcar el último, termina.</li>
+  <li><strong>Cambio de equipo:</strong> si coordinación abre la sustitución de un equipo por otro, haces los pasos: copiar datos, entregar el nuevo (se marca al firmar el parte o a mano), <strong>borrar los datos</strong> del que sale con su método y destino. El borrado genera un justificante en PDF.</li>
+</ul>
+<div class="alert-warning">No escribas contraseñas, PIN ni claves de recuperación en notas, partes ni pasos: MASupport rechaza los textos que lo parecen. Indica solo dónde están guardadas.</div>
+
+<h3 id="proyectos">5.18 Proyectos</h3>
+<p>Si te asignan a un proyecto, te llega un aviso y el menú muestra <strong>Proyectos</strong> con los tuyos. En su ficha ves la descripción, las <em>Notas para el equipo</em> (contactos, dónde están los accesos, decisiones), los <strong>archivos</strong> (puedes descargarlos y añadir los tuyos, hasta 15 MB cada uno; solo quitas los que subiste tú), sus tickets (también los que no están asignados a ti) y las horas. No ves el informe ni cambias el proyecto; si eres su <strong>responsable</strong>, también escribes las notas.</p>
+
+<h3 id="perfil">5.19 Mi perfil y avisos</h3>
+<ul>
+  <li><strong>Mis datos:</strong> nombre y teléfono (<em>Guardar</em>) y <strong>Descargar mis datos</strong>.</li>
+  <li><strong>Foto de perfil:</strong> <em>Elegir foto</em> (JPG, PNG o WEBP, hasta 5 MB) y <em>Enviar</em>. Se recorta cuadrada y se le quitan los datos ocultos (ubicación, cámara). No se ve hasta que la acepta coordinación, un administrador o el supervisor de tu grupo; mientras, sale «Pendiente de aceptar». Si la rechazan te llega el motivo. <em>Quitar mi foto</em> no necesita aceptación.</li>
+  <li><strong>Seguridad:</strong> doble factor (activar escaneando el código o escribiendo la clave y poniendo el código de 6 cifras; <em>Generar códigos nuevos</em> de recuperación, que se muestran una sola vez; <em>Desactivar</em> solo si para tu cuenta no es obligatorio), <em>Cambiar la contraseña</em>, <em>Cuenta de Microsoft</em> (vincular o desvincular) y <em>Cerrar todas mis sesiones</em> (en todos los navegadores, que dejan de ser de confianza).</li>
+  <li><strong>Avisos y horario:</strong> recibir también por correo, tema de NTFY para el móvil, <em>Disponible para el reparto automático de tickets</em>, recibir lo <strong>urgente</strong> fuera de horario y <em>Usar un horario propio</em> (días, entrada y salida). Fuera de tu horario los avisos se guardan y salen al empezar tu jornada (desconexión digital).</li>
+  <li><strong>Aplicación móvil:</strong> descarga, vinculación y lista de móviles vinculados (apartado 5.20).</li>
+</ul>
+
+<h3 id="movil">5.20 Aplicación móvil</h3>
+<p><strong>Instalarla</strong> (en <em>Mi perfil › Instalar la app en el móvil</em>):</p>
+<div class="flow"><div class="flow-step">Escanear el QR (30 min)</div><div class="flow-step">Abrir el archivo</div><div class="flow-step">Permitir origen desconocido</div><div class="flow-step">Instalar</div><div class="flow-step">Vincular</div></div>
+<ol>
+  <li>Escanea el código con la cámara del móvil y abre el enlace (vale 30 minutos), o entra en esa página desde el móvil y pulsa <em>Descargar</em>.</li>
+  <li>Abre el archivo desde el aviso de descarga o desde <em>Archivos › Descargas</em>.</li>
+  <li>Si el móvil lo pide, permite instalar apps de origen desconocido para el navegador o la app de archivos (en Ajustes, busca «desconocidas»).</li>
+  <li>Pulsa <em>Instalar</em>. Si Google Play Protect avisa de que no reconoce la app, pulsa <em>Más detalles › Instalar de todas formas</em>.</li>
+  <li>Vincúlala: <em>Vincular un móvil</em> muestra un QR que vale 10 minutos y una sola vez; en la app pulsa <em>Vincular con QR</em>. También se puede entrar con correo, contraseña y código del doble factor.</li>
+</ol>
+<p>Para comprobar que el archivo es el original, la página muestra su huella SHA-256. Después puedes quitar el permiso de origen desconocido.</p>
+<p><strong>Qué hace:</strong> tickets con los mismos colores (rojo reabierto, azul con respuesta, notas de coordinación en rojo), responder o nota interna, cambiar el estado (con motivo en las esperas), <strong>resolver</strong> con encuesta, resumen o sin notificar, <strong>escalar</strong>, <strong>destacar</strong> con observaciones, añadir tiempo a mano, cronómetros con pausa, fichar la jornada, agenda y asistencias con parte, kilómetros y firma. En la asistencia muestra el material que espera, añade equipos leyendo la etiqueta con la cámara o escribiendo el número de serie, marca los pasos de configuración y registra la recepción de un pedido. Sin cobertura guarda lo hecho y lo envía al volver la conexión, sin duplicarlo. Desde <em>Mi perfil</em> puedes desvincular cualquier móvil.</p>
+
+<h3 id="externos">5.21 Si eres técnico de una subcontrata</h3>
+<p>Trabajas para una empresa externa o como autónomo y la empresa de soporte te encarga asistencias. Entras con la invitación que te envían y tu menú tiene <strong>Inicio</strong>, <strong>Asistencias</strong>, <strong>Agenda</strong> y, si te lo permiten, <strong>Documentación</strong>.</p>
+<ul>
+  <li><strong>Técnico externo:</strong> ves solo tus asistencias. <strong>Responsable externo</strong> (y un autónomo, que siempre lo es): todas las de tu empresa, y las repartes entre tus técnicos con <em>Repartir</em>.</li>
+  <li><strong>Inicio</strong> muestra tus asistencias activas por fecha prevista.</li>
+  <li>En cada asistencia ves la dirección, el contacto, las instrucciones, el asunto y la descripción del problema; <strong>nunca la conversación completa del ticket</strong>.</li>
+  <li><strong>Aceptar</strong> o <strong>Rechazar</strong> (con motivo) cada asistencia propuesta. Después, llegada, parte y firma igual que un técnico propio (apartado 5.15). Si el parte lo registra tu responsable, su recuadro lleva su nombre.</li>
+  <li><strong>Documentación:</strong> avisos e información de la empresa de soporte (nunca nóminas).</li>
+  <li><strong>Aplicación móvil y Entrar con Microsoft</strong> (después de vincular tu cuenta en <em>Mi perfil</em>), como el resto del equipo. No fichas jornada en MASupport.</li>
+</ul>
+</section>
+
+<section id="parametros">
+<h2>6. Referencia de campos</h2>
+<table>
+  <tr><th>Campo</th><th>Tipo</th><th>Descripción</th></tr>
+  <tr><td><span class="param-name">Estado después de enviar</span></td><td><span class="badge badge-optional">opcional</span></td><td>Sin cambiar · y esperar al cliente · y esperar a un tercero · y marcar resuelto. <span class="badge badge-default">sin cambiar</span></td></tr>
+  <tr><td><span class="param-name">Motivo de la espera</span></td><td><span class="badge badge-required">obligatorio en las esperas</span></td><td>Hasta 300 caracteres. Lo ve el cliente en su portal.</td></tr>
+  <tr><td><span class="param-name">Poner en copia</span></td><td><span class="badge badge-optional">opcional</span></td><td>Correos separados por comas: contactos de la empresa (ven el ticket en su portal) o externos (solo correos). Hasta 10 por ticket.</td></tr>
+  <tr><td><span class="param-name">Tipo</span></td><td><span class="badge badge-default">incidencia</span></td><td>Incidencia, petición, consulta o notificación.</td></tr>
+  <tr><td><span class="param-name">Categoría</span></td><td><span class="badge badge-optional">opcional</span></td><td>Lista de tu empresa (correo y Microsoft 365, servidores, hardware…).</td></tr>
+  <tr><td><span class="param-name">Etiquetas</span></td><td><span class="badge badge-optional">opcional</span></td><td>Palabras separadas por comas para buscar y agrupar.</td></tr>
+  <tr><td><span class="param-name">Forma de resolver</span></td><td><span class="badge badge-default">encuesta</span></td><td>Encuesta de valoración (o solo aviso) · Resumen del trabajo · Sin notificar.</td></tr>
+  <tr><td><span class="param-name">Incluir el detalle del tiempo</span></td><td><span class="badge badge-default">sí</span></td><td>En el resumen: fecha, persona y minutos de cada registro.</td></tr>
+  <tr><td><span class="param-name">Facturable</span></td><td><span class="badge badge-default">sí</span></td><td>Si el tiempo se cobra al cliente (se aplican el mínimo y el redondeo de tu empresa).</td></tr>
+  <tr><td><span class="param-name">Cronómetros en marcha</span></td><td><span class="badge badge-default">máx. 2</span></td><td>En pausa, sin límite.</td></tr>
+  <tr><td><span class="param-name">Motivo de la escalada</span></td><td><span class="badge badge-required">obligatorio</span></td><td>Qué necesitas de coordinación.</td></tr>
+  <tr><td><span class="param-name">Motivo de la pausa (jornada)</span></td><td><span class="badge badge-optional">opcional</span></td><td>Por ejemplo, comida.</td></tr>
+  <tr><td><span class="param-name">Comentario «No conforme»</span></td><td><span class="badge badge-required">obligatorio</span></td><td>Hasta 2.000 caracteres; le llega a quien envió el documento.</td></tr>
+  <tr><td><span class="param-name">Aviso antes (min)</span></td><td><span class="badge badge-optional">opcional</span></td><td>Minutos de antelación del aviso de una cita.</td></tr>
+  <tr><td><span class="param-name">Trabajo realizado</span></td><td><span class="badge badge-required">obligatorio</span></td><td>Qué se ha hecho en la asistencia.</td></tr>
+  <tr><td><span class="param-name">Minutos (parte)</span></td><td><span class="badge badge-default">calculado</span></td><td>Se proponen desde la llegada (o el inicio); puedes ajustarlos.</td></tr>
+  <tr><td><span class="param-name">Kilómetros</span></td><td><span class="badge badge-optional">presenciales</span></td><td>Ida y vuelta desde tu punto de partida. Entran en el parte y su huella.</td></tr>
+  <tr><td><span class="param-name">Fotos</span></td><td><span class="badge badge-optional">opcional</span></td><td>Hasta 10 por parte.</td></tr>
+  <tr><td><span class="param-name">Firma y nombre de quien firma</span></td><td><span class="badge badge-required">obligatorio</span></td><td>Salvo que marques «El cliente no puede firmar» con su motivo.</td></tr>
+  <tr><td><span class="param-name">Líneas del pedido</span></td><td><span class="badge badge-required">al menos una</span></td><td>Cantidad (1-999), qué hace falta (hasta 300 caracteres) y si entra en el inventario.</td></tr>
+  <tr><td><span class="param-name">Números de serie</span></td><td><span class="badge badge-optional">opcional</span></td><td>Al recibir un pedido: uno por línea; sin número, indica solo las unidades.</td></tr>
+  <tr><td><span class="param-name">Disponible para el reparto automático</span></td><td><span class="badge badge-default">sí</span></td><td>Desmarcado, no te llegan tickets por reparto automático.</td></tr>
+</table>
+</section>
+
+<section id="ejemplos">
+<h2>7. Ejemplos</h2>
+<h3>Esperar al cliente con motivo</h3>
+<pre><span class="cmd">Responder al cliente</span>  <span class="string">Hola Marta: para revisarlo necesito el número de serie de la impresora
+                      (pegatina de la parte trasera). Gracias.</span>
+<span class="cmd">Estado después</span>        <span class="param">y esperar al cliente</span>
+<span class="cmd">Motivo</span>                <span class="string">Número de serie de la impresora</span>
+<span class="comment"># El plazo se para; cuando conteste, vuelve a «Abierto» y el asunto se pone azul</span></pre>
+<h3>Cambiar de ticket sin perder tiempo</h3>
+<pre><span class="cmd">Cronómetros › Mis tickets asignados</span>
+<span class="cmd">#9 Instalar programa de facturación</span>   <span class="param">Cambiar a este</span>
+<span class="comment"># Se pausa el que estaba en marcha (su tiempo queda guardado) y empieza el #9</span></pre>
+<h3>Resolver tras llamar al cliente</h3>
+<pre><span class="cmd">Resolver</span>              <span class="param">Resolver sin notificar</span>
+<span class="comment"># Ya se lo has explicado por teléfono: no le llega ningún correo; queda en «Cómo se cerró»</span></pre>
+<h3>Pedir apoyo a coordinación</h3>
+<pre><span class="cmd">Destacar y escalar › Escalar a coordinación</span>
+<span class="cmd">Tipo</span>     <span class="param">Necesito apoyo técnico</span>
+<span class="cmd">Motivo</span>   <span class="string">El servidor de correo del cliente rechaza el certificado nuevo y no tengo acceso al DNS.</span>
+<span class="comment"># Coordinación recibe el aviso; cuando lo atienda, te llega su respuesta</span></pre>
+<h3>Pedir material para un cliente</h3>
+<pre><span class="cmd">Ficha del ticket › Pedidos › Pedir material</span>
+<span class="cmd">Motivo</span>          <span class="param">Cambio de equipo</span>
+<span class="cmd">Línea 1</span>         <span class="param">1</span>  <span class="string">Portátil 14", 16 GB, SSD 512 GB</span>   <span class="param">Portátil</span>
+<span class="cmd">Línea 2</span>         <span class="param">1</span>  <span class="string">Base de conexión USB-C</span>            <span class="param">No entra en el inventario</span>
+<span class="cmd">Explicación</span>     <span class="string">El portátil actual tiene la placa dañada.</span>
+<span class="comment"># Va a administración; cuando llegue, Recibir el material con su número de serie</span></pre>
+<h3>Parte de una asistencia presencial</h3>
+<pre><span class="cmd">He llegado</span>            <span class="comment"># 10:05, empieza la cuenta de minutos</span>
+<span class="cmd">Trabajo realizado</span>     <span class="string">Sustituido el cable de red del puesto 3 y comprobada la conexión.</span>
+<span class="cmd">Materiales</span>            <span class="string">1 cable de red CAT6 de 3 m</span>
+<span class="cmd">Minutos</span>               <span class="param">35</span>
+<span class="cmd">Kilómetros</span>            <span class="param">24</span>
+<span class="cmd">Firma</span>                 <span class="string">(firma en pantalla) · Nombre: Luis García</span>
+<span class="cmd">Enviar el parte</span>       <span class="comment"># queda en «Parte por validar»</span></pre>
+<h3>Confirmar la recepción de la nómina</h3>
+<pre><span class="cmd">Documentación</span>         <span class="string">Nómina de octubre de 2026</span>   <span class="comment"># sale como «Sin leer»</span>
+<span class="cmd">Descargar</span>             <span class="param">nomina_octubre.pdf</span>
+<span class="cmd">He leído</span>              <span class="comment"># queda la fecha, la hora y la IP</span>
+<span class="cmd">Acepto / Recibí conforme</span></pre>
+</section>
+
+<section id="problemas">
+<h2>8. Resolución de problemas</h2>
+<table>
+  <tr><th>Problema</th><th>Causa</th><th>Solución</th></tr>
+  <tr><td>Un ticket ya no tiene el número que recordaba</td><td>Tu empresa ha elegido una numeración propia y los tickets se renumeraron.</td><td>Busca por el número antiguo o por el código nuevo: ambos llevan al ticket.</td></tr>
+  <tr><td>No veo un ticket que me han comentado</td><td>No está asignado a ti ni tienes una asistencia o un proyecto en él.</td><td>Pide a coordinación que te lo asigne.</td></tr>
+  <tr><td>Un ticket ha desaparecido de mi lista</td><td>Está «Aparcado», o has cambiado la vista.</td><td>Filtro de estado «Aparcado» o vista <em>Sin filtros (todos)</em>.</td></tr>
+  <tr><td>No veo tickets sin asignar ni aparece «Asignármelo»</td><td>Tu empresa no deja a los técnicos ver la cola, o ya está asignado.</td><td>Pide la asignación a coordinación.</td></tr>
+  <tr><td>«Indica el motivo»</td><td>Las esperas piden siempre motivo.</td><td>Escribe qué esperas: lo verá el cliente.</td></tr>
+  <tr><td>No puedo empezar otro cronómetro</td><td>Ya tienes 2 en marcha.</td><td>Pausa o detén uno, o usa «Cambiar a este».</td></tr>
+  <tr><td>Mi cronómetro se ha pausado solo</td><td>Coordinación o tu supervisor lo ha pausado, o te han quitado el ticket.</td><td>Mira el aviso de la campana.</td></tr>
+  <tr><td>Tiempo marcado «Revisar»</td><td>El cronómetro se paró solo a las horas configuradas.</td><td>Corrige los minutos en Mi tiempo antes de confirmar el día.</td></tr>
+  <tr><td>No puedo cambiar un tiempo</td><td>El día ya está confirmado.</td><td>Pídeselo a un administrador.</td></tr>
+  <tr><td>No puedo cambiar un artículo de Conocimiento</td><td>Ya está publicado (o no lo escribiste tú).</td><td>Pide el cambio a coordinación o a tu supervisor.</td></tr>
+  <tr><td>Olvidé fichar la salida</td><td>La jornada sigue abierta; solo cuenta hasta el último fichaje.</td><td>Control horario › Pedir una corrección › Olvidé fichar.</td></tr>
+  <tr><td>No veo el tiempo de la jornada arriba</td><td>El reloj está en modo compacto.</td><td>Pulsa el reloj para mostrarlo.</td></tr>
+  <tr><td>No aparece «Documentación» en el menú</td><td>Tu empresa no la usa o la tiene oculta para tu grupo.</td><td>Consúltalo con administración.</td></tr>
+  <tr><td>No puedo abrir un documento</td><td>Lo han retirado.</td><td>Pide que lo vuelvan a enviar si lo necesitas.</td></tr>
+  <tr><td>La asistencia no deja empezar</td><td>Espera material: «Esperando presupuesto» o «Esperando material».</td><td>Espera a que llegue o pide a coordinación que quite el pedido si ya no hace falta.</td></tr>
+  <tr><td>No sale «Recibir el material»</td><td>El pedido aún no está aceptado ni pedido al proveedor.</td><td>Espera a que administración lo registre.</td></tr>
+  <tr><td>«No escribas contraseñas ni claves aquí»</td><td>El texto parece contener una contraseña o un PIN.</td><td>Escribe solo dónde está guardada.</td></tr>
+  <tr><td>La asistencia vuelve como «Devuelta para corregir»</td><td>Coordinación ha pedido cambios en el parte.</td><td>Corrige el parte y vuelve a pedir la firma.</td></tr>
+  <tr><td>El móvil dice «Dispositivo no vinculado»</td><td>Se desvinculó desde el perfil o te dieron de baja.</td><td>Vuelve a vincularlo con el QR de Mi perfil.</td></tr>
+  <tr><td>El móvil no deja instalar la app</td><td>Falta el permiso de origen desconocido o Play Protect la bloquea.</td><td>Sigue los pasos de Mi perfil.</td></tr>
+  <tr><td>No me llegan avisos al móvil</td><td>Fuera de tu horario se guardan, o falta el tema de NTFY.</td><td>Revisa Avisos y horario en Mi perfil.</td></tr>
+  <tr><td>Me pide configurar el doble factor al entrar</td><td>El administrador lo ha hecho obligatorio para tu cuenta.</td><td>Escanea el código con tu aplicación de autenticación y guarda los códigos de recuperación.</td></tr>
+  <tr><td>He perdido el móvil del doble factor</td><td>Sin aplicación no hay código.</td><td>Usa un código de recuperación o pide al administrador que te lo reinicie.</td></tr>
+  <tr><td>«Demasiados intentos»</td><td>5 contraseñas erróneas seguidas.</td><td>Espera 15 minutos o recupera la contraseña.</td></tr>
+  <tr><td>La sesión se ha cerrado sola</td><td>Cierre por inactividad.</td><td>Vuelve a entrar; lo no enviado se pierde, así que envía o guarda antes de dejar la pantalla.</td></tr>
+</table>
+</section>
+
+<section id="legal">
+<h2>9. Aviso legal</h2>
+<div class="alert-warning"><strong>Datos de clientes y del personal.</strong> Tratas datos personales por cuenta de tu empresa de soporte: úsalos solo para el servicio, no los copies fuera de MASupport y respeta la confidencialidad. Los técnicos de subcontrata actúan como encargados o subencargados del tratamiento según su contrato.</div>
+<div class="card">
+  <div class="card-header">Limitaciones</div>
+  <ul>
+    <li>El cronómetro controla el trabajo por ticket; el registro de jornada es el <em>Control horario</em> (Estatuto de los Trabajadores, art. 34.9).</li>
+    <li>La firma en pantalla del parte y el «Acepto» de la documentación son firma electrónica simple: valen como prueba con su nombre, fecha, hora y huella o IP, pero no son firma cualificada.</li>
+    <li>Ni la web ni la aplicación móvil registran tu ubicación.</li>
+    <li>Las sugerencias de la IA pueden equivocarse: revísalas siempre antes de usarlas.</li>
+  </ul>
+</div>
+</section>
+
+<footer>MASupport · Manual del técnico (soporte multiempresa) · versión 0.25.2 · actualizado el 20/10/2026 · Desarrollado por <a href="https://masoft.es">Masoft.es</a></footer>
+</main>
+</body>
+</html>

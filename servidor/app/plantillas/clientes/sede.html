@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, estado, prioridad, vacio, avatar %}
+{% block titulo %}{{ sede.nombre }}{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina">
+  <div><h1>{{ sede.nombre }}{% if not sede.activa %} <span class="chip gris">De baja</span>{% endif %}</h1>
+    <div class="sub">{{ [sede.direccion, sede.telefono]|select|join(" · ") or "Sede" }}</div></div>
+  <div class="fila">
+    <a class="boton" href="/empresas#sedes">{{ icono("izquierda", "p") }} Sedes</a>
+    {% if es_vista %}<span class="chip ok" title="La cabecera ya muestra solo esta sede">Viendo solo esta sede</span>{% else %}
+    <form method="post" action="/sede-activa"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="sede" value="{{ sede.id }}"><input type="hidden" name="volver" value="/tickets">
+      <button class="boton primario" title="Tickets, inventario, pedidos, agenda… solo de esta sede (se cambia arriba)">{{ icono("ubicacion", "p") }} Trabajar en esta sede</button></form>{% endif %}
+  </div>
+</div>
+
+<div class="rejilla d2">
+  <section class="tarjeta"><div class="cab"><h3>{{ V.empresas }}</h3><span class="mudo peq">{{ deps|length }}</span></div>
+    {% if deps %}<div class="tabla-contenedor"><table class="tabla">
+      <thead><tr><th>{{ V.empresa }}</th><th class="num ocultar-movil">{{ V.contactos }}</th><th class="num">Equipos</th><th class="num">Abiertos</th></tr></thead>
+      <tbody>{% for d in deps %}<tr class="clic" data-href="/empresas/{{ d.id }}">
+        <td class="max"><a href="/empresas/{{ d.id }}" class="linea">{{ d.nombre }}</a>{% if not d.activo %} <span class="chip gris">Baja</span>{% endif %}</td>
+        <td class="num ocultar-movil">{{ empleados.get(d.id, 0) }}</td>
+        <td class="num"><a href="/inventario?nodo=d:{{ sede.id }}:{{ d.id }}">{{ equipos_dep.get(d.id, 0) }}</a></td>
+        <td class="num">{{ abiertos.get(d.id, 0) }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}{{ vacio("Ningún " ~ V.empresa_m ~ " en esta sede. Se elige la sede en la ficha de cada uno.", "empresa") }}{% endif %}
+  </section>
+
+  <section class="tarjeta"><div class="cab"><h3>Quién la atiende</h3></div><div class="cuerpo">
+    {% if asignadas %}<div class="lista-personas">{% for u in asignadas %}<div class="fila nowrap">{{ avatar(u.nombre, u) }}<div><div>{{ u.nombre }}</div><div class="mudo peq">{{ NOMBRES_ROL[u.rol] }}</div></div></div>{% endfor %}</div>
+    {% else %}<p class="mudo">Nadie tiene esta sede asignada en exclusiva.</p>{% endif %}
+    {% if todas %}<p class="mudo peq mt">Además atienden todas las sedes: {{ todas|map(attribute="nombre")|join(", ") }}{% if admins %} y los administradores ({{ admins|map(attribute="nombre")|join(", ") }}){% endif %}.</p>
+    {% elif admins %}<p class="mudo peq mt">Los administradores ven siempre todas las sedes ({{ admins|map(attribute="nombre")|join(", ") }}).</p>{% endif %}
+    {% if puede_asignar and candidatas %}
+    <details class="mt"><summary class="boton p">{{ icono("lapiz", "p") }} Cambiar quién la atiende</summary>
+      <form method="post" action="/sedes/{{ sede.id }}/equipo" class="mt"><input type="hidden" name="csrf" value="{{ csrf }}">
+        <p class="mudo peq">Quien tenga alguna sede marcada solo verá las suyas. Sus otras sedes no se tocan (se cambian en Administración › Equipo).</p>
+        <div class="opciones-lista">{% for u in candidatas %}<label class="fila"><input type="checkbox" name="personas" value="{{ u.id }}" {{ "checked" if u in asignadas }}> {{ u.nombre }} <span class="mudo peq">· {{ NOMBRES_ROL[u.rol] }}</span></label>{% endfor %}</div>
+        <div class="acciones mt"><button class="boton primario">Guardar</button></div>
+      </form></details>{% endif %}
+  </div></section>
+</div>
+
+<section class="tarjeta mt"><div class="cab"><h3>Inventario de la sede</h3><a class="boton p" href="/inventario?nodo=s:{{ sede.id }}">{{ icono("monitor", "p") }} Ver el inventario</a></div><div class="cuerpo">
+  {% if por_estado %}<div class="fila envolver">{% for k, v in ESTADOS_EQ.items() %}{% if por_estado.get(k) %}<a class="chip eq-{{ k }}" href="/inventario?nodo=s:{{ sede.id }}&estado={{ k }}">{{ v }} · {{ por_estado[k] }}</a>{% endif %}{% endfor %}</div>
+  {% else %}<p class="mudo">Sin equipos en esta sede.</p>{% endif %}
+</div></section>
+
+<section class="tarjeta mt"><div class="cab"><h3>Tickets abiertos</h3><a class="boton p" href="/tickets?sede={{ sede.id }}&vista=todos">{{ icono("ticket", "p") }} Ver todos</a></div>
+  {% if tickets %}<div class="tabla-contenedor"><table class="tabla">
+    <thead><tr><th class="num col-corta">Nº</th><th>Asunto</th><th class="col-corta">Estado</th><th class="col-corta ocultar-movil">Prioridad</th></tr></thead>
+    <tbody>{% for t in tickets %}<tr class="clic" data-href="/tickets/{{ t.numero }}"><td class="num"><a href="/tickets/{{ t.numero }}">{{ t.codigo }}</a></td>
+      <td class="max"><span class="partir">{{ t.asunto }}</span></td><td>{{ estado(t.estado) }}</td><td class="ocultar-movil">{{ prioridad(t.prioridad) }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}{{ vacio("Sin tickets abiertos", "ticket") }}{% endif %}
+</section>
+{% endblock %}

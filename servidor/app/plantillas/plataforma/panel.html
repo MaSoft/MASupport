@@ -1,0 +1,103 @@
+{% extends "plataforma/base.html" %}
+{% from "_macros.html" import icono %}
+{% block titulo %}Empresas{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><h1>Empresas</h1><div class="sub">{{ tenants|length }} empresas · solo se ven recuentos, nunca el contenido de sus tickets</div></div>
+  <button class="boton primario" data-abrir-dialogo="dlg-empresa">{{ icono("mas", "p") }} Nueva empresa</button></div>
+<div class="col">
+{% for t in tenants %}{% set r = recuentos[t.id] %}
+  <section class="tarjeta"><div class="cab">
+    <div class="crece"><h3>{{ t.nombre }} <span class="chip {{ 'a-propuesta' if t.tipo == 'it_interno' else 'gris' }}">{{ TIPOS_EMPRESA.get(t.tipo, t.tipo) }}</span></h3><div class="mudo peq">{{ r.tecnicos }} personas del equipo · {{ r.clientes }} {{ "empleados" if t.tipo == "it_interno" else "clientes" }} con acceso · {{ r.tickets }} tickets · alta {{ t.creado|fecha(request) }}</div></div>
+    {% if r.admin_pendiente %}<form method="post" action="/plataforma/empresas/{{ t.id }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="accion" value="invitacion"><button class="boton p">Enlace de invitación</button></form>{% endif %}
+    {% if r.prueba %}<span class="chip {{ 'vencido' if r.prueba.quedan <= 0 else ('naranja' if r.prueba.quedan <= 7 else 'a-propuesta') }}">{% if r.prueba.quedan > 0 %}Prueba hasta el {{ r.prueba.fin.strftime("%d/%m/%Y") }} · quedan {{ r.prueba.quedan }} día{{ "s" if r.prueba.quedan != 1 }}{% else %}Prueba terminada el {{ r.prueba.fin.strftime("%d/%m/%Y") }}{% endif %}</span>{% endif %}
+    {% if t.activo %}<span class="chip ok">Activa</span>{% else %}<span class="chip gris">Desactivada</span>{% endif %}
+    <form method="post" action="/plataforma/empresas/{{ t.id }}" data-confirmar="{{ ('Se desactivará ' ~ t.nombre ~ ': nadie podrá entrar.') if t.activo else ('Se reactivará ' ~ t.nombre ~ '.') }}" data-boton="{{ 'Desactivar' if t.activo else 'Activar' }}">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="accion" value="activo"><button class="boton p {{ 'peligro' if t.activo }}">{{ "Desactivar" if t.activo else "Activar" }}</button></form>
+  </div><div class="cuerpo">
+    {% if not r.con_datos %}<form method="post" action="/plataforma/empresas/{{ t.id }}" class="fila mb"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="accion" value="tipo">
+      <label class="fila">Tipo <select name="tipo">{% for k, n in TIPOS_EMPRESA.items() %}<option value="{{ k }}" {{ "selected" if t.tipo == k }}>{{ n }}</option>{% endfor %}</select></label>
+      <button class="boton p">Cambiar</button><span class="mudo peq">Solo mientras no tenga tickets, clientes ni contactos</span></form>{% endif %}
+    <div class="rejilla d2">
+      <div><h3>Dominios</h3><ul class="lista-simple">{% for d in dominios.get(t.id, []) %}<li class="col-ini"><div class="fila"><span class="crece">{{ d.host }}</span>{% if es_automatico(d.host) %}<span class="chip it">Automática</span><span class="chip ok">Verificado</span>{% elif d.verificado %}<span class="chip ok">Verificado</span>
+        <form method="post" action="/plataforma/empresas/{{ t.id }}" data-confirmar="{{ d.host }} dejará de estar verificado y nadie podrá entrar por él hasta comprobarlo de nuevo." data-boton="Retirar"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="accion" value="retirar_verificacion"><input type="hidden" name="dominio" value="{{ d.id }}"><button class="boton p fantasma">Retirar</button></form>{% else %}
+        <span class="chip a-propuesta">Sin verificar</span>
+        <form method="post" action="/plataforma/empresas/{{ t.id }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="accion" value="verificar"><input type="hidden" name="dominio" value="{{ d.id }}"><button class="boton p">Comprobar el DNS</button></form>{% endif %}</div>
+        {% if not d.verificado %}<div class="mudo peq">En el DNS de ese dominio: <strong>CNAME</strong> {{ d.host }} → {{ plataforma }} (en un dominio raíz, registro <strong>A</strong> a {{ ip_servidor or "la IP del servidor" }}, y solo esa) o el <strong>TXT</strong> <code>_masupport.{{ d.host }}</code> = <code>masupport-verificacion={{ d.token_verificacion }}</code>.</div>
+        <form method="post" action="/plataforma/empresas/{{ t.id }}" class="fila mt-p"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="accion" value="cambiar_dominio"><input type="hidden" name="dominio" value="{{ d.id }}">
+          <div class="campo crece"><label>Cambiar el dominio<input name="host" value="{{ d.host }}" required maxlength="253" placeholder="soporte.suempresa.es"></label></div><button class="boton p">Cambiar</button></form>{% endif %}
+      </li>{% endfor %}</ul>
+      {% if t.id not in con_automatico %}
+      <form method="post" action="/plataforma/empresas/{{ t.id }}" class="campo mt-p mb"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="accion" value="direccion_automatica">
+        <label for="auto-{{ t.id }}">Dar dirección automática</label>
+        <div class="con-sufijo"><input id="auto-{{ t.id }}" name="acceso" required maxlength="63" pattern="[a-zA-Z0-9-]+" placeholder="nombre"><span class="mudo">.{{ plataforma }}</span><button class="boton p">Dar</button></div>
+        <span class="ayuda">Se creó antes de la 0.22.0 y no tiene dirección en {{ plataforma }}: dásela y entrará por ella aunque falle su DNS.</span></form>{% endif %}</div>
+      <form method="post" action="/plataforma/empresas/{{ t.id }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="accion" value="plan">
+        <h3>Plan</h3>
+        <div class="campos d2">
+          <div class="campo"><label>Nombre del plan<input name="plan_nombre" value="{{ t.plan.get('nombre', '') }}" placeholder="Desarrollo"></label></div>
+          <div class="campo"><label>Máx. personas del equipo<input name="max_tecnicos" inputmode="numeric" value="{{ t.plan.get('max_tecnicos', '') }}" placeholder="Sin límite"></label></div>
+          <div class="campo"><label>Máx. empresas cliente<input name="max_empresas" inputmode="numeric" value="{{ t.plan.get('max_empresas', '') }}" placeholder="Sin límite"></label></div>
+          <div class="campo"><label>Espacio de archivos (MB)<input name="max_adjuntos_mb" inputmode="numeric" value="{{ t.plan.get('max_adjuntos_mb', '') }}" placeholder="Sin límite"></label></div>
+        </div>
+        <div class="acciones"><button class="boton p primario">Guardar el plan</button></div></form>
+    </div>
+    <form method="post" action="/plataforma/empresas/{{ t.id }}" class="mb">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="accion" value="prueba">
+      <h3>Versión de prueba</h3>
+      <div class="fila">
+        <div class="campo"><label>Se desactiva el<input type="date" name="fin" value="{{ r.prueba.fin.isoformat() if r.prueba else '' }}"></label></div>
+        <div class="campo"><label>Avisar (días antes)<input name="avisos" value="{{ r.prueba.avisos|join(', ') if r.prueba else '7, 1' }}" placeholder="7, 1" maxlength="30"></label></div>
+        <div class="campo crece"><label>Texto del aviso (opcional)<input name="texto" value="{{ r.prueba.texto if r.prueba else '' }}" maxlength="500" placeholder="Para contratar, escribe a info@masoft.es"></label></div>
+        <button class="boton p">{{ "Cambiar" if r.prueba else "Poner en prueba" }}</button>
+        {% if r.prueba %}<button class="boton p" name="quitar" value="1" formnovalidate>Quitar (contratada)</button>{% endif %}
+      </div>
+      <span class="ayuda">Ese día la empresa se desactiva sola: nadie puede entrar, pero no se borra nada. Antes, en los días elegidos, sus administradores reciben un aviso (en la campana y por correo). Si contrata, pulsa «Quitar»; si ya se había desactivado, «Activar» quita también la fecha.</span>
+    </form>
+    {% if r.admins %}<form method="post" action="/plataforma/empresas/{{ t.id }}" class="mb">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="accion" value="correo_admin">
+      <h3>Correo del administrador</h3>
+      <div class="fila">
+        <div class="campo"><label>Administrador<select name="usuario">{% for uid, email, activo in r.admins %}<option value="{{ uid }}">{{ email }}{{ "" if activo else " (sin activar)" }}</option>{% endfor %}</select></label></div>
+        <div class="campo crece"><label>Correo nuevo<input name="email" type="email" required maxlength="254" placeholder="admin@suempresa.es"></label></div>
+        <button class="boton p">Cambiar</button></div>
+      <span class="ayuda">Para corregir un correo mal escrito. Si aún no ha activado su cuenta, la invitación se envía de nuevo al correo nuevo y sale su enlace.</span>
+    </form>{% endif %}
+    <form method="post" action="/plataforma/empresas/{{ t.id }}" data-confirmar="Esa persona pasará a ser administradora de {{ t.nombre }} y se cerrarán sus sesiones abiertas." data-boton="Restaurar">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="accion" value="restaurar_admin">
+      <h3>Restaurar un administrador</h3>
+      <div class="fila"><div class="campo crece"><label>Correo de una persona del equipo<input name="email" type="email" required maxlength="254" placeholder="admin@suempresa.es"></label></div>
+        <button class="boton p">Restaurar</button></div>
+      <span class="ayuda">Si la empresa se ha quedado sin nadie que la administre. Si esa persona aún no tiene contraseña, sale su enlace de invitación.</span>
+    </form>
+    <h3 class="mt">Borrar la empresa</h3>
+    {% if r.contenido %}
+    <p class="mudo peq">Tiene datos ({% for k, n in r.contenido.items() %}{{ n }} {{ k }}{{ ", " if not loop.last }}{% endfor %}): solo se puede borrar desde el PC con <strong>BORRAR_EMPRESA.bat</strong>, que hace antes la copia cifrada{% if r.contenido.get("fichajes de jornada") or r.contenido.get("fichaje de jornada") %} y guarda aparte el registro de jornada (la empresa tiene que conservarlo 4 años){% endif %}. Si solo quieres que nadie entre, desactívala.</p>
+    {% else %}
+    <form method="post" action="/plataforma/empresas/{{ t.id }}" class="fila" data-confirmar="Se borrará {{ t.nombre }} con su configuración, sus cuentas y sus dominios. No se puede deshacer." data-boton="Borrar">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="accion" value="borrar">
+      <div class="campo crece"><label>Escribe «{{ t.nombre }}» para confirmar<input name="confirmar" required maxlength="160" autocomplete="off"></label></div>
+      <button class="boton p peligro">Borrar la empresa</button></form>
+    <span class="ayuda">Está vacía: no tiene tickets, clientes, inventario, jornada ni otros datos. Se borran su configuración, sus cuentas, sus dominios y sus archivos.</span>
+    {% endif %}
+  </div></section>
+{% endfor %}
+</div>
+<dialog id="dlg-empresa"><form method="post" action="/plataforma/empresas">
+  <div class="cab"><h2>Nueva empresa</h2><button type="button" class="boton-icono" data-cerrar-dialogo aria-label="Cerrar">{{ icono("x") }}</button></div>
+  <div class="cuerpo"><input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="campo"><label>Nombre<input name="nombre" required maxlength="160"></label></div>
+    <div class="campo"><label>Tipo<select name="tipo">{% for k, n in TIPOS_EMPRESA.items() %}<option value="{{ k }}">{{ n }}</option>{% endfor %}</select></label>
+      <span class="ayuda"><strong>Soporte multicliente</strong>: atiende a varias empresas cliente. <strong>IT interno</strong>: el IT de una sola empresa (departamentos, sedes opcionales y empleados). Solo se cambia mientras no tenga datos.</span></div>
+    <div class="campo"><label for="alta-acceso">Dirección de acceso</label><div class="con-sufijo"><input id="alta-acceso" name="acceso" required maxlength="63" pattern="[a-zA-Z0-9-]+" placeholder="soporteejemplo"><span class="mudo">.{{ plataforma }}</span></div><span class="ayuda">Una palabra (letras sin tildes, números y guiones). La empresa entra por ella desde el primer momento, sin tocar ningún DNS. Sus dominios propios (soporte.suempresa.es, clientes.suempresa.es…) los añade después su administrador en Dominios.</span></div>
+    <div class="campos d2"><div class="campo"><label>Administrador<input name="admin_nombre" required maxlength="120"></label></div><div class="campo"><label>Su correo<input name="admin_email" type="email" required></label></div></div>
+    <h3>Versión de prueba (opcional)</h3>
+    <div class="campos d2">
+      <div class="campo"><label>Desactivar a los (días)<input name="prueba_dias" type="number" min="1" max="365" placeholder="Vacío = sin prueba"></label></div>
+      <div class="campo"><label>Avisar (días antes)<input name="prueba_avisos" value="7, 1" maxlength="30"></label></div>
+    </div>
+    <div class="campo"><label>Texto del aviso (opcional)<input name="prueba_texto" maxlength="500" placeholder="Para contratar, escribe a info@masoft.es"></label>
+      <span class="ayuda">Llegado el día, la empresa se desactiva sola (no se borra nada). Los límites (personas, empresas, espacio) se ponen en su Plan.</span></div>
+  </div>
+  <div class="acciones"><button type="button" class="boton" data-cerrar-dialogo>Cancelar</button><button class="boton primario">Crear e invitar</button></div>
+</form></dialog>
+{% endblock %}

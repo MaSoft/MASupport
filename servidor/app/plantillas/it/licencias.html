@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, vacio %}
+{% macro dialogo(l) %}{% set k = l.id if l else "nueva" %}
+<dialog id="dlg-lic-{{ k }}"><form method="post" action="/licencias">
+  <div class="cab"><h2>{{ l.producto if l else "Nueva licencia" }}</h2><button type="button" class="boton-icono" data-cerrar-dialogo aria-label="Cerrar">{{ icono("x") }}</button></div>
+  <div class="cuerpo"><input type="hidden" name="csrf" value="{{ csrf }}">{% if l %}<input type="hidden" name="id" value="{{ l.id }}">{% endif %}
+    <div class="campo"><label for="lp-{{ k }}">Producto</label><input id="lp-{{ k }}" name="producto" required maxlength="160" value="{{ l.producto if l else '' }}" placeholder="Microsoft 365 Business Standard, antivirus, Office 2021…"></div>
+    <div class="campos d2">
+      <div class="campo"><label for="lv-{{ k }}">Proveedor</label><input id="lv-{{ k }}" name="proveedor" maxlength="160" value="{{ l.proveedor if l else '' }}"></div>
+      <div class="campo"><label for="lt-{{ k }}">Tipo</label><select id="lt-{{ k }}" name="tipo">{% for t, n in TIPOS_LIC.items() %}<option value="{{ t }}" {{ "selected" if l and l.tipo == t }}>{{ n }}</option>{% endfor %}</select></div>
+      <div class="campo"><label for="lu-{{ k }}">Puestos</label><input id="lu-{{ k }}" name="puestos" type="number" min="1" max="100000" value="{{ l.puestos if l else 1 }}" required></div>
+      <div class="campo"><label for="lc-{{ k }}">Caduca</label><input id="lc-{{ k }}" name="caduca" type="date" value="{{ l.caduca.isoformat() if l and l.caduca else '' }}"><span class="ayuda">Vacío si no caduca.</span></div>
+      <div class="campo"><label for="la-{{ k }}">Avisar (días antes)</label><input id="la-{{ k }}" name="aviso_dias" type="number" min="0" max="365" value="{{ l.aviso_dias if l else 30 }}"></div>
+      {% if sedes_form %}<div class="campo"><label for="ls-{{ k }}">Sede</label><select id="ls-{{ k }}" name="sede_id"><option value="">Toda la empresa</option>{% for x in sedes_form %}<option value="{{ x.id }}" {{ "selected" if l and l.sede_id == x.id }}>{{ x.nombre }}</option>{% endfor %}</select></div>{% endif %}
+    </div>
+    <div class="campo"><label for="ln-{{ k }}">Notas</label><textarea id="ln-{{ k }}" name="notas" rows="2" maxlength="4000">{{ l.notas if l else '' }}</textarea><span class="ayuda">Sin importes. La clave de producto, si hay que guardarla, en la <a href="/boveda">bóveda</a>.</span></div>
+    {% if l %}<input type="hidden" name="activa" value="0"><label class="casilla"><input type="checkbox" name="activa" value="1" {{ "checked" if l.activa }}><span>Activa (si no, deja de avisar y sale solo en «Todas»)</span></label>{% endif %}
+  </div>
+  <div class="acciones"><button type="button" class="boton" data-cerrar-dialogo>Cancelar</button><button class="boton primario">{{ "Guardar" if l else "Añadir" }}</button></div>
+</form></dialog>
+{% endmacro %}
+{% block titulo %}Licencias{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina">
+  <div><h1>Licencias de software</h1><div class="sub">{{ lista|length }} {{ "licencia" if lista|length == 1 else "licencias" }} · avisan antes de caducar</div></div>
+  <div class="fila">
+    <form method="get" action="/licencias" class="fila nowrap buscar-licencias" data-auto><input type="search" name="q" value="{{ q }}" placeholder="Producto o proveedor" aria-label="Buscar licencias">
+      <select name="ver" aria-label="Cuáles" class="select-corto"><option value="activas" {{ "selected" if ver != "todas" }}>Activas</option><option value="todas" {{ "selected" if ver == "todas" }}>Todas</option></select>
+      <button class="boton">{{ icono("buscar", "p") }} Buscar</button></form>
+    {% if gestiona %}<button class="boton primario" data-abrir-dialogo="dlg-lic-nueva">{{ icono("mas", "p") }} Nueva licencia</button>{% endif %}
+  </div>
+</div>
+{% if lista %}
+<div class="col">
+{% for l in lista %}{% set asig = por_lic.get(l.id, []) %}{% set libres = l.puestos - asig|length %}
+  <section class="tarjeta" id="lic-{{ l.id }}"><div class="cab"><div class="crece">
+      <h3 class="partir">{{ l.producto }}{% if not l.activa %} <span class="chip gris">Inactiva</span>{% endif %}</h3>
+      <div class="mudo peq partir">{{ TIPOS_LIC.get(l.tipo, l.tipo) }}{% if l.proveedor %} · {{ l.proveedor }}{% endif %}{% if l.sede_id in nombres_sede %} · {{ nombres_sede[l.sede_id] }}{% endif %}</div></div>
+    <div class="fila nowrap">
+      {% if l.caduca %}{% set dias = (l.caduca - hoy).days %}<span class="chip {{ 'vencido' if dias < 0 else ('naranja' if dias <= l.aviso_dias else 'ok') }}" title="Avisa {{ l.aviso_dias }} días antes">{{ ("Caducó el " if dias < 0 else "Caduca el ") ~ l.caduca.strftime("%d/%m/%Y") }}</span>{% else %}<span class="chip gris">Sin caducidad</span>{% endif %}
+      <span class="chip {{ 'vencido' if libres < 0 else ('naranja' if libres == 0 else 'gris') }}" title="Puestos usados de los que hay">{{ asig|length }} / {{ l.puestos }}</span>
+      {% if gestiona %}<button type="button" class="boton-icono" data-abrir-dialogo="dlg-lic-{{ l.id }}" title="Cambiar" aria-label="Cambiar la licencia">{{ icono("lapiz", "p") }}</button>{% endif %}
+    </div></div>
+    <div class="cuerpo">
+      {% if asig %}<ul class="lista-simple">{% for x in asig %}<li>
+        {% if x.equipo_id in equipos %}<a class="crece partir" href="/equipos/{{ x.equipo_id }}">{{ icono("monitor", "p") }} {{ nombre_equipo(equipos[x.equipo_id]) }}</a>
+        {% elif x.contacto_id in gente %}<a class="crece partir" href="/contactos/{{ x.contacto_id }}">{{ icono("contacto", "p") }} {{ gente[x.contacto_id].nombre }}</a>{% else %}<span class="crece mudo">—</span>{% endif %}
+        {% if gestiona %}<form method="post" action="/licencias/asignaciones/{{ x.id }}/quitar"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton-icono" title="Liberar el puesto" aria-label="Liberar el puesto">{{ icono("x", "p") }}</button></form>{% endif %}
+      </li>{% endfor %}</ul>{% else %}<p class="mudo peq">Sin asignar.</p>{% endif %}
+      {% if gestiona and l.activa %}<form method="post" action="/licencias/{{ l.id }}/asignar" class="fila nowrap mt-p"><input type="hidden" name="csrf" value="{{ csrf }}">
+        <select name="destino" required aria-label="Asignar a" class="crece"><option value="">Asignar a…</option>
+          <optgroup label="{{ V.contactos }}">{% for c in opciones_gente %}<option value="c:{{ c.id }}">{{ c.nombre }}</option>{% endfor %}</optgroup>
+          <optgroup label="Equipos">{% for e in opciones_eq %}<option value="e:{{ e.id }}">{{ nombre_equipo(e) }}</option>{% endfor %}</optgroup></select>
+        <button class="boton p" {{ "disabled" if libres <= 0 }}>Asignar</button></form>{% endif %}
+      {% if l.notas %}<p class="mudo peq mt-p pre">{{ l.notas }}</p>{% endif %}
+    </div></section>
+{% endfor %}
+</div>
+{% else %}<section class="tarjeta">{{ vacio("Aún no hay licencias. Añade las de vuestro software para que avisen antes de caducar.", "documento") }}</section>{% endif %}
+{% if gestiona %}{{ dialogo(None) }}{% for l in lista %}{{ dialogo(l) }}{% endfor %}{% endif %}
+{% endblock %}

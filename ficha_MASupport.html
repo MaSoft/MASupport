@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MASupport v0.2.9 — Ficha técnica</title>
+<style>
+:root{--primary:#1a3a5c;--accent:#7c3aed;--bg:#f7f9fc;--border:#dde3ea;--text:#1a1a2e;--muted:#555}
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+header{background:linear-gradient(135deg,#0f2440,#1a3a5c 60%,#2c5f8a);color:#fff;padding:36px 40px}
+header h1{margin:0;font-weight:300;font-size:32px}header .version{opacity:.85}
+main{max-width:1100px;margin:0 auto;padding:24px 20px 40px}
+.resumen{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:24px}
+.summary-card{background:#fff;border:1px solid var(--border);border-top:4px solid var(--accent);border-radius:10px;padding:14px}
+.summary-card .label{font-size:12px;color:var(--muted)}.summary-card .value{font-size:22px;font-weight:600}.summary-card .sub{font-size:12px;color:var(--muted)}
+h2{color:var(--primary);border-bottom:2px solid var(--primary);padding-bottom:4px;margin-top:30px}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:14px}th{background:var(--primary);color:#fff;text-align:left;padding:7px 10px}td{padding:7px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:nth-child(even) td{background:#f8fafc}
+.dir-tree{font-family:Consolas,monospace;background:#fff;border:1px solid var(--border);border-radius:8px;padding:14px;white-space:pre;overflow-x:auto;font-size:13px}
+.folder{color:var(--primary);font-weight:600}.file{color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:13px;margin-top:40px}
+</style>
+</head>
+<body>
+<header>
+  <h1>MASupport</h1>
+  <div class="version"><span class="version">v0.27.1</span> · Portal de soporte integral multiempresa · Masoft.es</div>
+</header>
+<main>
+<div class="resumen">
+  <div class="summary-card"><div class="label">Versión</div><div class="value">0.27.1</div><div class="sub">31/10/2026 · Subcontratas: Técnicos, Tickets abiertos y Asistencias activas llevan a su lista filtrada · Equipo (estadísticas y valoraciones de cada persona), escalados externos (reclamaciones del cliente), Administración gestiona el control horario, demo multiempresa coherente · IT interno: demo completa de cadena hotelera y accesos de cada equipo en su ficha · manuales por perfil de multiempresa (técnico, supervisión y coordinación, Administración, administrador y usuarios) · APK 0.8.1 (0.9.0 sin compilar) · IT interno: sedes en toda la estructura, cuentas y bóveda, ciclo de vida de los equipos · IA por rol y persona, cierre por inactividad, agenda del equipo por meses, PDF profesionales y demo con diez días de actividad</div></div>
+  <div class="summary-card"><div class="label">Servidor</div><div class="value">FastAPI</div><div class="sub">Python 3.12 · PostgreSQL 16 · Redis · Docker · Caddy</div></div>
+  <div class="summary-card"><div class="label">Aplicación móvil</div><div class="value">Android</div><div class="sub">Kotlin + Compose · Android 8+ · es.masoft.masupport</div></div>
+  <div class="summary-card"><div class="label">Pruebas</div><div class="value">Servidor y APK</div><div class="sub">217 del servidor (PostgreSQL real) y 168 de la APK (capturas y textos)</div></div>
+</div>
+
+<h2>Qué hace</h2>
+<p>Tickets por portal y correo con plazos (SLA) y numeración propia elegida una vez («INC-001000»; los números antiguos siguen funcionando), estados de espera con motivo y «Aparcado», tipos y categorías, copias, colores de atención (reabierto en rojo, respuesta en azul), resolver con encuesta, resumen o sin notificar, reparto al equipo, varios cronómetros por persona con confirmación diaria y bolsa de horas, control horario (art. 34.9 ET), documentación al personal (nóminas y avisos con lectura y aceptación), base de conocimiento con asistente de IA, proyectos con presupuesto de horas, exportar e importar desde otros programas, agenda individual por semana o mes con búsqueda y del equipo, informes en PDF para clientes con aprobación de coordinación, escalado, destacados y seguimiento, vistas, filtros y columnas que cada persona pliega u organiza, asistencias técnicas propias o subcontratadas (autónomos y empresas) con parte, fotos y firma en pantalla, panel de coordinación, estadísticas con exportación a Excel, portal del cliente, Gestión IT (inventario de equipos por cliente, pedidos con administración sin importes, configuración por plantillas, cambio de equipos con borrado de datos y asistencias que esperan material), plataforma para dar de alta empresas de soporte con su dominio y aplicación móvil para técnicos con funcionamiento sin cobertura.</p>
+
+<h2>Arquitectura</h2>
+<table>
+  <tr><th>Pieza</th><th>Tecnología</th><th>Notas</th></tr>
+  <tr><td>Web</td><td>FastAPI, Jinja2, htmx 2.0.3, CSS propio</td><td>Sin scripts en línea (CSP estricta). Diseño responsive.</td></tr>
+  <tr><td>Base de datos</td><td>PostgreSQL 16 con seguridad por filas</td><td>Tres roles: superusuario, propietario (migraciones) y aplicación (sin BYPASSRLS).</td></tr>
+  <tr><td>Migraciones</td><td>Alembic</td><td>Servicio «migrar» de un solo uso.</td></tr>
+  <tr><td>Proceso de fondo</td><td>python -m app.trabajos</td><td>Correo, avisos, plazos, cronómetros, citas, bolsas, proyectos, jornadas abiertas, documentación sin leer, importaciones, IA, retención.</td></tr>
+  <tr><td>Proxy</td><td>Caddy 2.8.4</td><td>HTTPS a demanda solo para dominios verificados.</td></tr>
+  <tr><td>Correo</td><td>IMAP/SMTP (imaplib, smtplib) y Microsoft Graph</td><td>RBAC para aplicaciones de Exchange Online.</td></tr>
+  <tr><td>Entrada con Microsoft</td><td>OpenID Connect + PKCE, validación JWKS</td><td>tid+oid; vinculación previa para externos y clientes.</td></tr>
+  <tr><td>APK</td><td>0.8.1 compilada y firmada en ANDROID/install. 0.9.0 (escanear la etiqueta QR de un equipo y firmar actas en el móvil, IT interno) escrita y en git, <strong>sin compilar</strong>.</td></tr>
+  <tr><td>IA (opcional)</td><td>Anthropic, OpenAI, Azure OpenAI o compatible</td><td>Siempre sugerencia; anonimizado; límite mensual; registro en usos_ia.</td></tr>
+  <tr><td>Copias</td><td>pg_dump + tar, cifrado con age</td><td>Clave privada fuera del servidor; 14 días.</td></tr>
+</table>
+
+<h2>Estructura</h2>
+<div class="dir-tree"><span class="folder">MASupport/</span>
+&#9500;&#9472;&#9472; <span class="folder">servidor/</span>   <span class="file">app/ (rutas, servicios, seguridad, plantillas, estaticos) · migrations/ · scripts/ · tests/</span>
+&#9500;&#9472;&#9472; <span class="folder">despliegue/</span> <span class="file">docker-compose.yml · Caddyfile · instalar.sh · copias.sh · restaurar.sh · parar_madeca.sh · arrancar_madeca.sh · sitios/</span>
+&#9500;&#9472;&#9472; <span class="folder">ANDROID/</span>    <span class="file">app/ (core, net, data, trabajos, ui) · install/MASupport-0.7.0.apk</span>
+&#9500;&#9472;&#9472; <span class="folder">docs/legal/</span> <span class="file">contrato de encargo · acuerdo con subcontratas · registro de actividades · información al personal</span>
+&#9492;&#9472;&#9472; <span class="file">SUBIR_AL_SERVIDOR.bat · CREAR_SUPERADMIN.bat · RESTAURAR_ADMIN.bat · CARGAR_DEMO.bat (carga o recarga la demo) · REINICIAR_DEMO.bat · BORRAR_EMPRESA.bat · CARGAR_CONOCIMIENTO.bat · manuales por perfil · ficha_MASupport.html · CLAUDE.md</span></div>
+
+<h2>Modelo de datos</h2>
+<table>
+  <tr><th>Ámbito</th><th>Tablas</th></tr>
+  <tr><td>Plataforma (sin RLS)</td><td>tenants, dominios, superadmins, auditoria_plataforma</td></tr>
+  <tr><td>Personas</td><td>usuarios, codigos_recuperacion, tokens_acceso, grupos, grupo_miembros</td></tr>
+  <tr><td>Clientes</td><td>empresas, contactos, politicas_sla</td></tr>
+  <tr><td>Tickets</td><td>tickets (con codigo y numero_anterior), contadores_ticket, mensajes, adjuntos, respuestas_predefinidas, ticket_copias, categorias, escalados, ticket_marcas, ticket_novedades</td></tr>
+  <tr><td>Informes</td><td>informes (PDF congelado con huella SHA-256)</td></tr>
+  <tr><td>Conocimiento e IA</td><td>articulos_conocimiento, ticket_articulos, usos_ia</td></tr>
+  <tr><td>Proyectos y diagnóstico</td><td>proyectos, proyecto_tecnicos, diagnosticos_equipo</td></tr>
+  <tr><td>Control horario</td><td>fichajes, correcciones_fichaje</td></tr>
+  <tr><td>Documentación</td><td>documentos, documento_destinatarios</td></tr>
+  <tr><td>Importaciones</td><td>importaciones</td></tr>
+  <tr><td>Tiempo y agenda</td><td>cronometros, registros_tiempo, citas</td></tr>
+  <tr><td>Asistencias</td><td>empresas_externas, asistencias, contadores_asistencia</td></tr>
+  <tr><td>Correo y avisos</td><td>buzones, correos_pendientes, correos_procesados, correos_salientes, notificaciones, config_sso</td></tr>
+  <tr><td>Gestión IT</td><td>equipos, equipo_eventos, ticket_equipos, asistencia_equipos, pedidos, lineas_pedido, contadores_pedido, asistencia_pedidos, plantillas_config, configuraciones_equipo, cambios_equipo</td></tr>
+  <tr><td>Móvil</td><td>tokens_dispositivo, codigos_vinculacion, operaciones_api</td></tr>
+  <tr><td>Auditoría</td><td>auditoria</td></tr>
+</table>
+
+<h2>Seguridad y normativa</h2>
+<table>
+  <tr><th>Tema</th><th>Medida</th></tr>
+  <tr><td>Aislamiento</td><td>Filtro por empresa + RLS (FORCE) en todas las tablas de empresa; sin empresa fijada no se ve nada.</td></tr>
+  <tr><td>Accesos</td><td>bcrypt, 12+ caracteres, bloqueo por intentos, límite por IP, doble factor obligatorio solo en las cuentas que marque el administrador (de partida, ninguna; se configura en el primer acceso), confiar en el dispositivo revocable, siempre un administrador (restaurable desde la plataforma o la consola), sesiones anulables, cookies __Host- en producción.</td></tr>
+  <tr><td>Web</td><td>CSRF, CSP sin scripts en línea, cabeceras, HTML de correo saneado (nh3), exportaciones sin fórmulas.</td></tr>
+  <tr><td>Correo</td><td>Remitentes desconocidos y suplantados (DMARC) a Por revisar; sin bucles ni respuestas automáticas.</td></tr>
+  <tr><td>Móvil</td><td>Token por dispositivo (hash), QR de un uso, solo HTTPS, sin ubicación, idempotencia.</td></tr>
+  <tr><td>RGPD / LOPDGDD</td><td>Encargo y subencargados (art. 28, también el proveedor de IA), seguridad (32; documentos cifrados), derechos (15, 17, 20; 17.3.e para conservar capturas de conflicto si el administrador lo decide), bloqueo (LOPDGDD 32), intimidad digital (87), desconexión digital (88), sin geolocalización (90).</td></tr>
+  <tr><td>LSSI / eIDAS / ET</td><td>Aviso legal y cookies técnicas y de preferencia declaradas; firma electrónica simple con huella; registro de jornada inalterable (ET 34.9); recibo de salarios con acuse (ET 29.1, validez electrónica sin verificar).</td></tr>
+</table>
+
+<h2>Estado</h2>
+<table>
+  <tr><th>Elemento</th><th>Estado</th></tr>
+  <tr><td>Servidor</td><td>0.26.0 completo; 239 pruebas automáticas contra PostgreSQL real; IT interno (sedes, cuentas y bóveda, ciclo de vida) revisado en Edge a 1366 y 400 px, bóveda probada de extremo a extremo con el cifrado real del navegador; migraciones 0032–0034 comprobadas con datos anteriores.</td></tr>
+  <tr><td>APK</td><td>0.8.1 compilada y firmada (misma firma) en ANDROID/install y descargable desde el perfil; 168 pruebas (capturas y auditoría de textos) en el PC; firma del parte: «tú no firmas».</td></tr>
+  <tr><td>VPS</td><td>0.22.0 subida el 20/10/2026. Pendiente: subir la 0.26.0 con SUBIR_AL_SERVIDOR.bat (migraciones 0032–0034) y lanzar CORREO_PLATAFORMA.bat.</td></tr>
+  <tr><td>Paquete INSTALL</td><td>0.21.4 (20/10/2026) con la APK 0.8.1 dentro; huella SHA-256 comprobada; el de la 0.13.0 se probó en Ubuntu 24.04 limpio (30/30) y Debian 12 sin internet.</td></tr>
+  <tr><td>Pendiente</td><td>Planes y precios; probar con cuentas reales Intune, Freshdesk y Zendesk (solo con servidores simulados).</td></tr>
+</table>
+<footer>MASupport &nbsp;|&nbsp; v0.27.1 &nbsp;|&nbsp; Masoft.es &nbsp;|&nbsp; 31/10/2026<br>Aplicación desarrollada por Masoft.es</footer>
+</main>
+</body>
+</html>

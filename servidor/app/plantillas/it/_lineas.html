@@ -1,0 +1,12 @@
+{# Filas para escribir las líneas del pedido. Necesita: filas (range) y opcionalmente lineas existentes. #}
+<div class="lineas-pedido">
+  <div class="lineas-cab mudo peq"><span>Cantidad</span><span>Qué hace falta</span><span>Entra en el inventario como</span></div>
+  {% set existentes = lineas or [] %}
+  {% for i in range([filas|length, existentes|length + 2]|max) %}{% set l = existentes[i] if i < existentes|length else None %}
+  <div class="linea-pedido">
+    <input type="number" name="cantidad" min="1" max="999" value="{{ l.cantidad if l else 1 }}" aria-label="Cantidad de la línea {{ i + 1 }}">
+    <input name="descripcion" maxlength="300" value="{{ l.descripcion if l else '' }}" placeholder="{{ 'Portátil 14", 16 GB, SSD 512 GB' if i == 0 else '' }}" aria-label="Descripción de la línea {{ i + 1 }}">
+    <select name="tipo_equipo" aria-label="Tipo de equipo de la línea {{ i + 1 }}"><option value="">No entra en el inventario</option>{% for k, v in TIPOS.items() %}<option value="{{ k }}" {{ "selected" if l and l.tipo_equipo == k }}>{{ v }}</option>{% endfor %}</select>
+  </div>
+  {% endfor %}
+</div>

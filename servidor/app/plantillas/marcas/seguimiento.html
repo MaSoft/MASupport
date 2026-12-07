@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, estado, vacio %}
+{% block titulo %}Seguimiento{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina">
+  <div><h1>Seguimiento</h1><div class="sub">Tickets que sigues: cualquier cambio sale aquí, aparte de los avisos · solo los ves tú</div></div>
+  <div class="fila">
+    {% if n_archivados %}<a class="boton" href="/seguimiento{{ '' if ver_archivados else '?archivados=1' }}">{{ icono("ojo", "p") }} {{ "Ocultar archivados" if ver_archivados else "Ver archivados (" ~ n_archivados ~ ")" }}</a>{% endif %}
+    {% if sin_leer %}<form method="post" action="/seguimiento/leidas"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton">{{ icono("check", "p") }} Marcar todo como leído</button></form>{% endif %}
+  </div>
+</div>
+<section class="tarjeta">
+{% if filas %}
+<div class="tabla-contenedor"><table class="tabla">
+  <thead><tr><th>Ticket</th><th>Estado</th><th class="num">Sin leer</th><th class="num" data-ordenar="no">Acciones</th></tr></thead>
+  <tbody>{% for m, t in filas %}<tr>
+    <td class="max"><a class="asunto{{ ' t-' ~ t.atencion if t.atencion }}" href="/tickets/{{ t.numero }}">{{ t.codigo }} {{ t.asunto }}</a>{% if m.archivado %} <span class="chip gris">Archivado</span>{% endif %}</td>
+    <td>{{ estado(t.estado) }}</td>
+    <td class="num">{% if sin_leer.get(t.id) %}<span class="chip vencido">{{ sin_leer[t.id] }}</span>{% else %}<span class="mudo">—</span>{% endif %}</td>
+    <td class="num"><div class="fila nowrap derecha">
+      <form method="post" action="/marcas/{{ m.id }}/archivar"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton p">{{ "Recuperar" if m.archivado else "Archivar" }}</button></form>
+      <form method="post" action="/marcas/{{ m.id }}/quitar"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton p" title="Dejar de seguir" aria-label="Dejar de seguir">{{ icono("x", "p") }}</button></form>
+    </div></td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+{% else %}{{ vacio("Todos tus seguimientos están archivados. Pulsa «Ver archivados» para verlos.", "ojo") }}{% endif %}
+</section>
+{% if novedades %}
+<section class="tarjeta mt"><div class="cab"><h3>Novedades</h3><span class="mudo peq">Al abrir un ticket, sus novedades pasan a leídas</span></div><div class="cuerpo sin">
+  <ul class="lista-simple">{% for n, t in novedades %}
+    <li class="{{ '' if n.leida else 'no-leida' }}"><div class="crece"><a class="linea" href="/tickets/{{ t.numero }}"><strong>{{ t.codigo }} {{ t.asunto }}</strong></a>
+      <div class="peq{{ ' mudo' if n.leida }}">{{ n.texto }}</div></div><span class="mudo peq nowrap">{{ n.creado|fecha(request) }} {{ n.creado|hora(request) }}</span></li>{% endfor %}</ul>
+</div></section>
+{% endif %}
+{% endblock %}

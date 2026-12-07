@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono %}
+{% block titulo %}Bóveda{% endblock %}
+{% block scripts %}<script src="{{ estatico('boveda.js') }}" defer></script>{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina">
+  <div><h1>{{ icono("candado") }} Bóveda de contraseñas</h1>
+    <div class="sub">Se cifra y se descifra en tu navegador: MASupport guarda solo lo cifrado y no puede leerlo. Quién abre cada entrada queda en la auditoría.</div></div>
+  <div class="fila"><a class="boton" href="/cuentas">{{ icono("usuarios", "p") }} Cuentas</a></div>
+</div>
+<div id="boveda" data-iteraciones="{{ ITERACIONES }}" data-cuenta="{{ abrir_cuenta or '' }}" data-equipo="{{ abrir_equipo or '' }}" data-entrada="{{ abrir_entrada or '' }}" data-nueva="{{ '1' if abrir_nueva else '' }}">
+  <div id="bv-aviso" class="alerta info oculto" role="status" aria-live="polite"></div>
+
+  {# 1. Crear (solo el administrador, la primera vez) #}
+  <section class="tarjeta oculto" id="bv-crear"><div class="cab"><h2>Crear la bóveda</h2></div><div class="cuerpo">
+    {% if puede_crear %}
+    <form id="bv-form-crear" autocomplete="off">
+      <p>Elige una <strong>frase</strong> larga que solo conozca quien tenga que abrir la bóveda (al menos 12 caracteres; mejor varias palabras).</p>
+      <div class="campos d2">
+        <div class="campo"><label for="bv-nueva">Frase de la bóveda</label><input id="bv-nueva" type="password" minlength="12" required autocomplete="new-password"></div>
+        <div class="campo"><label for="bv-nueva2">Repite la frase</label><input id="bv-nueva2" type="password" minlength="12" required autocomplete="new-password"></div>
+      </div>
+      <div class="alerta aviso">{{ icono("aviso") }}<div><strong>Sin la frase no se puede recuperar nada</strong>: ni nosotros ni el servidor ni las copias de seguridad pueden abrir la bóveda. Guárdala en un sitio seguro (por ejemplo, en sobre cerrado o en el gestor de contraseñas personal de quien la custodia).</div></div>
+      <label class="casilla"><input type="checkbox" id="bv-entiendo"><span>Entiendo que si se pierde la frase se pierde todo lo guardado en la bóveda.</span></label>
+      <div class="acciones"><button class="boton primario">{{ icono("candado", "p") }} Crear la bóveda</button></div>
+    </form>
+    {% else %}<p class="mudo">Aún no hay bóveda. La crea el administrador.</p>{% endif %}
+  </div></section>
+
+  {# 2. Abrir #}
+  <section class="tarjeta oculto" id="bv-abrir"><div class="cab"><h2>Abrir la bóveda</h2></div><div class="cuerpo">
+    <form id="bv-form-abrir" autocomplete="off" class="fila envolver">
+      <div class="campo crece"><label for="bv-frase">Frase de la bóveda</label><input id="bv-frase" type="password" required autocomplete="current-password"></div>
+      <button class="boton primario">{{ icono("candado", "p") }} Abrir</button>
+    </form>
+    <p class="mudo peq">Se cierra sola tras 5 minutos sin usarla y al salir de esta página.</p>
+  </div></section>
+
+  {# 3. Abierta #}
+  <div id="bv-abierta" class="oculto">
+    <div class="rejilla lateral-der">
+      <section class="tarjeta"><div class="cab"><div class="crece"><h2>Entradas</h2><span class="mudo peq" id="bv-total"></span></div>
+        <button type="button" class="boton p primario" id="bv-nueva-entrada">{{ icono("mas", "p") }} Nueva</button>
+        <button type="button" class="boton p" id="bv-cerrar" title="Cerrar la bóveda (olvida la clave en esta página)">{{ icono("candado", "p") }} Cerrar</button></div>
+        <div class="cuerpo"><input type="search" id="bv-buscar" placeholder="Buscar por título, cuenta, equipo o persona…" aria-label="Buscar en la bóveda" autocomplete="off"></div>
+        <ul class="lista-simple col-ini" id="bv-lista"></ul>
+      </section>
+      <div class="col">
+        <section class="tarjeta oculto" id="bv-ver"><div class="cab"><div class="crece"><h3 id="bv-v-titulo" class="partir"></h3><div class="mudo peq partir" id="bv-v-vinculo"></div></div>
+          <button type="button" class="boton-icono" id="bv-v-cerrar" aria-label="Cerrar">{{ icono("x", "p") }}</button></div>
+          <div class="cuerpo"><dl class="dl">
+            <dt>Usuario</dt><dd><span class="partir" id="bv-v-usuario"></span> <button type="button" class="boton p" id="bv-copiar-u">Copiar</button></dd>
+            <dt>Contraseña</dt><dd><code class="partir" id="bv-v-clave"></code> <button type="button" class="boton p" id="bv-mostrar">Mostrar</button> <button type="button" class="boton p" id="bv-copiar-p">Copiar</button></dd>
+            <dt>Dirección</dt><dd class="partir" id="bv-v-url"></dd>
+            <dt>Notas</dt><dd class="pre partir" id="bv-v-notas"></dd>
+          </dl>
+          <p class="mudo peq">Al copiar, el portapapeles se vacía a los 30 segundos.</p>
+          <div class="acciones"><button type="button" class="boton" id="bv-v-editar">{{ icono("lapiz", "p") }} Cambiar</button></div></div>
+        </section>
+        <section class="tarjeta oculto" id="bv-editar"><div class="cab"><h3 id="bv-e-cab">Nueva entrada</h3></div>
+          <form class="cuerpo" id="bv-form-entrada" autocomplete="off">
+            <div class="campo"><label for="bv-e-titulo">Título</label><input id="bv-e-titulo" maxlength="160" required placeholder="Router de recepción, Microsoft 365 de Ana…" autocomplete="off"></div>
+            <div class="campo"><label for="bv-e-cuenta">Cuenta</label><select id="bv-e-cuenta"><option value="">— Ninguna —</option>
+              {% for c in cuentas %}<option value="{{ c.id }}" data-usuario="{{ c.usuario }}">{{ c.servicio }} · {{ c.usuario or c.correo }}</option>{% endfor %}</select></div>
+            <div class="campo"><label for="bv-e-equipo">Equipo</label><select id="bv-e-equipo"><option value="">— Ninguno —</option>
+              {% for e in equipos %}<option value="{{ e.id }}">{{ TIPOS_EQ.get(e.tipo, e.tipo) }} {{ e.marca }} {{ e.modelo }}{% if e.etiqueta %} · {{ e.etiqueta }}{% endif %}{% if e.nombre %} · {{ e.nombre }}{% endif %}</option>{% endfor %}</select></div>
+            {% if sedes_form %}<div class="campo"><label for="bv-e-sede">Sede</label><select id="bv-e-sede"><option value="">— La de la cuenta o el equipo —</option>
+              {% for x in sedes_form %}<option value="{{ x.id }}">{{ x.nombre }}</option>{% endfor %}</select>
+              <span class="ayuda">Quien solo tiene otras sedes no verá esta entrada.</span></div>{% endif %}
+            <div class="campo"><label for="bv-e-usuario">Usuario</label><input id="bv-e-usuario" maxlength="300" autocomplete="off" data-lpignore="true"></div>
+            <div class="campo"><label for="bv-e-clave">Contraseña</label>
+              <div class="fila nowrap"><input id="bv-e-clave" type="password" maxlength="1000" autocomplete="new-password" class="crece" data-lpignore="true">
+                <button type="button" class="boton p" id="bv-e-ver">Ver</button><button type="button" class="boton p" id="bv-generar" title="Genera una contraseña de 20 caracteres">Generar</button></div></div>
+            <div class="campo"><label for="bv-e-url">Dirección</label><input id="bv-e-url" maxlength="500" autocomplete="off" placeholder="https://… o 192.168.1.1"></div>
+            <div class="campo"><label for="bv-e-notas">Notas</label><textarea id="bv-e-notas" rows="3" maxlength="4000"></textarea></div>
+            <div class="acciones"><button type="button" class="boton peligro oculto" id="bv-e-borrar">Borrar</button><span class="crece"></span>
+              <button type="button" class="boton" id="bv-e-cancelar">Cancelar</button><button class="boton primario">Guardar cifrado</button></div>
+          </form></section>
+      </div>
+    </div>
+    {% if puede_crear %}
+    <details class="tarjeta mt"><summary class="cab"><h3>Cambiar la frase de la bóveda</h3></summary><div class="cuerpo">
+      <form id="bv-form-frase" autocomplete="off">
+        <div class="campos d3">
+          <div class="campo"><label for="bv-f-vieja">Frase actual</label><input id="bv-f-vieja" type="password" required autocomplete="current-password"></div>
+          <div class="campo"><label for="bv-f-nueva">Frase nueva</label><input id="bv-f-nueva" type="password" minlength="12" required autocomplete="new-password"></div>
+          <div class="campo"><label for="bv-f-nueva2">Repite la nueva</label><input id="bv-f-nueva2" type="password" minlength="12" required autocomplete="new-password"></div>
+        </div>
+        <p class="mudo peq">Las entradas no cambian: solo cambia la frase que las abre. Quien solo conozca la anterior ya no podrá abrirla.</p>
+        <div class="acciones"><button class="boton primario">Cambiar la frase</button></div>
+      </form>
+    </div></details>
+    {% endif %}
+  </div>
+
+  {% if puede_crear and creada %}
+  <details class="tarjeta mt"><summary class="cab"><h3>Frase perdida: vaciar la bóveda</h3></summary><div class="cuerpo">
+    <p>Sin la frase no hay forma de recuperar las contraseñas. Si se ha perdido, puedes borrar la bóveda entera y crear otra (habrá que volver a guardar las contraseñas). Queda en la auditoría.</p>
+    <form method="post" action="/boveda/vaciar" class="fila envolver" data-confirmar="Se borrarán TODAS las entradas de la bóveda. No se puede deshacer." data-boton="Vaciar">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <div class="campo"><label for="bv-vaciar">Escribe VACIAR</label><input id="bv-vaciar" name="confirmar" required autocomplete="off"></div>
+      <button class="boton peligro">Vaciar la bóveda</button></form>
+  </div></details>
+  {% endif %}
+</div>
+
+{% endblock %}

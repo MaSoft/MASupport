@@ -1,0 +1,11 @@
+body{font-family:"Segoe UI",Arial,sans-serif;max-width:860px;margin:32px auto;padding:0 20px;color:#1a1a2e;line-height:1.6}
+h1{color:#1a3a5c;font-weight:400;border-bottom:2px solid #1a3a5c;padding-bottom:8px}
+h2{color:#1a3a5c;margin-top:28px;font-size:18px}
+.aviso{background:#fdf6e3;border-left:4px solid #ca8a04;padding:10px 14px;margin:16px 0}
+.hueco{background:#eef1f5;padding:0 6px;border-radius:4px;font-family:Consolas,monospace}
+table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{border:1px solid #dde3ea;padding:8px;text-align:left;vertical-align:top}
+th{background:#1a3a5c;color:#fff}
+.firmas{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:48px}
+.firmas div{border-top:1px solid #555;padding-top:6px}
+@media print{.aviso{display:none}}

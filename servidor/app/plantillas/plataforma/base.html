@@ -1,0 +1,26 @@
+{% from "_macros.html" import icono %}<!DOCTYPE html>
+<html lang="es" data-tema="{{ 'oscuro' if request and request.cookies.get('mas_tema') == 'oscuro' else 'claro' }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf" content="{{ csrf }}">
+<title>{% block titulo %}Plataforma{% endblock %} · MASupport</title>
+<link rel="icon" href="{{ estatico('favicon.svg') }}" type="image/svg+xml">
+<link rel="stylesheet" href="{{ estatico('masupport.css') }}">
+<script src="{{ estatico('masupport.js') }}" defer></script>
+</head>
+<body>
+<header class="portal-cab"><div class="dentro">
+  <span class="nombre">{{ icono("escudo") }} MASupport · Plataforma</span>
+  <nav><a href="/plataforma">Empresas</a><a href="/plataforma/auditoria">Auditoría</a></nav>
+  <span class="espacio"></span>
+  {% if sa %}<span class="ocultar-movil">{{ sa.nombre }}</span>
+  <form method="post" action="/plataforma/salir" class="enlinea"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton-icono" aria-label="Salir">{{ icono("salir") }}</button></form>{% endif %}
+</div></header>
+<main class="portal-cuerpo">
+  {% for tipo, texto in avisos_pagina %}<div class="alerta {{ tipo }}">{{ icono("info") }}<div>{{ texto }}</div></div>{% endfor %}
+  {% block contenido %}{% endblock %}
+</main>
+<footer class="pie">MASupport {{ VERSION }} · Masoft.es</footer>
+</body>
+</html>

@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manual de usuarios</title>
+<style>
+:root{--primary:#1a3a5c;--primary-light:#2c5f8a;--accent:#7c3aed;--bg:#f7f9fc;--card-bg:#ffffff;--text:#1a1a2e;--text-light:#555;--border:#dde3ea;--code-bg:#0d1117;--code-text:#e6edf3;--success:#16a34a;--warning:#ca8a04;--danger:#dc2626;--info:#2563eb}
+html{scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+nav{position:fixed;top:0;left:0;width:280px;height:100vh;overflow-y:auto;background:var(--primary);color:#fff;padding:20px 0}
+nav .nav-title{font-size:20px;font-weight:600;padding:0 22px}
+nav .nav-subtitle{font-size:12px;opacity:.7;padding:2px 22px 16px;border-bottom:1px solid rgba(255,255,255,.12)}
+nav ul{list-style:none;margin:0;padding:10px 0}
+nav ul li a{display:block;color:#dbe5f0;text-decoration:none;padding:6px 22px;font-size:14px}
+nav ul li a:hover{background:rgba(255,255,255,.08);color:#fff}
+nav li.section-title{font-size:11px;text-transform:uppercase;letter-spacing:.08em;opacity:.55;padding:14px 22px 4px}
+nav a.sub{padding-left:38px;font-size:13px}
+main{margin-left:280px;padding:0 48px 48px}
+.page-header{background:linear-gradient(135deg,#0f2440 0%,#1a3a5c 55%,#2c5f8a 100%);color:#fff;margin:0 -48px 32px;padding:46px 48px 40px}
+.page-header h1{font-size:36px;font-weight:300;margin:0 0 6px}
+.page-header .version{opacity:.85}
+.page-header .tagline{margin-top:10px;max-width:780px;opacity:.9}
+h2{color:var(--primary);border-bottom:2px solid var(--primary);padding-bottom:6px;margin-top:42px}
+h3{color:var(--primary-light);margin-top:26px}
+.card{background:var(--card-bg);border:1px solid var(--border);border-radius:10px;padding:18px 22px;margin:14px 0}
+.card-header{font-weight:600;color:var(--primary);margin-bottom:8px}
+.module-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.module-card{background:#fff;border:1px solid var(--border);border-top:4px solid var(--accent);border-radius:10px;padding:16px 18px}
+.module-card h4{margin:0 0 6px;color:var(--primary)}
+table{width:100%;border-collapse:collapse;margin:12px 0;background:#fff;font-size:14px}
+th{background:var(--primary);color:#fff;text-align:left;padding:8px 10px;font-weight:600}
+td{padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:nth-child(even) td{background:#f8fafc}
+tr:hover td{background:#eef4fb}
+.param-name{font-family:Consolas,monospace;color:var(--accent);font-weight:600}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:600}
+.badge-required{background:#fdecec;color:var(--danger)}
+.badge-optional{background:#e8effd;color:var(--info)}
+.badge-default{background:#e8f6ed;color:var(--success)}
+pre{background:var(--code-bg);color:var(--code-text);padding:14px 16px;border-radius:8px;overflow-x:auto;font-size:13px}
+pre .cmd{color:#79c0ff}pre .param{color:#ffa657}pre .string{color:#a5d6ff}pre .comment{color:#8b949e}
+code{font-family:Consolas,monospace;background:#eef1f5;padding:1px 5px;border-radius:4px;font-size:13px}
+pre code{background:none;padding:0}
+.alert-info,.alert-warning,.alert-danger,.alert-success{padding:12px 16px;border-radius:8px;margin:14px 0;border-left:4px solid}
+.alert-info{background:#e8effd;border-color:var(--info)}
+.alert-warning{background:#fdf6e3;border-color:var(--warning)}
+.alert-danger{background:#fdecec;border-color:var(--danger)}
+.alert-success{background:#e8f6ed;border-color:var(--success)}
+.flow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.flow-step{background:#fff;border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:14px;position:relative}
+.flow-step:not(:last-child)::after{content:'▶';position:absolute;right:-12px;top:50%;transform:translateY(-50%);color:var(--accent);font-size:10px}
+.dir-tree{font-family:Consolas,monospace;background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:14px 16px;font-size:13px;white-space:pre;overflow-x:auto}
+.dir-tree .folder{color:var(--primary);font-weight:600}.dir-tree .file{color:var(--text-light)}.dir-tree .highlight-file{color:var(--accent);font-weight:600}
+.feature-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.feature-item{display:flex;gap:12px;background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px}
+.feature-icon{font-size:22px;line-height:1}
+.feature-text strong{display:block;color:var(--primary)}
+.feature-text span{font-size:13px;color:var(--text-light)}
+footer{text-align:center;color:var(--text-light);font-size:13px;margin-top:48px;padding-top:16px;border-top:1px solid var(--border)}
+@media (max-width:900px){nav{display:none}main{margin-left:0;padding:0 18px 32px}.page-header{margin:0 -18px 24px;padding:32px 18px}}
+@media print{nav{display:none}main{margin:0;padding:0}body{font-size:10pt;background:#fff}.page-break{page-break-before:always}}
+td,.card,li,p{overflow-wrap:break-word}
+td code{overflow-wrap:anywhere}
+@media (max-width:900px){table{display:block;overflow-x:auto}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-title">MASupport</div>
+  <div class="nav-subtitle">Usuarios · soporte multiempresa · 0.25.2</div>
+  <ul>
+    <li class="section-title">Manual</li>
+    <li><a href="#introduccion">1. Introducción y propósito</a></li>
+    <li><a href="#caracteristicas">2. Qué puedes hacer</a></li>
+    <li><a href="#requisitos">3. Requisitos</a></li>
+    <li><a href="#acceso">4. Acceso al portal</a></li>
+    <li><a class="sub" href="#activar">4.1 Activar tu acceso</a></li>
+    <li><a class="sub" href="#entrar">4.2 Entrar</a></li>
+    <li><a href="#interfaz">5. Uso del portal</a></li>
+    <li><a class="sub" href="#solicitudes">5.1 Mis solicitudes</a></li>
+    <li><a class="sub" href="#nueva">5.2 Nueva solicitud</a></li>
+    <li><a class="sub" href="#ficha">5.3 Una solicitud por dentro</a></li>
+    <li><a class="sub" href="#copias">5.4 Personas en copia</a></li>
+    <li><a class="sub" href="#ayuda">5.5 Ayuda</a></li>
+    <li><a class="sub" href="#encuesta">5.6 Valorar la atención</a></li>
+    <li><a class="sub" href="#cuenta">5.7 Mi cuenta</a></li>
+    <li><a href="#autorizados">6. Autorizados y directivos</a></li>
+    <li><a class="sub" href="#autorizar">6.1 Autorizar una solicitud</a></li>
+    <li><a class="sub" href="#pedidos">6.2 Pedidos</a></li>
+    <li><a class="sub" href="#equipos">6.3 Equipos</a></li>
+    <li><a class="sub" href="#informes">6.4 Informes para responsables</a></li>
+    <li><a href="#it-interino">7. IT interino de tu empresa</a></li>
+    <li><a href="#parametros">8. Referencia de campos</a></li>
+    <li><a href="#ejemplos">9. Ejemplos</a></li>
+    <li><a href="#problemas">10. Resolución de problemas</a></li>
+    <li><a href="#legal">11. Aviso legal</a></li>
+  </ul>
+</nav>
+<main>
+<header class="page-header">
+  <h1>Manual de usuarios</h1>
+  <div class="version">Soporte multiempresa · versión 0.25.2 · Masoft.es · 20/10/2026</div>
+  <div class="tagline">Para las personas de las empresas cliente: pedir ayuda a tu empresa de soporte desde el portal, seguir cada solicitud, poner a otras personas en copia, consultar la ayuda, descargar los partes de trabajo y, según tu nivel, autorizar, pedir material, aprobar presupuestos, ver tus equipos y recibir informes. Incluye al informático propio de tu empresa (IT interino).</div>
+</header>
+
+<section id="introduccion">
+<h2>1. Introducción y propósito</h2>
+<p>El <strong>portal de soporte</strong> es la página web donde las personas de una empresa cliente piden ayuda a su empresa de soporte informático y siguen cada solicitud hasta que queda resuelta: lo que ha pasado, lo que les han respondido y los partes de trabajo firmados. Las solicitudes que abres en el portal entran con <strong>más prioridad</strong> que las que llegan por correo, y siempre sabes en qué punto están.</p>
+<p>Lo que puedes hacer depende de tu <strong>nivel</strong>, que decide tu empresa de soporte:</p>
+<table>
+  <tr><th>Nivel</th><th>Qué puedes hacer</th><th>Capítulos</th></tr>
+  <tr><td>Usuario</td><td>Abrir y seguir solicitudes, ponerte en copia, consultar la Ayuda y valorar la atención.</td><td>4 y 5</td></tr>
+  <tr><td>Autorizado</td><td>Además, autorizar solicitudes cuando te lo piden, <strong>Pedidos</strong> (pedir material y aprobar presupuestos) y <strong>Equipos</strong>.</td><td>4, 5 y 6</td></tr>
+  <tr><td>Directivo</td><td>Igual que autorizado; además tus mensajes se destacan en violeta para el equipo técnico.</td><td>4, 5 y 6</td></tr>
+  <tr><td>IT interino</td><td>El informático propio de tu empresa: ve todos los tickets y el inventario de la empresa y deja notas para el equipo de soporte. No usa el portal: tiene su propia vista.</td><td>7</td></tr>
+</table>
+<p>Además, tu empresa de soporte puede activarte dos opciones: <strong>ver las solicitudes de toda tu empresa</strong> (si no, ves las tuyas y aquellas en las que estás en copia) y <strong>recibir los informes</strong> en PDF como responsable.</p>
+</section>
+
+<section id="caracteristicas">
+<h2>2. Qué puedes hacer</h2>
+<div class="feature-list">
+  <div class="feature-item"><div class="feature-icon">&#128221;</div><div class="feature-text"><strong>Abrir solicitudes</strong><span>Cuenta qué ocurre, cuánto te afecta y adjunta o pega capturas.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128161;</div><div class="feature-text"><strong>Soluciones al momento</strong><span>Mientras escribes, te propone artículos de ayuda que quizá lo resuelvan.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128172;</div><div class="feature-text"><strong>Seguir la conversación</strong><span>Lee las respuestas del equipo técnico y contesta en el mismo hilo o por correo.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128101;</div><div class="feature-text"><strong>Poner en copia</strong><span>A compañeros o a personas de fuera, para que reciban las respuestas.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#9989;</div><div class="feature-text"><strong>Darla por resuelta o reabrirla</strong><span>Si ya está solucionado lo indicas tú; si vuelve a fallar, la reabres.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128196;</div><div class="feature-text"><strong>Partes de trabajo</strong><span>Descarga en PDF los partes de las asistencias, con la firma de quien recibió el trabajo.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128230;</div><div class="feature-text"><strong>Pedidos y equipos</strong><span>Pide material, aprueba presupuestos y consulta tus equipos (autorizados y directivos).</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#11088;</div><div class="feature-text"><strong>Valorar la atención</strong><span>De 1 a 5 estrellas cuando se resuelve una solicitud.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128274;</div><div class="feature-text"><strong>Tu cuenta</strong><span>Contraseña, doble factor, tema claro u oscuro y descargar tus datos.</span></div></div>
+</div>
+</section>
+
+<section id="requisitos">
+<h2>3. Requisitos</h2>
+<table>
+  <tr><th>Elemento</th><th>Requisito</th><th>Notas</th></tr>
+  <tr><td>Navegador</td><td>Edge, Chrome, Firefox o Safari actuales</td><td>En el ordenador, la tableta o el móvil.</td></tr>
+  <tr><td>Invitación</td><td>Un enlace de activación de tu empresa de soporte</td><td>Caduca en 72 horas. Si caduca, pide otro.</td></tr>
+  <tr><td>Dirección del portal</td><td>La que te indique tu empresa de soporte</td><td>Por ejemplo <code>https://ayuda.empresa.es</code>.</td></tr>
+  <tr><td>Doble factor (opcional)</td><td>Microsoft Authenticator, Google Authenticator u otra aplicación de códigos</td><td>Recomendado. Tu empresa de soporte puede hacerlo obligatorio para tu cuenta.</td></tr>
+  <tr><td>Diagnóstico del equipo (opcional)</td><td>Windows</td><td>Solo si quieres enviar los datos de tu ordenador (apartado 5.2).</td></tr>
+</table>
+</section>
+
+<section id="acceso">
+<h2>4. Acceso al portal</h2>
+<h3 id="activar">4.1 Activar tu acceso</h3>
+<div class="flow"><div class="flow-step">Enlace de invitación</div><div class="flow-step">Contraseña nueva</div><div class="flow-step">Repetirla</div><div class="flow-step">Aceptar la información de privacidad</div><div class="flow-step">Guardar y entrar</div></div>
+<p>Tu empresa de soporte te envía un enlace por correo (o te lo pasa directamente). Al abrirlo, elige una contraseña de <strong>al menos 12 caracteres</strong>: mejor una frase que una palabra. No puede contener tu nombre ni tu correo, ni ser demasiado fácil de adivinar.</p>
+<h3 id="entrar">4.2 Entrar</h3>
+<p>La página de entrada muestra el logotipo y el nombre de tu empresa de soporte. Si tu empresa de soporte tiene una dirección propia para usuarios, entra siempre por ella: si abres la del equipo técnico, te lleva a la tuya y te la indica. Escribe tu <strong>correo</strong> y tu <strong>contraseña</strong> y pulsa <strong>Entrar</strong>.</p>
+<ul>
+  <li><strong>Doble factor:</strong> si lo tienes activado, te pide además el código de 6 cifras de tu aplicación; puedes marcar <strong>Confiar en este dispositivo</strong> para que no te lo pida en ese navegador durante unos días. Si tu empresa de soporte lo ha hecho obligatorio y aún no lo tienes, al entrar te lleva a configurarlo.</li>
+  <li><strong>Entrar con Microsoft:</strong> si aparece el botón y antes has vinculado tu cuenta desde <em>Mi cuenta</em>, puedes entrar con tu cuenta de Microsoft 365.</li>
+  <li><strong>Solicitar acceso:</strong> si tu empresa de soporte lo permite, en la página de entrada hay un enlace para pedirlo. Rellenas tus datos y, cuando lo aprueben, te llega la invitación.</li>
+  <li><strong>¿Has olvidado la contraseña?</strong> Te llega por correo un enlace para poner una nueva; caduca en 1 hora.</li>
+</ul>
+<div class="alert-info">Tras 5 contraseñas erróneas seguidas, la cuenta se bloquea 15 minutos. Si no tocas la página durante un tiempo (30 minutos, salvo que tu proveedor lo cambie) la sesión se cierra sola; un minuto antes sale «¿Sigues ahí?»: pulsa <em>Seguir conectado</em> o sigue trabajando. Escribir una solicitud larga cuenta como actividad.</div>
+</section>
+
+<section id="interfaz">
+<h2>5. Uso del portal</h2>
+<p>Arriba tienes el menú: <strong>Mis solicitudes</strong>, <strong>Nueva solicitud</strong>, <strong>Pedidos</strong> y <strong>Equipos</strong> (si eres autorizado o directivo), <strong>Ayuda</strong> y <strong>Mi cuenta</strong>; a la derecha, el botón de <strong>tema claro / oscuro</strong> y <strong>Cerrar sesión</strong>. En el móvil, el menú se abre con el botón de las tres rayas. Al pie de cada página están el Aviso legal, la Privacidad y las Cookies.</p>
+
+<h3 id="solicitudes">5.1 Mis solicitudes</h3>
+<p>Te saluda con el número de solicitudes abiertas y tiene el botón <strong>Nueva solicitud</strong>. Las pestañas <strong>Abiertas</strong> y <strong>Resueltas y cerradas</strong> muestran la lista con número, asunto, estado, fecha y hora de la última novedad. Pulsa una fila para abrirla.</p>
+<p>El <strong>número</strong> de cada solicitud es el que aparece entre corchetes en el asunto de los correos, por ejemplo <code>[#12]</code> o, si tu empresa de soporte usa una numeración propia, <code>[INC-001000]</code>. Si la numeración cambia, tus solicitudes antiguas pasan a tener el número nuevo; los enlaces de correos anteriores siguen funcionando y, si respondes a un correo antiguo, tu respuesta llega a su solicitud.</p>
+<p>Normalmente ves solo tus solicitudes y aquellas en las que te han puesto en copia. Si tu empresa de soporte lo ha activado para ti, ves también las de tus compañeros de empresa.</p>
+
+<h3 id="nueva">5.2 Nueva solicitud</h3>
+<table>
+  <tr><th>Campo</th><th>Qué escribir</th></tr>
+  <tr><td>¿Qué ocurre?</td><td>Un resumen corto: «No puedo imprimir desde mi ordenador». Mientras escribes, aparece <em>Quizá te sirva esto antes de enviar la solicitud</em> con artículos de ayuda.</td></tr>
+  <tr><td>Cuéntanos más</td><td>Desde cuándo pasa, qué mensaje sale, a quién afecta, qué has probado. Puedes <strong>pegar capturas con Ctrl+V</strong>.</td></tr>
+  <tr><td>¿Sobre qué es? (opcional)</td><td>Correo, impresoras, red… Si no lo sabes, deja «No lo sé».</td></tr>
+  <tr><td>¿En qué equipo ocurre?</td><td>El <strong>nombre del equipo</strong> (por ejemplo PC-RECEPCION), o pulsa <em>Descarga y ejecuta el diagnóstico</em> desde ese ordenador (ver abajo).</td></tr>
+  <tr><td>¿Cuánto te afecta?</td><td><strong>Puedo trabajar</strong> (molestia o consulta), <strong>Me limita</strong> (trabajo con dificultad) o <strong>No puedo trabajar</strong> (está parado). Sube la prioridad.</td></tr>
+  <tr><td>Poner en copia (opcional)</td><td>Correos separados por comas (te propone a tus compañeros). Recibirán los mensajes de esta solicitud; tus compañeros también la verán en el portal.</td></tr>
+  <tr><td>Capturas o archivos</td><td>Opcional. Hasta 15 MB por archivo.</td></tr>
+</table>
+<p><strong>Artículos que te propone:</strong> al pulsar uno se abre <strong>encima del formulario</strong>, sin perder lo que llevas escrito, con <em>Cuándo pasa</em> y <em>Qué hacer</em>:</p>
+<ul>
+  <li><strong>Se ha solucionado:</strong> vuelves a tus solicitudes sin enviar nada.</li>
+  <li><strong>No se ha solucionado: seguir con la solicitud:</strong> se cierra la ventana y sigues con tu solicitud tal como la tenías.</li>
+</ul>
+<p><strong>Diagnóstico del equipo:</strong> descarga <code>diagnostico-equipo.bat</code> y ábrelo en el ordenador que falla. Si Windows avisa, pulsa <em>Más información</em> y <em>Ejecutar de todas formas</em>. Te enseña qué datos envía (nombre del equipo, memoria, disco, red…) y tienes que escribir un código para aceptar. El archivo vale 2 horas; cuando lleguen los datos, el formulario lo indica y se añaden a la solicitud.</p>
+<p>También puedes abrir una solicitud <strong>escribiendo un correo</strong> a la dirección de soporte de tu empresa de soporte; entra con menos prioridad que desde el portal.</p>
+
+<h3 id="ficha">5.3 Una solicitud por dentro</h3>
+<ul>
+  <li><strong>Conversación:</strong> tus mensajes y los del equipo, con fecha, hora y adjuntos. Las notas internas del equipo no las ves.</li>
+  <li><strong>Añadir un mensaje:</strong> escribe (puedes pegar capturas con Ctrl+V), adjunta si quieres, pon a alguien en copia si hace falta y pulsa <strong>Enviar</strong>. También puedes responder al correo que te llega.</li>
+  <li><strong>Ya está resuelto:</strong> en una solicitud nueva, abierta o que espera tu respuesta; pide confirmación y el técnico recibe el aviso.</li>
+  <li><strong>Reabrir:</strong> en una solicitud resuelta o cerrada, si el problema vuelve. También se reabre si respondes a su correo.</li>
+  <li><strong>Partes de trabajo:</strong> si hubo una asistencia, descarga su parte en <strong>PDF</strong>: trabajo realizado, materiales, tiempo, la firma de quien lo recibió y el técnico que lo registró.</li>
+</ul>
+<table>
+  <tr><th>Estado</th><th>Qué significa</th></tr>
+  <tr><td>Nuevo</td><td>Recibida; aún no la han empezado.</td></tr>
+  <tr><td>Abierto</td><td>El equipo está trabajando en ella.</td></tr>
+  <tr><td>Esperando al cliente</td><td>Esperan tu respuesta para seguir. Aparece un aviso con <strong>qué necesitan</strong>. Al contestar, vuelve a abierto.</td></tr>
+  <tr><td>Esperando a un tercero</td><td>Esperan a otra empresa (un proveedor, el fabricante…). El aviso dice a qué esperan; te avisarán en cuanto puedan seguir.</td></tr>
+  <tr><td>Aparcado</td><td>«Solicitud en pausa: la retomaremos más adelante». Suele ser un trabajo largo.</td></tr>
+  <tr><td>Resuelto</td><td>Está solucionado. Si no respondes, se cierra sola pasados unos días.</td></tr>
+  <tr><td>Cerrado</td><td>Terminado. Puedes reabrirlo si vuelve a pasar.</td></tr>
+</table>
+<p>Si el equipo ha unido tu solicitud a otra igual, verás «Esta solicitud se ha unido a la #N»: se sigue allí.</p>
+<h4>Reclamar a coordinación</h4>
+<p>Si eres <strong>directivo</strong> de tu empresa (o su IT), cuando el plazo de resolución de una solicitud lleva <strong>más de 24 horas laborables vencido</strong> y sigue abierta, aparece <strong>Reclamar a coordinación</strong> al final de la solicitud. Elige el motivo (demasiado tiempo sin respuesta, no se ha solucionado correctamente, ha vuelto a pasar, no nos informan del avance, afecta gravemente a nuestro trabajo u otro), explícalo y envíalo. La respuesta de coordinación aparece ahí mismo y te llega un aviso. Puedes volver a reclamar si pasan otras 24 horas laborables con el plazo vencido. Mientras la solicitud espera tu respuesta o a un tercero, el plazo está parado y no se puede reclamar.</p>
+<p>Al resolverse, puede llegarte el aviso con la <strong>encuesta</strong>, un <strong>resumen del trabajo</strong> con el tiempo dedicado (queda también en la conversación) o, si ya te lo explicaron por otra vía, ningún correo.</p>
+
+<h3 id="copias">5.4 Personas en copia</h3>
+<ul>
+  <li>Puedes poner en copia a <strong>compañeros de tu empresa</strong> (ven la solicitud en su portal y reciben los mensajes) o a <strong>personas de fuera</strong> (solo reciben los correos y pueden contestar por correo).</li>
+  <li>El equipo técnico también puede ponerte a ti o a otros en copia, por ejemplo para pedir una autorización (apartado 6.1).</li>
+  <li>La X junto a una persona la quita de la copia: quien abrió la solicitud puede quitar a cualquiera, y cada uno puede quitarse a sí mismo (entonces deja de verla, salvo que tenga otro acceso).</li>
+  <li>La encuesta de valoración solo llega a quien abrió la solicitud; las personas en copia reciben el aviso de resuelto.</li>
+</ul>
+
+<h3 id="ayuda">5.5 Ayuda</h3>
+<p>Soluciones a los problemas más habituales que publica tu empresa de soporte, pensadas para que las apliques tú. Según tu nivel, en algunos artículos ves además una <em>Solución detallada</em>. Escribe qué te pasa en el buscador (por ejemplo «no imprime») o recorre la lista por categorías. Si no está lo tuyo, <em>Abre una solicitud</em>. Al final de cada artículo tienes <em>No se ha solucionado: abrir una solicitud</em>.</p>
+
+<h3 id="encuesta">5.6 Valorar la atención</h3>
+<p>Al resolverse una solicitud puede llegarte un correo con un enlace para valorarla de 1 a 5 estrellas y dejar un comentario (opcional). No hace falta entrar en el portal; cada solicitud se valora una vez. Tu valoración la ven el equipo y su coordinación.</p>
+
+<h3 id="cuenta">5.7 Mi cuenta</h3>
+<ul>
+  <li><strong>Mis datos:</strong> nombre y teléfono. <strong>Descargar mis datos</strong> te da una copia de tus datos personales.</li>
+  <li><strong>Doble factor:</strong> <em>Activar</em>, escanear el QR con tu aplicación y escribir el código. Guarda los códigos de recuperación que te muestra (solo se ven una vez): sirven si pierdes el móvil. <em>Generar códigos nuevos</em> invalida los anteriores.</li>
+  <li><strong>Cambiar la contraseña</strong>, <strong>vincular tu cuenta de Microsoft</strong> y <strong>Cerrar todas mis sesiones</strong> (en todos los navegadores, que dejan de ser de confianza).</li>
+  <li><strong>Tema claro / oscuro:</strong> el botón de arriba a la derecha; se recuerda en ese navegador.</li>
+</ul>
+</section>
+
+<section id="autorizados">
+<h2>6. Autorizados y directivos</h2>
+<p>Si tu nivel es <strong>Autorizado</strong> o <strong>Directivo</strong>, además de lo anterior tienes lo de este capítulo. Como directivo, tus mensajes le salen al equipo técnico destacados en violeta con la etiqueta «Directivo».</p>
+
+<h3 id="autorizar">6.1 Autorizar una solicitud</h3>
+<p>Cuando una solicitud de un compañero necesita el visto bueno de alguien de tu empresa, el técnico te pone en copia con el mensaje «Para esta solicitud es necesaria autorización explícita. Pongo a @tu nombre en copia para agilizar dicha autorización.». Te llega por correo y la ves en tu portal: responde en la solicitud (o al correo) si lo autorizas o no.</p>
+
+<h3 id="pedidos">6.2 Pedidos</h3>
+<p>Aquí pides material para tu empresa, apruebas el presupuesto y sigues en qué punto está. No hay importes: los presupuestos y facturas te llegan de administración por los cauces habituales.</p>
+<ul>
+  <li><strong>Pedir material:</strong> <em>Qué necesita</em> (una línea por artículo; empieza por la cantidad si es más de uno, por ejemplo «2 x Ratón inalámbrico»), <em>Para qué</em> (opcional) y <em>Relacionado con la solicitud</em> (opcional). <em>Enviar pedido</em>: te enviarán el presupuesto para aprobarlo.</li>
+  <li><strong>Aprobar presupuesto</strong> o <strong>No aprobar</strong> (con motivo opcional). Aprobarlo aquí queda registrado con tu nombre y le llega a la empresa de soporte para pedirlo al proveedor.</li>
+  <li>La lista muestra número, artículos, estado, número de presupuesto, entrega prevista y fecha. Ves los tuyos o, si puedes ver las solicitudes de toda tu empresa, los de la empresa.</li>
+</ul>
+<table>
+  <tr><th>Estado</th><th>Qué significa</th></tr>
+  <tr><td>En estudio</td><td>Están preparando el presupuesto.</td></tr>
+  <tr><td>Pendiente de su aprobación</td><td>Te han enviado el presupuesto; falta tu respuesta.</td></tr>
+  <tr><td>Aprobado / No aprobado</td><td>Lo has aceptado o rechazado.</td></tr>
+  <tr><td>Pedido</td><td>Pedido al proveedor; verás la entrega prevista.</td></tr>
+  <tr><td>Recibido en parte / Recibido</td><td>Ha llegado parte o todo el material.</td></tr>
+  <tr><td>Cancelado</td><td>Ya no se pide.</td></tr>
+</table>
+
+<h3 id="equipos">6.3 Equipos</h3>
+<p>Tus equipos registrados (o los de tu empresa, si ves las solicitudes de toda la empresa): tipo, marca, modelo, número de serie, etiqueta, quién lo usa, estado (por preparar, preparando, en uso o en reparación) y fin de la garantía (o «Vencida»). Los retirados no salen. Solo para consultar: cualquier cambio, pídelo con una solicitud.</p>
+
+<h3 id="informes">6.4 Informes para responsables</h3>
+<p>Si tu empresa de soporte te marca como <strong>responsable</strong>, puedes recibir por correo <strong>informes en PDF</strong> (no hace falta ser autorizado):</p>
+<ul>
+  <li><strong>Mensual:</strong> solicitudes recibidas, resueltas y abiertas, tiempo dedicado, plazos, valoración, bolsa de horas y el detalle de cada solicitud.</li>
+  <li><strong>De un proyecto:</strong> estado, horas, tareas, asistencias y material.</li>
+  <li><strong>De una incidencia:</strong> qué pasó, cómo se resolvió y el tiempo dedicado.</li>
+</ul>
+<p>Antes de salir los revisa y aprueba la coordinación de tu empresa de soporte; llevan una huella que garantiza que el PDF es el aprobado.</p>
+</section>
+
+<section id="it-interino">
+<h2>7. IT interino de tu empresa</h2>
+<p>Si eres el <strong>informático propio</strong> de tu empresa, tu empresa de soporte te da una cuenta de <strong>IT interino</strong> atada a tu empresa (no un acceso al portal). Entras por la misma dirección con tu correo y contraseña (y doble factor, muy recomendado) y tienes tres apartados:</p>
+<ul>
+  <li><strong>Inicio:</strong> tickets abiertos, los que esperan a tu empresa y los que esperan a un tercero, el número de equipos y la última actividad (<em>Ver todos</em>).</li>
+  <li><strong>Tickets:</strong> <strong>todos</strong> los de tu empresa, con búsqueda (asunto, número o persona) y filtros (vista abiertos o todos, estado, prioridad, categoría y orden). En cada uno ves la conversación con tus usuarios, sus propiedades (estado, prioridad, tipo, categoría, técnico), la persona, los equipos afectados y los plazos.</li>
+  <li><strong>Nota para el equipo de soporte:</strong> en cualquier ticket, <em>Añadir la nota</em>. Sale en morado con la etiqueta «IT del cliente»; la ven el equipo de soporte y el resto del IT de tu empresa, nunca tus usuarios, y no envía correos. No escribas contraseñas ni claves: indica dónde están.</li>
+  <li><strong>Inventario:</strong> los equipos de tu empresa con filtros de estado y tipo; en cada uno, sus datos, el bloque de Intune (si tu empresa lo usa), su configuración y sus tickets.</li>
+  <li><strong>Mi perfil:</strong> tus datos, contraseña, doble factor, cuenta de Microsoft y avisos.</li>
+</ul>
+<div class="alert-info">Todo es de consulta salvo las notas: no puedes responder a tus usuarios, cambiar el estado, abrir tickets ni modificar equipos. Para cualquiera de esas cosas, escríbelo en una nota y lo hará el equipo de soporte. No ves las notas internas del equipo.</div>
+</section>
+
+<section id="parametros">
+<h2>8. Referencia de campos</h2>
+<table>
+  <tr><th>Campo</th><th>Tipo</th><th>Descripción</th></tr>
+  <tr><td><span class="param-name">¿Qué ocurre?</span></td><td><span class="badge badge-required">obligatorio</span></td><td>Asunto, hasta 250 caracteres.</td></tr>
+  <tr><td><span class="param-name">Cuéntanos más</span></td><td><span class="badge badge-required">obligatorio</span></td><td>Descripción del problema; admite capturas pegadas.</td></tr>
+  <tr><td><span class="param-name">¿Sobre qué es?</span></td><td><span class="badge badge-optional">opcional</span></td><td>Categoría de la lista de tu empresa de soporte. <span class="badge badge-default">No lo sé</span></td></tr>
+  <tr><td><span class="param-name">Nombre del equipo</span></td><td><span class="badge badge-optional">opcional</span></td><td>Hasta 80 caracteres; o el diagnóstico descargable.</td></tr>
+  <tr><td><span class="param-name">¿Cuánto te afecta?</span></td><td><span class="badge badge-required">obligatorio</span></td><td>Puedo trabajar · Me limita · No puedo trabajar. <span class="badge badge-default">Puedo trabajar</span></td></tr>
+  <tr><td><span class="param-name">Poner en copia</span></td><td><span class="badge badge-optional">opcional</span></td><td>Correos separados por comas.</td></tr>
+  <tr><td><span class="param-name">Capturas o archivos</span></td><td><span class="badge badge-optional">opcional</span></td><td>PDF, imágenes (PNG, JPG, GIF, WEBP), Word, Excel, PowerPoint, OpenDocument, TXT, LOG, CSV, ZIP, 7Z, EML, MSG y MP4. Máximo 15 MB cada uno.</td></tr>
+  <tr><td><span class="param-name">Qué necesita (pedido)</span></td><td><span class="badge badge-required">obligatorio</span></td><td>Una línea por artículo, con la cantidad delante si es más de uno.</td></tr>
+  <tr><td><span class="param-name">Motivo (no aprobar)</span></td><td><span class="badge badge-optional">opcional</span></td><td>Le llega a la empresa de soporte.</td></tr>
+  <tr><td><span class="param-name">Nota para el equipo (IT interino)</span></td><td><span class="badge badge-required">obligatorio</span></td><td>Texto de la nota; sin contraseñas.</td></tr>
+  <tr><td><span class="param-name">Contraseña</span></td><td><span class="badge badge-required">obligatorio</span></td><td>Al menos 12 caracteres, sin tu nombre ni tu correo.</td></tr>
+</table>
+</section>
+
+<section id="ejemplos">
+<h2>9. Ejemplos</h2>
+<h3>Una solicitud bien explicada</h3>
+<pre><span class="cmd">¿Qué ocurre?</span>       <span class="string">Outlook no envía correos desde esta mañana</span>
+<span class="cmd">Cuéntanos más</span>      <span class="string">Desde las 9:00 los correos se quedan en la Bandeja de salida.
+Sale el aviso «No se puede conectar con el servidor».
+Recibo bien. Les pasa también a Luis y a Marta.
+He reiniciado el ordenador y sigue igual.</span>   <span class="comment"># + captura pegada con Ctrl+V</span>
+<span class="cmd">¿Sobre qué es?</span>     <span class="param">Correo y Microsoft 365</span>
+<span class="cmd">Nombre del equipo</span>  <span class="string">PC-RECEPCION</span>
+<span class="cmd">¿Cuánto te afecta?</span>  <span class="param">Me limita</span>
+<span class="cmd">Poner en copia</span>     <span class="string">luis@miempresa.es</span></pre>
+<h3>Responder cuando te piden algo</h3>
+<pre><span class="comment"># Aviso: «Estamos esperando tu respuesta para seguir: número de serie de la impresora»</span>
+<span class="cmd">Añadir un mensaje</span>  <span class="string">El número de serie es 5CG1234XYZ. Os adjunto la foto de la pegatina.</span>
+<span class="comment"># Al enviar, vuelve a «Abierto» y el técnico recibe el aviso</span></pre>
+<h3>Pedir material (autorizados y directivos)</h3>
+<pre><span class="cmd">Pedidos › Pedir material</span>
+<span class="cmd">Qué necesita</span>   <span class="string">2 x Ratón inalámbrico
+1 x Monitor de 24 pulgadas</span>
+<span class="cmd">Para qué</span>       <span class="string">Puesto nuevo en recepción</span>
+<span class="comment"># Cuando llegue el presupuesto: Aprobar presupuesto</span></pre>
+<h3>Nota del IT interino</h3>
+<pre><span class="cmd">Tickets › #312 La impresora de contabilidad no imprime</span>
+<span class="cmd">Nota para el equipo de soporte</span>   <span class="string">Ya he reiniciado la cola de impresión del servidor; el fallo sigue.
+La impresora está en la VLAN 20.</span>
+<span class="comment"># Sale en morado para el técnico; el usuario no la ve</span></pre>
+</section>
+
+<section id="problemas">
+<h2>10. Resolución de problemas</h2>
+<table>
+  <tr><th>Problema</th><th>Causa</th><th>Solución</th></tr>
+  <tr><td>Mi solicitud tiene ahora otro número</td><td>Tu empresa de soporte ha cambiado la numeración.</td><td>No tienes que hacer nada: es la misma solicitud, con todo su historial.</td></tr>
+  <tr><td>«Este enlace ya no es válido»</td><td>La invitación tiene 72 horas y el enlace para recuperar la contraseña 1 hora; cada enlace sirve una vez.</td><td>Pide uno nuevo a tu empresa de soporte o vuelve a «¿Has olvidado la contraseña?».</td></tr>
+  <tr><td>No llega el correo para recuperar la contraseña</td><td>Tu empresa de soporte aún no tiene el envío de correo configurado, o ha ido a correo no deseado.</td><td>Mira en correo no deseado; si no está, avisa a tu empresa de soporte.</td></tr>
+  <tr><td>«Demasiados intentos. Vuelve a intentarlo dentro de unos minutos»</td><td>5 contraseñas erróneas seguidas.</td><td>Espera 15 minutos.</td></tr>
+  <tr><td>La contraseña no se acepta</td><td>Es corta, contiene tu nombre o tu correo, o es muy común.</td><td>Usa una frase de al menos 12 caracteres.</td></tr>
+  <tr><td>Me lleva a otra dirección al entrar</td><td>Tu empresa de soporte tiene una dirección propia para usuarios.</td><td>Entra siempre por la que te indica.</td></tr>
+  <tr><td>No puedo subir un archivo</td><td>Pesa más de 15 MB o el tipo no está permitido (por ejemplo, programas .exe).</td><td>Comprímelo en ZIP o pega una captura.</td></tr>
+  <tr><td>No veo Pedidos ni Equipos</td><td>Tu nivel es «Usuario».</td><td>Pídele a tu empresa de soporte el nivel «Autorizado» si lo necesitas.</td></tr>
+  <tr><td>No veo las solicitudes de mis compañeros</td><td>Por defecto cada persona ve solo las suyas y aquellas en las que está en copia.</td><td>Pídeselo a tu empresa de soporte si lo necesitas.</td></tr>
+  <tr><td>El diagnóstico no llega</td><td>No se ejecutó, no se aceptó el código o pasaron más de 2 horas.</td><td>Vuelve a descargarlo y ejecútalo en ese ordenador.</td></tr>
+  <tr><td>Windows bloquea el diagnóstico</td><td>Es un archivo descargado de internet.</td><td>Pulsa «Más información» y «Ejecutar de todas formas», o escribe solo el nombre del equipo.</td></tr>
+  <tr><td>He perdido el móvil del doble factor</td><td>Sin la aplicación no hay código.</td><td>Usa uno de tus códigos de recuperación. Si tampoco los tienes, tu empresa de soporte puede reiniciártelo y volver a activarlo desde Mi cuenta.</td></tr>
+  <tr><td>La sesión se ha cerrado sola</td><td>Cierre por inactividad.</td><td>Vuelve a entrar; envía lo que estés escribiendo antes de dejar la pantalla.</td></tr>
+  <tr><td>«La página ha caducado»</td><td>El formulario llevaba mucho tiempo abierto.</td><td>Recarga la página y vuelve a enviarlo.</td></tr>
+  <tr><td>IT interino: no puedo responder a un usuario</td><td>Tu cuenta solo añade notas para el equipo.</td><td>Escríbelo en una nota y el técnico responderá.</td></tr>
+</table>
+</section>
+
+<section id="legal">
+<h2>11. Aviso legal</h2>
+<div class="alert-warning"><strong>Tus datos.</strong> El responsable de tus datos es tu empresa de soporte (o tu empresa, según su contrato); sus datos y la información de privacidad están en los enlaces <em>Aviso legal</em> y <em>Privacidad</em> del pie de cada página. Puedes descargar tus datos desde <em>Mi cuenta</em> y ejercer tus derechos ante tu empresa de soporte.</div>
+<div class="card">
+  <div class="card-header">Limitaciones</div>
+  <ul>
+    <li>No escribas contraseñas, PIN ni claves en las solicitudes ni en las notas; si te las piden, usa otro medio que te indique tu empresa de soporte.</li>
+    <li>El portal solo usa cookies técnicas y de preferencia (sesión, seguridad, dispositivo de confianza y tema claro u oscuro), detalladas en la página <em>Cookies</em>.</li>
+    <li>El diagnóstico del equipo solo envía los datos que te muestra antes de aceptar.</li>
+    <li>Aprobar un presupuesto en el portal deja constancia de tu decisión, pero no sustituye al presupuesto ni a la factura, que te llegan por los cauces habituales.</li>
+    <li>Los plazos de respuesta y las condiciones del servicio son los de tu contrato con tu empresa de soporte.</li>
+  </ul>
+</div>
+</section>
+
+<footer>MASupport · Manual de usuarios (soporte multiempresa) · versión 0.25.2 · actualizado el 20/10/2026 · Desarrollado por <a href="https://masoft.es">Masoft.es</a></footer>
+</main>
+</body>
+</html>

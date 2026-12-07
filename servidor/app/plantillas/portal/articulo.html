@@ -1,0 +1,10 @@
+{% extends "portal/base.html" %}
+{% from "_macros.html" import icono %}
+{% block titulo %}{{ a.titulo }}{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><div class="migas"><a href="/portal/ayuda">Ayuda</a>{% if a.categoria %} · {{ a.categoria }}{% endif %}</div><h1>{{ a.titulo }}</h1></div></div>
+{% if a.sintomas %}<section class="tarjeta"><div class="cab"><h3>Cuándo pasa</h3></div><div class="cuerpo"><div class="texto-largo">{{ a.sintomas }}</div></div></section>{% endif %}
+{% if a.solucion_mostrar %}<section class="tarjeta mt"><div class="cab"><h3>Qué hacer</h3></div><div class="cuerpo"><div class="texto-largo">{{ a.solucion_mostrar }}</div></div></section>{% endif %}
+{% if ve_interna and a.solucion %}<section class="tarjeta mt"><div class="cab"><h3>{{ icono("candado", "p") }} Solución detallada</h3></div><div class="cuerpo"><div class="texto-largo">{{ a.solucion }}</div></div></section>{% endif %}
+<p class="mt"><a class="boton primario" href="/portal/nuevo">{{ icono("mas", "p") }} No se ha solucionado: abrir una solicitud</a></p>
+{% endblock %}

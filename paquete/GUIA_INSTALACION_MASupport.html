@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guía de instalación de MASupport</title>
+<style>
+:root{--primary:#1a3a5c;--primary-light:#2c5f8a;--accent:#7c3aed;--bg:#f7f9fc;--card-bg:#ffffff;--text:#1a1a2e;--text-light:#555;--border:#dde3ea;--code-bg:#0d1117;--code-text:#e6edf3;--success:#16a34a;--warning:#ca8a04;--danger:#dc2626;--info:#2563eb}
+html{scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+nav{position:fixed;top:0;left:0;width:280px;height:100vh;overflow-y:auto;background:var(--primary);color:#fff;padding:20px 0}
+nav .nav-title{font-size:20px;font-weight:600;padding:0 22px}
+nav .nav-subtitle{font-size:12px;opacity:.7;padding:2px 22px 16px;border-bottom:1px solid rgba(255,255,255,.12)}
+nav ul{list-style:none;margin:0;padding:10px 0}
+nav ul li a{display:block;color:#dbe5f0;text-decoration:none;padding:6px 22px;font-size:14px}
+nav ul li a:hover{background:rgba(255,255,255,.08);color:#fff}
+nav li.section-title{font-size:11px;text-transform:uppercase;letter-spacing:.08em;opacity:.55;padding:14px 22px 4px}
+nav a.sub{padding-left:38px;font-size:13px}
+main{margin-left:280px;padding:0 48px 48px}
+.page-header{background:linear-gradient(135deg,#0f2440 0%,#1a3a5c 55%,#2c5f8a 100%);color:#fff;margin:0 -48px 32px;padding:46px 48px 40px}
+.page-header h1{font-size:36px;font-weight:300;margin:0 0 6px}
+.page-header .version{opacity:.85}
+.page-header .tagline{margin-top:10px;max-width:780px;opacity:.9}
+h2{color:var(--primary);border-bottom:2px solid var(--primary);padding-bottom:6px;margin-top:42px}
+h3{color:var(--primary-light);margin-top:26px}
+.card{background:var(--card-bg);border:1px solid var(--border);border-radius:10px;padding:18px 22px;margin:14px 0}
+.card-header{font-weight:600;color:var(--primary);margin-bottom:8px}
+.module-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.module-card{background:#fff;border:1px solid var(--border);border-top:4px solid var(--accent);border-radius:10px;padding:16px 18px}
+.module-card h4{margin:0 0 6px;color:var(--primary)}
+table{width:100%;border-collapse:collapse;margin:12px 0;background:#fff;font-size:14px}
+th{background:var(--primary);color:#fff;text-align:left;padding:8px 10px;font-weight:600}
+td{padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:nth-child(even) td{background:#f8fafc}
+tr:hover td{background:#eef4fb}
+.param-name{font-family:Consolas,monospace;color:var(--accent);font-weight:600}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:600}
+.badge-required{background:#fdecec;color:var(--danger)}
+.badge-optional{background:#e8effd;color:var(--info)}
+.badge-default{background:#e8f6ed;color:var(--success)}
+pre{background:var(--code-bg);color:var(--code-text);padding:14px 16px;border-radius:8px;overflow-x:auto;font-size:13px}
+pre .cmd{color:#79c0ff}pre .param{color:#ffa657}pre .string{color:#a5d6ff}pre .comment{color:#8b949e}
+code{font-family:Consolas,monospace;background:#eef1f5;padding:1px 5px;border-radius:4px;font-size:13px}
+pre code{background:none;padding:0}
+.alert-info,.alert-warning,.alert-danger,.alert-success{padding:12px 16px;border-radius:8px;margin:14px 0;border-left:4px solid}
+.alert-info{background:#e8effd;border-color:var(--info)}
+.alert-warning{background:#fdf6e3;border-color:var(--warning)}
+.alert-danger{background:#fdecec;border-color:var(--danger)}
+.alert-success{background:#e8f6ed;border-color:var(--success)}
+.flow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.flow-step{background:#fff;border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:14px;position:relative}
+.flow-step:not(:last-child)::after{content:'▶';position:absolute;right:-12px;top:50%;transform:translateY(-50%);color:var(--accent);font-size:10px}
+.dir-tree{font-family:Consolas,monospace;background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:14px 16px;font-size:13px;white-space:pre;overflow-x:auto}
+.dir-tree .folder{color:var(--primary);font-weight:600}.dir-tree .file{color:var(--text-light)}.dir-tree .highlight-file{color:var(--accent);font-weight:600}
+.feature-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.feature-item{display:flex;gap:12px;background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px}
+.feature-icon{font-size:22px;line-height:1}
+.feature-text strong{display:block;color:var(--primary)}
+.feature-text span{font-size:13px;color:var(--text-light)}
+footer{text-align:center;color:var(--text-light);font-size:13px;margin-top:48px;padding-top:16px;border-top:1px solid var(--border)}
+@media (max-width:900px){nav{display:none}main{margin-left:0;padding:0 18px 32px}.page-header{margin:0 -18px 24px;padding:32px 18px}}
+@media print{nav{display:none}main{margin:0;padding:0}body{font-size:10pt;background:#fff}.page-break{page-break-before:always}}
+td,.card,li,p{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-title">MASupport</div>
+  <div class="nav-subtitle">Instalación · versión 0.21.4</div>
+  <ul>
+    <li class="section-title">Manual</li>
+    <li><a href="#introduccion">1. Introducción y propósito</a></li>
+    <li><a href="#caracteristicas">2. Características del paquete</a></li>
+    <li><a href="#requisitos">3. Requisitos del sistema</a></li>
+    <li><a class="sub" href="#accesos">3.1 Cómo se llega</a></li>
+    <li><a href="#instalacion">4. Instalación</a></li>
+    <li><a class="sub" href="#linux">4.1 Linux</a></li>
+    <li><a class="sub" href="#desatendida">4.2 Desatendida</a></li>
+    <li><a class="sub" href="#windows">4.3 Windows</a></li>
+    <li><a class="sub" href="#sin-internet">4.4 Sin internet</a></li>
+    <li><a href="#primeros-pasos">5. Primeros pasos tras instalar</a></li>
+    <li><a href="#mantenimiento">6. Mantenimiento</a></li>
+    <li><a class="sub" href="#copias">6.1 Copias</a></li>
+    <li><a class="sub" href="#actualizar">6.2 Actualizar</a></li>
+    <li><a class="sub" href="#correo">6.3 Correo de la plataforma</a></li>
+    <li><a href="#parametros">7. Referencia: órdenes y opciones</a></li>
+    <li><a href="#ejemplos">8. Ejemplos</a></li>
+    <li><a href="#problemas">9. Resolución de problemas</a></li>
+    <li><a href="#legal">10. Aviso legal</a></li>
+  </ul>
+</nav>
+<main>
+<header class="page-header">
+  <h1>Guía de instalación de MASupport</h1>
+  <div class="version">Versión 0.21.4 · Masoft.es · 20/10/2026</div>
+  <div class="tagline">Instalar MASupport desde cero con la carpeta INSTALL en cualquier entorno: Linux de cualquier distribución, VPS, servidor propio, máquina virtual, Windows con WSL2 y sin internet.</div>
+</header>
+
+<section id="introduccion">
+<h2>1. Introducción y propósito</h2>
+<p>Esta guía explica cómo instalar <strong>MASupport</strong> desde cero con el paquete de la carpeta <code>INSTALL</code>, en cualquier entorno: un VPS, un servidor propio de la oficina, una máquina virtual o un equipo con Windows. El paquete lo trae todo (la aplicación, PostgreSQL, Redis, Caddy y Docker), así que también se instala sin internet.</p>
+<p>Al terminar queda la <strong>plataforma</strong> en <code>https://DOMINIO/plataforma/login</code>, con su superadministrador. Desde ahí se dan de alta las empresas de soporte, cada una con su dominio, su administrador, su equipo y sus clientes. El uso diario está en los manuales por perfil (superadministrador, administrador, técnico y cliente).</p>
+</section>
+
+<section id="caracteristicas">
+<h2>2. Características del paquete</h2>
+<div class="feature-list">
+  <div class="feature-item"><div class="feature-icon">&#128421;</div><div class="feature-text"><strong>Cualquier Linux</strong><span>Ubuntu, Debian, Rocky, Alma, RHEL, Fedora, openSUSE... x86_64, físico, virtual o VPS.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#129695;</div><div class="feature-text"><strong>Windows</strong><span>Windows 10/11 y Windows Server sobre WSL2, sin Docker Desktop; arranca con el equipo.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128268;</div><div class="feature-text"><strong>Sin internet</strong><span>Docker, Compose, iptables, PostgreSQL, Redis y Caddy dentro del paquete.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128274;</div><div class="feature-text"><strong>HTTPS en cualquier caso</strong><span>Let's Encrypt por dominio, certificado propio, detrás de tu proxy o interno de prueba.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#127970;</div><div class="feature-text"><strong>Multiempresa</strong><span>Certificado automático para el dominio de cada empresa de soporte, solo si está dado de alta.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128190;</div><div class="feature-text"><strong>Copias</strong><span>Copia completa diaria (14 días), cifrada con age si se configura su clave pública.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#9881;</div><div class="feature-text"><strong>Mantenimiento</strong><span>Una sola orden: estado, actualizar, superadmin, certificado, copia, restaurar, registros.</span></div></div>
+</div>
+</section>
+
+<section id="requisitos">
+<h2>3. Requisitos del sistema</h2>
+<table>
+  <tr><th>Elemento</th><th>Mínimo</th><th>Notas</th></tr>
+  <tr><td>Sistema operativo</td><td>Cualquier Linux x86_64, o Windows 10 (2004+), 11 y Windows Server 2022/2025</td><td>En Windows se instala sobre WSL2 (apartado 4.3).</td></tr>
+  <tr><td>Procesador</td><td>x86_64 (Intel/AMD), 2 núcleos</td><td>No vale para ARM.</td></tr>
+  <tr><td>Memoria</td><td>2 GB</td><td>Recomendado 4 GB. Con menos de 4 GB y sin memoria de intercambio, el instalador crea 2 GB.</td></tr>
+  <tr><td>Disco</td><td>20 GB libres</td><td>Los adjuntos de los tickets y las fotos de los partes ocupan espacio.</td></tr>
+  <tr><td>Software</td><td>Ninguno previo</td><td>Docker y Docker Compose v2 se instalan solos (repositorio oficial o desde el paquete).</td></tr>
+  <tr><td>Acceso</td><td>Usuario con <code>sudo</code></td><td>Por consola o SSH. En Windows, un administrador.</td></tr>
+  <tr><td>Dominio</td><td>El de la plataforma (p. ej. <code>soporte.miempresa.es</code>)</td><td>Y el de cada empresa de soporte (y su dominio de usuarios, si lo usa), apuntando al mismo equipo.</td></tr>
+  <tr><td>Internet</td><td>No hace falta para instalar</td><td>Con el acceso «publico», Caddy pide los certificados a Let's Encrypt.</td></tr>
+</table>
+<h3 id="accesos">Cómo se llega a MASupport</h3>
+<p>El instalador lo pregunta (opción <code>--acceso</code>):</p>
+<table>
+  <tr><th>Acceso</th><th>Cuándo usarlo</th><th>Qué hace el instalador</th></tr>
+  <tr><td><span class="param-name">publico</span></td><td>VPS, o servidor propio con el router reenviando 80 y 443 al servidor.</td><td>Certificados de Let's Encrypt automáticos para la plataforma y para cada empresa, solo para dominios dados de alta y verificados.</td></tr>
+  <tr><td><span class="param-name">propio</span></td><td>La empresa tiene su certificado (comprado o de su entidad).</td><td>Usa ese certificado para todo: lo cómodo es un comodín (<code>*.soporte.miempresa.es</code>) que cubra la plataforma y las empresas.</td></tr>
+  <tr><td><span class="param-name">proxy</span></td><td>Ya hay un proxy HTTPS delante (nginx, IIS, Traefik, el del cortafuegos).</td><td>No instala Caddy: MASupport escucha en HTTP en el puerto que digas. Tu proxy debe pasar la cabecera <code>Host</code> y <code>X-Forwarded-Proto: https</code>.</td></tr>
+  <tr><td><span class="param-name">prueba</span></td><td>Ver la plataforma en la red local.</td><td>Certificados internos; los navegadores avisan.</td></tr>
+</table><p>Si los puertos 80 o 443 están ocupados, elige otros con <code>--puerto-http</code> y <code>--puerto-https</code>.</p>
+</section>
+
+<section id="instalacion">
+<h2>4. Instalación</h2>
+<div class="dir-tree"><span class="folder">INSTALL/</span>
+&#9500;&#9472;&#9472; <span class="file">LEEME_INSTALACION.txt</span>          <span class="file">qué usar en cada caso</span>
+&#9500;&#9472;&#9472; <span class="file">GUIA_INSTALACION_MASupport.html</span> <span class="file">esta guía</span>
+&#9500;&#9472;&#9472; <span class="highlight-file">INSTALAR_EN_WINDOWS.bat</span>        <span class="file">Windows (WSL2)</span>
+&#9500;&#9472;&#9472; <span class="folder">windows/</span>                       <span class="file">script de Windows y la Ubuntu para WSL2</span>
+&#9492;&#9472;&#9472; <span class="highlight-file">masupport-0.21.0.tar.gz</span>         <span class="file">paquete para Linux:</span>
+
+<span class="folder">masupport-0.21.0/</span>
+&#9500;&#9472;&#9472; <span class="highlight-file">masupport.sh</span>                   <span class="file">instalación y mantenimiento</span>
+&#9500;&#9472;&#9472; <span class="file">docker-compose.yml</span>             <span class="file">servicios (no hace falta tocarlo)</span>
+&#9500;&#9472;&#9472; <span class="file">Caddyfile · Caddyfile.propio · Caddyfile.prueba</span>
+&#9500;&#9472;&#9472; <span class="folder">postgres-init/</span>                 <span class="file">roles de la base de datos</span>
+&#9500;&#9472;&#9472; <span class="file">LICENCIA.txt · LEEME.txt · VERSION · SHA256SUMS</span>
+&#9500;&#9472;&#9472; <span class="folder">docker/</span>                        <span class="file">Docker, Compose e iptables para instalar sin internet</span>
+&#9492;&#9472;&#9472; <span class="folder">imagen/</span>                        <span class="file">masupport-app y base (PostgreSQL, Redis y Caddy)</span></div>
+
+<h3 id="linux">4.1 Linux (VPS, servidor propio, máquina virtual)</h3>
+<div class="flow"><div class="flow-step">Copiar el paquete</div><div class="flow-step">tar xzf</div><div class="flow-step">sudo ./masupport.sh instalar</div><div class="flow-step">Superadministrador</div><div class="flow-step">https://DOMINIO/plataforma/login</div></div>
+<pre><span class="cmd">scp</span> masupport-0.21.0.tar.gz <span class="param">usuario@IP-DEL-SERVIDOR</span>:/tmp/
+<span class="cmd">cd</span> /tmp &amp;&amp; <span class="cmd">tar</span> xzf masupport-0.21.0.tar.gz &amp;&amp; <span class="cmd">cd</span> masupport-0.21.0
+<span class="cmd">sudo ./masupport.sh instalar</span></pre>
+<ol>
+  <li><strong>Condiciones de uso:</strong> escribe <code>ACEPTO</code>.</li>
+  <li><strong>Comprobación del equipo</strong> y <strong>Docker</strong> (lo instala si falta; sin internet, desde el paquete).</li>
+  <li><strong>Datos:</strong> acceso, dominio de la plataforma y, según el caso, el correo para Let's Encrypt, el certificado propio o el puerto para tu proxy.</li>
+  <li><strong>Comprobación del dominio</strong> (solo «publico»): que apunta a este equipo.</li>
+  <li><strong>Configuración:</strong> crea <code>/opt/masupport/.env</code> con claves aleatorias, la memoria de intercambio si hace falta y abre el cortafuegos (<code>ufw</code> o <code>firewalld</code>) si está activo.</li>
+  <li><strong>Imágenes y arranque:</strong> carga la aplicación y la base, aplica las migraciones y arranca los servicios.</li>
+  <li><strong>Comprobación del acceso</strong> y <strong>copia diaria</strong> a las 03:30.</li>
+  <li><strong>Superadministrador:</strong> correo, nombre y contraseña (12 caracteres o más). Al final muestra la <strong>clave del doble factor</strong>: añádela en tu aplicación de autenticación.</li>
+</ol>
+
+<h3 id="desatendida">4.2 Instalación desatendida</h3>
+<pre><span class="cmd">sudo ./masupport.sh instalar</span> <span class="param">--acepto-condiciones</span> <span class="param">--acceso</span> <span class="string">publico</span> \
+     <span class="param">--dominio</span> <span class="string">soporte.miempresa.es</span> <span class="param">--correo</span> <span class="string">it@miempresa.es</span>
+<span class="comment"># Sin consola no se puede escribir la contraseña del superadministrador: después,</span>
+<span class="cmd">sudo /opt/masupport/masupport.sh superadmin</span></pre>
+
+<h3 id="windows">4.3 Windows</h3>
+<p>En Windows 10 (2004 o posterior), Windows 11 o Windows Server 2022/2025 de 64 bits, MASupport se instala dentro de WSL2 en una Ubuntu propia llamada <code>MASupport</code>, sin Docker Desktop ni la Microsoft Store.</p>
+<div class="flow"><div class="flow-step">INSTALAR_EN_WINDOWS.bat</div><div class="flow-step">Activa WSL2 (reiniciar si lo pide)</div><div class="flow-step">Crea la Ubuntu «MASupport»</div><div class="flow-step">masupport.sh instalar</div><div class="flow-step">Arranque con el equipo</div></div>
+<ol>
+  <li>Copia la carpeta <code>INSTALL</code> al equipo y haz doble clic en <code>INSTALAR_EN_WINDOWS.bat</code> (pide permisos de administrador).</li>
+  <li>Si WSL2 no estaba activado, lo activa y pide reiniciar: reinicia y vuelve a lanzarlo. Necesita la virtualización activada en la BIOS/UEFI.</li>
+  <li>Hace las mismas preguntas que en Linux (opciones igual: <code>INSTALAR_EN_WINDOWS.bat instalar --acceso prueba --dominio soporte.local</code>).</li>
+  <li>Deja la tarea programada <em>MASupport - arranque</em> (arranca con el equipo aunque nadie inicie sesión), reenvía los puertos de Windows a MASupport y los abre en el cortafuegos de Windows.</li>
+</ol>
+<pre><span class="cmd">INSTALAR_EN_WINDOWS.bat</span> <span class="string">estado</span>        <span class="comment"># cualquier orden de masupport.sh: superadmin, copia, parar, arrancar, registros...</span>
+<span class="cmd">INSTALAR_EN_WINDOWS.bat</span> <span class="string">desinstalar</span>   <span class="comment"># quita tarea, puertos y cortafuegos; borra los datos solo si escribes BORRAR DATOS</span></pre>
+
+<h3 id="sin-internet">4.4 Sin internet</h3>
+<p>Añade <code>--sin-internet</code>: Docker, Docker Compose, iptables y las imágenes salen del paquete. Con el acceso «publico» hará falta internet más tarde para los certificados de Let's Encrypt; sin internet, usa «propio» o «proxy».</p>
+</section>
+
+<section id="primeros-pasos">
+<h2>5. Primeros pasos tras instalar</h2>
+<div class="flow"><div class="flow-step">Plataforma</div><div class="flow-step">Nueva empresa</div><div class="flow-step">Enlace de invitación</div><div class="flow-step">Administrador</div><div class="flow-step">Dominio y correo</div></div>
+<ol>
+  <li>Entra en <code>https://DOMINIO/plataforma/login</code> con el correo, la contraseña y el <strong>código de 6 cifras</strong> del superadministrador.</li>
+  <li><strong>Nueva empresa:</strong> nombre, dominio de acceso (el de la plataforma o un subdominio suyo queda verificado al momento) y su administrador.</li>
+  <li>Si no hay correo configurado, la invitación no llega: botón <strong>Enlace de invitación</strong> en la tarjeta de la empresa, y se le pasa a mano.</li>
+  <li>El administrador configura su empresa: buzón de correo, equipo, clientes, plazos (ver <code>manual_administrador_MASupport.html</code>).</li>
+</ol>
+<div class="alert-info"><strong>Dominio de cada empresa.</strong> Con «publico», crea su registro DNS hacia este equipo (A, o CNAME hacia el dominio de la plataforma); el certificado se pide en el primer acceso, solo si está verificado. Con «propio», tu certificado debe cubrirlo. Con «prueba», en los equipos de la red el dominio debe apuntar a este equipo (DNS interno o fichero hosts).</div>
+</section>
+
+<section id="mantenimiento">
+<h2>6. Mantenimiento</h2>
+<h3 id="copias">6.1 Copias de seguridad</h3>
+<p>Cada día a las 03:30 se hace una copia completa (base de datos, archivos, claves y certificado propio) en <code>/opt/masupport/copias</code>, solo legible por root; se guardan 14 días. Si en <code>.env</code> pones <code>COPIAS_CLAVE_PUBLICA=age1...</code> y el equipo tiene <code>age</code>, la copia se cifra: guarda la clave PRIVADA fuera del equipo.</p>
+<pre><span class="cmd">sudo /opt/masupport/masupport.sh copia</span>                                   <span class="comment"># copia ahora</span>
+<span class="cmd">sudo /opt/masupport/masupport.sh restaurar</span> <span class="string">/opt/masupport/copias/masupport-AAAAMMDD-HHMMSS.tar.gz</span>
+<span class="cmd">sudo /opt/masupport/masupport.sh restaurar</span> <span class="string">copia.tar.gz.age</span> <span class="string">/ruta/clave_privada_age.txt</span>   <span class="comment"># si está cifrada</span></pre>
+<h3 id="actualizar">6.2 Actualizar</h3>
+<pre><span class="cmd">tar</span> xzf masupport-NUEVA.tar.gz &amp;&amp; <span class="cmd">cd</span> masupport-NUEVA
+<span class="cmd">sudo ./masupport.sh actualizar</span>   <span class="comment"># copia de seguridad, imágenes nuevas y migraciones; conserva claves y datos</span></pre>
+<h3 id="correo">6.3 Correo de la plataforma</h3>
+<p>Para que salgan las invitaciones de empresas sin buzón propio, rellena en <code>/opt/masupport/.env</code> <code>SMTP_HOST</code>, <code>SMTP_PUERTO</code>, <code>SMTP_USUARIO</code>, <code>SMTP_CLAVE</code>, <code>SMTP_REMITENTE</code> y <code>SMTP_SEGURIDAD</code>, y reinicia: <code>sudo /opt/masupport/masupport.sh reiniciar</code>.</p>
+</section>
+
+<section id="parametros">
+<h2>7. Referencia: órdenes y opciones</h2>
+<table>
+  <tr><th>Orden</th><th>Qué hace</th></tr>
+  <tr><td><span class="param-name">instalar</span></td><td>Instalación completa (desde la carpeta del paquete).</td></tr>
+  <tr><td><span class="param-name">actualizar</span></td><td>Copia de seguridad y actualización (desde el paquete nuevo).</td></tr>
+  <tr><td><span class="param-name">estado</span></td><td>Servicios, versión, acceso, dirección y si hay superadministrador.</td></tr>
+  <tr><td><span class="param-name">superadmin</span></td><td>Crea el superadministrador o, si el correo ya existe, le pone contraseña y doble factor nuevos.</td></tr>
+  <tr><td><span class="param-name">certificado CERT CLAVE</span></td><td>Cambia el certificado propio (acceso «propio»).</td></tr>
+  <tr><td><span class="param-name">copia</span> · <span class="param-name">restaurar FICHERO [CLAVE_AGE]</span></td><td>Copia de seguridad y restauración (sustituye los datos actuales).</td></tr>
+  <tr><td><span class="param-name">parar · arrancar · reiniciar · registros [servicio]</span></td><td>Servicios y sus registros (<code>app</code>, <code>trabajos</code>, <code>migrar</code>, <code>caddy</code>, <code>db</code>).</td></tr>
+  <tr><td><span class="param-name">desinstalar</span></td><td>Quita los servicios; ofrece una copia y conserva los datos salvo que se escriba <code>BORRAR DATOS</code>.</td></tr>
+</table><table>
+  <tr><th>Opción de «instalar»</th><th>Tipo</th><th>Descripción</th></tr>
+  <tr><td><span class="param-name">--acceso</span></td><td><span class="badge badge-default">publico</span></td><td><code>publico</code>, <code>propio</code>, <code>proxy</code> o <code>prueba</code>.</td></tr>
+  <tr><td><span class="param-name">--dominio</span></td><td><span class="badge badge-required">obligatoria</span></td><td>Dominio de la plataforma.</td></tr>
+  <tr><td><span class="param-name">--correo</span></td><td><span class="badge badge-required">con «publico»</span></td><td>Correo técnico para Let's Encrypt.</td></tr>
+  <tr><td><span class="param-name">--cert</span>, <span class="param-name">--clave</span></td><td><span class="badge badge-required">con «propio»</span></td><td>Certificado PEM (cadena completa) y su clave sin contraseña.</td></tr>
+  <tr><td><span class="param-name">--puerto-app</span>, <span class="param-name">--ip-app</span></td><td><span class="badge badge-default">8080 · 127.0.0.1</span></td><td>Con «proxy»: puerto HTTP y dónde escucha (<code>0.0.0.0</code> si el proxy está en otro equipo).</td></tr>
+  <tr><td><span class="param-name">--puerto-http</span>, <span class="param-name">--puerto-https</span></td><td><span class="badge badge-default">80 · 443</span></td><td>Puertos del equipo si 80/443 están ocupados.</td></tr>
+  <tr><td><span class="param-name">--sin-internet</span></td><td><span class="badge badge-optional">opcional</span></td><td>No descarga nada.</td></tr>
+  <tr><td><span class="param-name">--acepto-condiciones</span> · <span class="param-name">--si</span></td><td><span class="badge badge-optional">opcional</span></td><td>Acepta la licencia sin preguntar · continúa aunque el dominio no apunte aún al equipo.</td></tr>
+</table>
+</section>
+
+<section id="ejemplos">
+<h2>8. Ejemplos</h2>
+<pre><span class="comment"># VPS con dominio público</span>
+<span class="cmd">sudo ./masupport.sh instalar</span> <span class="param">--acceso</span> <span class="string">publico</span> <span class="param">--dominio</span> <span class="string">soporte.miempresa.es</span> <span class="param">--correo</span> <span class="string">it@miempresa.es</span>
+<span class="comment"># Servidor de la oficina detrás del IIS o nginx de la empresa (en otro equipo)</span>
+<span class="cmd">sudo ./masupport.sh instalar</span> <span class="param">--acceso</span> <span class="string">proxy</span> <span class="param">--puerto-app</span> <span class="string">8080</span> <span class="param">--ip-app</span> <span class="string">0.0.0.0</span> <span class="param">--dominio</span> <span class="string">soporte.miempresa.es</span>
+<span class="comment"># Red sin internet con certificado comodín propio</span>
+<span class="cmd">sudo ./masupport.sh instalar</span> <span class="param">--sin-internet</span> <span class="param">--acceso</span> <span class="string">propio</span> <span class="param">--cert</span> <span class="string">/root/comodin.pem</span> <span class="param">--clave</span> <span class="string">/root/comodin.key</span> <span class="param">--dominio</span> <span class="string">soporte.miempresa.local</span></pre>
+</section>
+
+<section id="problemas">
+<h2>9. Resolución de problemas</h2>
+<table>
+  <tr><th>Problema</th><th>Causa</th><th>Solución</th></tr>
+  <tr><td>«El puerto 80 ya lo usa otro programa»</td><td>Apache, nginx o IIS en el equipo.</td><td>Otros puertos (<code>--puerto-http</code>, <code>--puerto-https</code>) o <code>--acceso proxy</code>.</td></tr>
+  <tr><td>«La aplicación no arranca»</td><td>Migraciones o base de datos con error.</td><td><code>masupport.sh registros migrar app</code>.</td></tr>
+  <tr><td>El navegador avisa del certificado</td><td>DNS que no apunta al equipo, puertos 80/443 cerrados desde internet («publico») o acceso «prueba».</td><td>Revisa el DNS y el reenvío de puertos; <code>masupport.sh registros caddy</code>.</td></tr>
+  <tr><td>El dominio de una empresa no tiene certificado</td><td>No está verificado en MASupport o su DNS no apunta aquí.</td><td>Verifícalo en la plataforma o en su Administración › Dominios.</td></tr>
+  <tr><td>No salen las invitaciones</td><td>Sin correo de la plataforma ni buzón de la empresa.</td><td>Botón «Enlace de invitación» / «Copiar enlace», o configura el SMTP («Correo de la plataforma»).</td></tr>
+  <tr><td>Perdí la clave del doble factor del superadministrador</td><td>—</td><td><code>sudo /opt/masupport/masupport.sh superadmin</code> con el mismo correo y responde «s».</td></tr>
+  <tr><td>Windows: «No se pudo activar WSL2»</td><td>Virtualización desactivada en la BIOS/UEFI.</td><td>Actívala y vuelve a lanzar el .bat.</td></tr>
+  <tr><td>«El núcleo de este sistema no admite nf_tables»</td><td>Linux muy antiguo sin iptables.</td><td>Instala iptables de la distribución y repite.</td></tr>
+</table>
+</section>
+
+<section id="legal">
+<h2>10. Aviso legal</h2>
+<div class="alert-warning"><strong>Responsabilidad.</strong> Cada empresa de soporte es responsable del tratamiento de los datos de sus clientes; quien opera la instalación es encargado del tratamiento. Guarda fuera del equipo el fichero <code>.env</code> (claves) y, si las copias van cifradas, la clave privada de age.</div>
+<div class="card"><div class="card-header">Limitaciones</div><ul>
+  <li>Software libre y gratuito con licencia MIT (LICENCIA.txt).</li>
+  <li>Con el acceso «proxy», el HTTPS (TLS 1.2 o superior) lo pone el proxy de la empresa.</li>
+  <li>El certificado de prueba no vale para uso real.</li>
+</ul></div>
+</section>
+
+<footer>MASupport · Guía de instalación de MASupport · versión 0.21.4 · actualizado el 20/10/2026 · Desarrollado por <a href="https://masoft.es">Masoft.es</a></footer>
+</main>
+</body>
+</html>

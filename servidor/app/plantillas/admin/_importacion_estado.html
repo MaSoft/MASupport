@@ -1,0 +1,21 @@
+{# Estado y resultado de una importación; se refresca solo mientras está en marcha. #}
+{% from "_macros.html" import icono %}
+{% set marcha = imp.estado in ("pendiente", "en_curso") %}
+<section class="tarjeta" id="estado-importacion" {% if marcha %}hx-get="/admin/datos/importaciones/{{ imp.id }}?parcial=1" hx-trigger="every 5s" hx-headers='{"X-Sondeo": "1"}' hx-swap="outerHTML"{% endif %}>
+  <div class="cab"><h3>{{ icono("historial", "p") }} Resultado</h3><span class="chip imp-{{ imp.estado }}">{{ ESTADOS[imp.estado] }}</span></div>
+  <div class="cuerpo">
+    {% if marcha %}<p class="mudo">{{ icono("reloj", "p") }} Importando en segundo plano. Esta página se actualiza sola; puedes cerrarla.</p>{% endif %}
+    {% set cuentas = imp.progreso.get("cuentas") or {} %}
+    {% if cuentas %}
+    <div class="tabla-contenedor"><table class="tabla">
+      <thead><tr><th>Qué</th><th class="num">Nuevos</th><th class="num">Ya estaban</th><th class="num">Sin datos</th><th class="num">Con error</th></tr></thead>
+      <tbody>{% for tipo in ("empresas", "contactos", "conocimiento", "tickets", "mensajes") if tipo in cuentas %}{% set c = cuentas[tipo] %}<tr>
+        <td>{{ CONJUNTOS[tipo] }}</td><td class="num">{{ c.get("nuevos", 0) }}</td><td class="num">{{ c.get("ya", 0) }}</td>
+        <td class="num">{{ c.get("omitidos", 0) }}</td><td class="num">{{ c.get("errores", 0) }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% elif not marcha %}<p class="mudo">No se ha importado nada.</p>{% endif %}
+    {% if imp.registro %}<details class="mt"><summary>Registro ({{ imp.registro.count("\n") + 1 }} líneas)</summary><pre class="registro">{{ imp.registro }}</pre></details>{% endif %}
+    {% if imp.estado == "terminada" %}<p class="mudo peq mt">Los artículos importados no se ven en el portal hasta que los revises y marques como públicos. Los contactos no tienen acceso al portal hasta que se lo des.</p>{% endif %}
+    {% if marcha %}<form class="mt" method="post" action="/admin/datos/importaciones/{{ imp.id }}/cancelar" data-confirmar="¿Detener la importación? Lo ya importado se queda." data-boton="Detener"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton">{{ icono("stop", "p") }} Detener</button></form>{% endif %}
+  </div>
+</section>

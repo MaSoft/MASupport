@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, estado, vacio %}
+{% block titulo %}Destacados{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina">
+  <div><h1>Destacados</h1><div class="sub">Tus tickets destacados con tus observaciones · solo los ves tú</div></div>
+  {% if n_archivados %}<a class="boton" href="/destacados{{ '' if ver_archivados else '?archivados=1' }}">{{ icono("ojo", "p") }} {{ "Ocultar archivados" if ver_archivados else "Ver archivados (" ~ n_archivados ~ ")" }}</a>{% endif %}
+</div>
+<section class="tarjeta">
+{% if filas %}
+<div class="tabla-contenedor"><table class="tabla">
+  <thead><tr><th>Ticket</th><th class="ocultar-movil">Estado</th><th class="ocultar-movil">Observaciones</th><th class="num" data-ordenar="no">Acciones</th></tr></thead>
+  <tbody>{% for m, t in filas %}<tr>
+    <td class="max"><a class="asunto{{ ' t-' ~ t.atencion if t.atencion }}" href="/tickets/{{ t.numero }}">{{ t.codigo }} {{ t.asunto }}</a>{% if m.archivado %} <span class="chip gris">Archivado</span>{% endif %}
+      <div class="solo-movil mt-p">{{ estado(t.estado) }}{% if m.nota %}<div class="texto-largo peq mt-p">{{ m.nota }}</div>{% endif %}</div></td>
+    <td class="ocultar-movil">{{ estado(t.estado) }}</td>
+    <td class="max ocultar-movil">{% if m.nota %}<span class="texto-largo">{{ m.nota }}</span>{% else %}<span class="mudo">—</span>{% endif %}</td>
+    <td class="num"><div class="fila nowrap derecha">
+      <button class="boton p fantasma" data-abrir-dialogo="obs-{{ m.id }}" title="{{ 'Editar' if m.nota else 'Añadir' }} observaciones" aria-label="{{ 'Editar' if m.nota else 'Añadir' }} observaciones">{{ icono("lapiz", "p") }}</button>
+      <form method="post" action="/marcas/{{ m.id }}/archivar"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton p">{{ "Recuperar" if m.archivado else "Archivar" }}</button></form>
+      <form method="post" action="/marcas/{{ m.id }}/quitar"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton p" title="Quitar de destacados" aria-label="Quitar de destacados">{{ icono("x", "p") }}</button></form>
+    </div></td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+{% for m, t in filas %}
+<dialog id="obs-{{ m.id }}"><form method="post" action="/marcas/{{ m.id }}/nota">
+  <div class="cab"><h2>Observaciones de {{ t.codigo }}</h2><button type="button" class="boton-icono" data-cerrar-dialogo aria-label="Cerrar">{{ icono("x") }}</button></div>
+  <div class="cuerpo"><input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="mudo peq mb">{{ t.asunto }}</div>
+    <div class="campo"><label for="obs-n-{{ m.id }}">Observaciones (solo las ves tú)</label><textarea id="obs-n-{{ m.id }}" name="nota" rows="5" maxlength="4000">{{ m.nota }}</textarea></div></div>
+  <div class="acciones"><button type="button" class="boton" data-cerrar-dialogo>Cancelar</button><button class="boton primario">Guardar</button></div>
+</form></dialog>
+{% endfor %}
+{% else %}{{ vacio("Todos tus destacados están archivados. Pulsa «Ver archivados» para verlos.", "estrella") }}{% endif %}
+</section>
+{% endblock %}

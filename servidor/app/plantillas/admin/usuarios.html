@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, avatar %}
+{% block titulo %}Equipo{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><h1>Equipo</h1><div class="sub">{% if es_it %}Personal de IT de {{ tenant.nombre }} y de sus <a href="/externas">subcontratas</a>. Los empleados están en <a href="/contactos">Empleados</a>.{% else %}Personal de {{ tenant.nombre }}, de sus <a href="/externas">subcontratas</a> y el IT interino de los clientes. Los clientes están en <a href="/contactos">Contactos</a>.{% endif %}</div></div>
+  <button class="boton primario" data-abrir-dialogo="dlg-usuario">{{ icono("mas", "p") }} Invitar</button></div>
+{% include "admin/_nav.html" %}
+<section class="tarjeta"><div class="tabla-contenedor"><table class="tabla">
+  <thead><tr><th>Persona</th><th>Rol</th>{% if con_sedes %}<th>Sedes</th>{% endif %}<th class="{{ 'ocultar-medio' if con_sedes }} ocultar-movil">Doble factor</th><th title="Asistente de IA: según su rol (Ajustes) o una excepción para esta persona">IA</th><th class="ocultar-movil{{ ' ocultar-medio' if con_sedes }}">Último acceso</th><th>Estado</th><th data-ordenar="no"></th></tr></thead>
+  <tbody>{% for u in lista %}<tr>
+    <td><div class="fila nowrap">{{ avatar(u.nombre, u) }}<div><div>{{ u.nombre }}</div><div class="mudo peq">{{ u.email }}</div></div></div></td>
+    <td>{% if u.id == sesion.uid %}<span title="Tu propio rol solo lo puede cambiar otro administrador">{{ NOMBRES_ROL[u.rol] }} <span class="chip gris">Tú</span></span>{% else %}<form method="post" action="/admin/usuarios/{{ u.id }}" class="fila nowrap" data-auto><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="accion" value="rol">
+      <select name="rol" aria-label="Rol" class="sel-rol">{% for r in ROLES %}<option value="{{ r }}" {{ "selected" if u.rol == r }}>{{ NOMBRES_ROL[r] }}</option>{% endfor %}</select></form>{% endif %}</td>
+    {% if con_sedes %}<td>{% if u.rol in ROLES_CON_SEDE %}{% set mias = sedes_de.get(u.id, []) %}
+      <button class="boton-enlace" hx-get="/admin/usuarios/{{ u.id }}/sedes" hx-target="#panel-sedes" data-abrir-dialogo="dlg-sedes" title="Cambiar sus sedes">{% if mias %}{% for sid in mias %}<span class="chip">{{ nombres_sede.get(sid, "—") }}</span> {% endfor %}{% else %}<span class="chip gris">Todas</span>{% endif %}</button>
+      {% else %}<span class="chip gris" title="El administrador ve siempre todas las sedes">Todas</span>{% endif %}</td>{% endif %}
+    <td class="{{ 'ocultar-medio' if con_sedes }} ocultar-movil">{% if u.totp_activo %}<span class="chip ok">Sí</span>{% elif exige_2fa(u) %}<span class="chip vencido">Obligatorio</span>{% else %}<span class="chip gris">No</span>{% endif %}</td>
+    <td>{% if u.rol in ROLES_IA %}<form method="post" action="/admin/usuarios/{{ u.id }}" data-auto><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="accion" value="ia">
+      <select name="ia" aria-label="Asistente de IA de {{ u.nombre }}" class="sel-ia">
+        <option value="" {{ "selected" if not u.ia }}>Según su rol ({{ "sí" if u.rol in ia_roles else "no" }})</option>
+        <option value="si" {{ "selected" if u.ia == "si" }}>Permitir siempre</option>
+        <option value="no" {{ "selected" if u.ia == "no" }}>Denegar siempre</option></select></form>{% else %}<span class="mudo">—</span>{% endif %}</td>
+    <td class="ocultar-movil{{ ' ocultar-medio' if con_sedes }}" data-valor="{{ u.ultimo_acceso.isoformat() if u.ultimo_acceso else '' }}">{{ u.ultimo_acceso|fecha(request) }} {{ u.ultimo_acceso|hora(request) }}</td>
+    <td>{% if not u.activo %}<span class="chip gris">Baja</span>{% elif not u.password_hash %}<span class="chip a-propuesta">Invitado</span>{% else %}<span class="chip ok">Activo</span>{% endif %}</td>
+    <td class="derecha"><div class="fila derecha acciones-persona">
+      <button class="boton p" hx-get="/admin/usuarios/{{ u.id }}/grupos" hx-target="#panel-grupos" data-abrir-dialogo="dlg-grupos">Grupos</button>
+      {% if not u.password_hash and u.activo %}<form method="post" action="/admin/usuarios/{{ u.id }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="accion" value="reenviar"><button class="boton p">Reenviar</button></form><form method="post" action="/admin/enlace/{{ u.id }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton p">Copiar enlace</button></form>{% endif %}
+      {% if es_it and u.rol in ("coordinador", "supervisor", "tecnico") %}<form method="post" action="/admin/usuarios/{{ u.id }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="accion" value="boveda"><button class="boton p" title="{{ 'Puede abrir la bóveda de contraseñas: pulsa para quitárselo' if u.acceso_boveda else 'No abre la bóveda de contraseñas: pulsa para dárselo' }}">{{ icono("candado", "p") }} {{ "Bóveda: sí" if u.acceso_boveda else "Bóveda: no" }}</button></form>{% endif %}
+      <form method="post" action="/admin/usuarios/{{ u.id }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="accion" value="jornada"><button class="boton p" title="{{ 'Ficha su jornada: pulsa para quitarlo (socios, autónomos)' if u.registra_jornada else 'No ficha: pulsa para que registre su jornada' }}">{{ "Ficha jornada" if u.registra_jornada else "No ficha" }}</button></form>
+      {% if u.totp_activo %}<form method="post" action="/admin/usuarios/{{ u.id }}" data-confirmar="{{ u.nombre }} tendrá que volver a activar el doble factor al entrar (por ejemplo, si ha perdido el móvil)." data-boton="Reiniciar"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="accion" value="reiniciar_2fa"><button class="boton p">Reiniciar 2FA</button></form>{% endif %}
+      {% if u.id != sesion.uid %}<form method="post" action="/admin/usuarios/{{ u.id }}" data-confirmar="{{ ('Se dará de baja a ' ~ u.nombre ~ ' y se cerrarán sus sesiones.') if u.activo else ('Se reactivará a ' ~ u.nombre ~ '.') }}" data-boton="{{ 'Dar de baja' if u.activo else 'Reactivar' }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="accion" value="activo"><button class="boton p {{ 'peligro' if u.activo }}">{{ "Baja" if u.activo else "Reactivar" }}</button></form>{% endif %}
+    </div></td>
+  </tr>{% endfor %}</tbody>
+</table></div></section>
+{% if externos %}
+<section class="tarjeta"><div class="cab"><h3>Personal de subcontratas</h3><span class="mudo peq">Su rol, baja y alta se cambian en la ficha de su subcontrata</span></div>
+<div class="tabla-contenedor"><table class="tabla">
+  <thead><tr><th>Persona</th><th>Subcontrata</th><th>Rol</th><th>Estado</th></tr></thead>
+  <tbody>{% for u in externos %}{% set e = externas_por_id.get(u.externa_id) %}<tr>
+    <td><div class="fila nowrap">{{ avatar(u.nombre, u) }}<div><div>{{ u.nombre }}</div><div class="mudo peq">{{ u.email }}</div></div></div></td>
+    <td>{% if e %}<a href="/externas/{{ e.id }}">{{ e.nombre }}</a>{% else %}—{% endif %}</td>
+    <td>{{ NOMBRES_ROL[u.rol] }}</td>
+    <td>{% if not u.activo %}<span class="chip gris">Baja</span>{% elif not u.password_hash %}<span class="chip a-propuesta">Invitado</span>{% else %}<span class="chip ok">Activo</span>{% endif %}</td>
+  </tr>{% endfor %}</tbody>
+</table></div></section>
+{% endif %}
+{% if its %}
+<section class="tarjeta"><div class="cab"><h3>IT interino de clientes</h3><span class="mudo peq">Ven todos los tickets y el inventario de su empresa; solo añaden notas</span></div>
+<div class="tabla-contenedor"><table class="tabla">
+  <thead><tr><th>Persona</th><th>Empresa</th><th>Doble factor</th><th class="ocultar-movil">Último acceso</th><th>Estado</th><th data-ordenar="no"></th></tr></thead>
+  <tbody>{% for u in its %}{% set e = empresas_por_id.get(u.empresa_id) %}<tr>
+    <td><div class="fila nowrap">{{ avatar(u.nombre, u) }}<div><div>{{ u.nombre }}</div><div class="mudo peq">{{ u.email }}</div></div></div></td>
+    <td>{% if e %}<a href="/empresas/{{ e.id }}">{{ e.nombre }}</a>{% else %}<span class="chip vencido">Sin empresa</span>{% endif %}</td>
+    <td>{% if u.totp_activo %}<span class="chip ok">Sí</span>{% elif exige_2fa(u) %}<span class="chip vencido">Obligatorio</span>{% else %}<span class="chip gris">No</span>{% endif %}</td>
+    <td class="ocultar-movil" data-valor="{{ u.ultimo_acceso.isoformat() if u.ultimo_acceso else '' }}">{{ u.ultimo_acceso|fecha(request) }} {{ u.ultimo_acceso|hora(request) }}</td>
+    <td>{% if not u.activo %}<span class="chip gris">Baja</span>{% elif not u.password_hash %}<span class="chip a-propuesta">Invitado</span>{% else %}<span class="chip ok">Activo</span>{% endif %}</td>
+    <td class="derecha"><div class="fila nowrap">
+      {% if not u.password_hash and u.activo %}<form method="post" action="/admin/usuarios/{{ u.id }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="accion" value="reenviar"><button class="boton p">Reenviar</button></form><form method="post" action="/admin/enlace/{{ u.id }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton p">Copiar enlace</button></form>{% endif %}
+      {% if u.totp_activo %}<form method="post" action="/admin/usuarios/{{ u.id }}" data-confirmar="{{ u.nombre }} tendrá que volver a activar el doble factor al entrar (por ejemplo, si ha perdido el móvil)." data-boton="Reiniciar"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="accion" value="reiniciar_2fa"><button class="boton p">Reiniciar 2FA</button></form>{% endif %}
+      <form method="post" action="/admin/usuarios/{{ u.id }}" data-confirmar="{{ ('Se dará de baja a ' ~ u.nombre ~ ' y se cerrarán sus sesiones.') if u.activo else ('Se reactivará a ' ~ u.nombre ~ '.') }}" data-boton="{{ 'Dar de baja' if u.activo else 'Reactivar' }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="accion" value="activo"><button class="boton p {{ 'peligro' if u.activo }}">{{ "Baja" if u.activo else "Reactivar" }}</button></form>
+    </div></td>
+  </tr>{% endfor %}</tbody>
+</table></div></section>
+{% endif %}
+<dialog id="dlg-usuario"><form method="post" action="/admin/usuarios/nuevo">
+  <div class="cab"><h2>Invitar al equipo</h2><button type="button" class="boton-icono" data-cerrar-dialogo aria-label="Cerrar">{{ icono("x") }}</button></div>
+  <div class="cuerpo"><input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="campo"><label for="u-n">Nombre</label><input id="u-n" name="nombre" required maxlength="120"></div>
+    <div class="campo"><label for="u-e">Correo</label><input id="u-e" name="email" type="email" required maxlength="254"></div>
+    <div class="campo"><label for="u-r">Rol</label><select id="u-r" name="rol">
+      <optgroup label="Personal propio">{% for r in ROLES %}<option value="{{ r }}" {{ "selected" if r == "tecnico" }}>{{ NOMBRES_ROL[r] }}</option>{% endfor %}</optgroup>
+      {% if activas %}<optgroup label="Subcontrata">{% for r in ROLES_EXTERNOS %}<option value="{{ r }}">{{ NOMBRES_ROL[r] }}</option>{% endfor %}</optgroup>{% endif %}
+      {% if empresas_activas and not es_it %}<optgroup label="Cliente"><option value="it_interino">{{ NOMBRES_ROL["it_interino"] }}</option></optgroup>{% endif %}</select>
+      <span class="ayuda">Administrador: todo. Coordinador: reparte y ve a todo el equipo. Supervisor: sus grupos. Técnico: solo lo suyo. Administración: solo los pedidos (presupuesto, aceptación y compra), sin tickets. Responsable externo: las asistencias de su subcontrata. Técnico externo: solo las suyas.{% if not es_it %} IT interino: el IT propio de un cliente; ve todos los tickets y el inventario de su empresa sin poder cambiarlos y solo añade notas para el equipo.{% endif %}</span></div>
+    {% if activas %}<div class="campo"><label for="u-x">Subcontrata</label><select id="u-x" name="externa"><option value="">— Solo para personal de subcontrata —</option>{% for e in activas %}<option value="{{ e.id }}">{{ e.nombre }}{{ " (autónomo)" if e.tipo == "autonomo" }}</option>{% endfor %}</select></div>
+    {% else %}<p class="mudo peq">Para invitar a personal de una subcontrata, créala antes en <a href="/externas">Subcontratas</a>.</p>{% endif %}
+    {% if empresas_activas and not es_it %}<div class="campo"><label for="u-emp">Empresa cliente</label><select id="u-emp" name="empresa"><option value="">— Solo para el IT interino —</option>{% for e in empresas_activas %}<option value="{{ e.id }}">{{ e.nombre }}</option>{% endfor %}</select></div>{% endif %}
+  </div>
+  <div class="acciones"><button type="button" class="boton" data-cerrar-dialogo>Cancelar</button><button class="boton primario">Enviar invitación</button></div>
+</form></dialog>
+<dialog id="dlg-grupos"><div id="panel-grupos" class="cuerpo">Cargando…</div></dialog>
+{% if con_sedes %}<dialog id="dlg-sedes"><div id="panel-sedes" class="cuerpo">Cargando…</div></dialog>{% endif %}
+{% endblock %}

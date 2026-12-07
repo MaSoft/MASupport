@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manual de supervisión y coordinación</title>
+<style>
+:root{--primary:#1a3a5c;--primary-light:#2c5f8a;--accent:#7c3aed;--bg:#f7f9fc;--card-bg:#ffffff;--text:#1a1a2e;--text-light:#555;--border:#dde3ea;--code-bg:#0d1117;--code-text:#e6edf3;--success:#16a34a;--warning:#ca8a04;--danger:#dc2626;--info:#2563eb}
+html{scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+nav{position:fixed;top:0;left:0;width:280px;height:100vh;overflow-y:auto;background:var(--primary);color:#fff;padding:20px 0}
+nav .nav-title{font-size:20px;font-weight:600;padding:0 22px}
+nav .nav-subtitle{font-size:12px;opacity:.7;padding:2px 22px 16px;border-bottom:1px solid rgba(255,255,255,.12)}
+nav ul{list-style:none;margin:0;padding:10px 0}
+nav ul li a{display:block;color:#dbe5f0;text-decoration:none;padding:6px 22px;font-size:14px}
+nav ul li a:hover{background:rgba(255,255,255,.08);color:#fff}
+nav li.section-title{font-size:11px;text-transform:uppercase;letter-spacing:.08em;opacity:.55;padding:14px 22px 4px}
+nav a.sub{padding-left:38px;font-size:13px}
+main{margin-left:280px;padding:0 48px 48px}
+.page-header{background:linear-gradient(135deg,#0f2440 0%,#1a3a5c 55%,#2c5f8a 100%);color:#fff;margin:0 -48px 32px;padding:46px 48px 40px}
+.page-header h1{font-size:36px;font-weight:300;margin:0 0 6px}
+.page-header .version{opacity:.85}
+.page-header .tagline{margin-top:10px;max-width:780px;opacity:.9}
+h2{color:var(--primary);border-bottom:2px solid var(--primary);padding-bottom:6px;margin-top:42px}
+h3{color:var(--primary-light);margin-top:26px}
+.card{background:var(--card-bg);border:1px solid var(--border);border-radius:10px;padding:18px 22px;margin:14px 0}
+.card-header{font-weight:600;color:var(--primary);margin-bottom:8px}
+.module-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.module-card{background:#fff;border:1px solid var(--border);border-top:4px solid var(--accent);border-radius:10px;padding:16px 18px}
+.module-card h4{margin:0 0 6px;color:var(--primary)}
+table{width:100%;border-collapse:collapse;margin:12px 0;background:#fff;font-size:14px}
+th{background:var(--primary);color:#fff;text-align:left;padding:8px 10px;font-weight:600}
+td{padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:nth-child(even) td{background:#f8fafc}
+tr:hover td{background:#eef4fb}
+.param-name{font-family:Consolas,monospace;color:var(--accent);font-weight:600}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:600}
+.badge-required{background:#fdecec;color:var(--danger)}
+.badge-optional{background:#e8effd;color:var(--info)}
+.badge-default{background:#e8f6ed;color:var(--success)}
+pre{background:var(--code-bg);color:var(--code-text);padding:14px 16px;border-radius:8px;overflow-x:auto;font-size:13px}
+pre .cmd{color:#79c0ff}pre .param{color:#ffa657}pre .string{color:#a5d6ff}pre .comment{color:#8b949e}
+code{font-family:Consolas,monospace;background:#eef1f5;padding:1px 5px;border-radius:4px;font-size:13px}
+pre code{background:none;padding:0}
+.alert-info,.alert-warning,.alert-danger,.alert-success{padding:12px 16px;border-radius:8px;margin:14px 0;border-left:4px solid}
+.alert-info{background:#e8effd;border-color:var(--info)}
+.alert-warning{background:#fdf6e3;border-color:var(--warning)}
+.alert-danger{background:#fdecec;border-color:var(--danger)}
+.alert-success{background:#e8f6ed;border-color:var(--success)}
+.flow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.flow-step{background:#fff;border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:14px;position:relative}
+.flow-step:not(:last-child)::after{content:'▶';position:absolute;right:-12px;top:50%;transform:translateY(-50%);color:var(--accent);font-size:10px}
+.dir-tree{font-family:Consolas,monospace;background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:14px 16px;font-size:13px;white-space:pre;overflow-x:auto}
+.dir-tree .folder{color:var(--primary);font-weight:600}.dir-tree .file{color:var(--text-light)}.dir-tree .highlight-file{color:var(--accent);font-weight:600}
+.feature-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.feature-item{display:flex;gap:12px;background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px}
+.feature-icon{font-size:22px;line-height:1}
+.feature-text strong{display:block;color:var(--primary)}
+.feature-text span{font-size:13px;color:var(--text-light)}
+footer{text-align:center;color:var(--text-light);font-size:13px;margin-top:48px;padding-top:16px;border-top:1px solid var(--border)}
+@media (max-width:900px){nav{display:none}main{margin-left:0;padding:0 18px 32px}.page-header{margin:0 -18px 24px;padding:32px 18px}}
+@media print{nav{display:none}main{margin:0;padding:0}body{font-size:10pt;background:#fff}.page-break{page-break-before:always}}
+td,.card,li,p{overflow-wrap:break-word}
+td code{overflow-wrap:anywhere}
+@media (max-width:900px){table{display:block;overflow-x:auto}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-title">MASupport</div>
+  <div class="nav-subtitle">Supervisión y coordinación · soporte multiempresa · 0.25.2</div>
+  <ul>
+    <li class="section-title">Manual</li>
+    <li><a href="#introduccion">1. Introducción y propósito</a></li>
+    <li><a href="#caracteristicas">2. Características principales</a></li>
+    <li><a href="#requisitos">3. Requisitos</a></li>
+    <li><a href="#acceso">4. Acceso y menú</a></li>
+    <li><a href="#interfaz">5. El día a día con los tickets</a></li>
+    <li><a class="sub" href="#inicio">5.1 Inicio</a></li>
+    <li><a class="sub" href="#tickets">5.2 Lista y ficha del ticket</a></li>
+    <li><a class="sub" href="#asignar">5.3 Asignar y reasignar</a></li>
+    <li><a class="sub" href="#fusionar">5.4 Fusionar tickets</a></li>
+    <li><a class="sub" href="#herramientas">5.5 Tus herramientas personales</a></li>
+    <li><a href="#supervision">6. Supervisión</a></li>
+    <li><a class="sub" href="#sup-ve">6.1 Qué ve un supervisor</a></li>
+    <li><a class="sub" href="#coordinacion">6.2 Pantalla Coordinación</a></li>
+    <li><a class="sub" href="#asistencias">6.3 Pedir y seguir asistencias</a></li>
+    <li><a class="sub" href="#agenda-equipo">6.4 Agenda del equipo</a></li>
+    <li><a class="sub" href="#cronos-equipo">6.5 Cronómetros del equipo</a></li>
+    <li><a class="sub" href="#fotos">6.6 Fotos de perfil</a></li>
+    <li><a class="sub" href="#conocimiento">6.7 Publicar conocimiento</a></li>
+    <li><a href="#coordinador">7. Coordinación</a></li>
+    <li><a class="sub" href="#revisar">7.1 Por revisar</a></li>
+    <li><a class="sub" href="#escalados">7.2 Escalados y seguimiento</a></li>
+    <li><a class="sub" href="#validar">7.3 Validar partes</a></li>
+    <li><a class="sub" href="#tiempo-equipo">7.4 Tiempo del equipo</a></li>
+    <li><a class="sub" href="#jornada-equipo">7.5 Control horario del equipo</a></li>
+    <li><a class="sub" href="#clientes">7.6 Empresas y contactos</a></li>
+    <li><a class="sub" href="#subcontratas">7.7 Subcontratas</a></li>
+    <li><a class="sub" href="#proyectos">7.8 Proyectos</a></li>
+    <li><a class="sub" href="#inventario">7.9 Inventario y configuración</a></li>
+    <li><a class="sub" href="#intune">7.10 Equipos desde Intune</a></li>
+    <li><a class="sub" href="#pedidos">7.11 Pedidos</a></li>
+    <li><a class="sub" href="#informes">7.12 Informes para clientes</a></li>
+    <li><a class="sub" href="#estadisticas">7.13 Estadísticas y valoraciones</a></li>
+    <li><a href="#parametros">8. Referencia de permisos</a></li>
+    <li><a href="#ejemplos">9. Ejemplos</a></li>
+    <li><a href="#problemas">10. Resolución de problemas</a></li>
+    <li><a href="#legal">11. Aviso legal</a></li>
+  </ul>
+</nav>
+<main>
+<header class="page-header">
+  <h1>Manual de supervisión y coordinación</h1>
+  <div class="version">Soporte multiempresa · versión 0.25.2 · Masoft.es · 20/10/2026</div>
+  <div class="tagline">Repartir los tickets, vigilar la carga y los plazos del equipo, pedir y validar asistencias, atender escalados, llevar clientes, subcontratas, proyectos, inventario e informes, y controlar el tiempo y la jornada del equipo.</div>
+</header>
+
+<section id="introduccion">
+<h2>1. Introducción y propósito</h2>
+<p>Este manual es para quien organiza el trabajo del equipo técnico en una empresa de soporte que atiende a varias empresas cliente. Cubre dos roles:</p>
+<table>
+  <tr><th>Rol</th><th>Para quién</th><th>Alcance</th></tr>
+  <tr><td><strong>Supervisor</strong></td><td>Jefe de un grupo (Sistemas, Redes…)</td><td>Los tickets de los grupos que supervisa: reparte los sin asignar, fusiona, pide asistencias, ve la carga, los cronómetros y las valoraciones de sus técnicos, acepta sus fotos y publica conocimiento. Capítulos 5 y 6.</td></tr>
+  <tr><td><strong>Coordinador</strong></td><td>Responsable de todo el servicio</td><td>Todos los tickets de la empresa y todo lo del supervisor, más Por revisar, escalados, seguimiento, validar partes, tiempo y jornada del equipo, clientes, subcontratas, inventario, proyectos, informes y estadísticas. Capítulos 5, 6 y 7. Sin la Administración de la empresa.</td></tr>
+</table>
+<p>Los dos trabajan además los tickets como un técnico (cronómetro, tiempo, jornada, agenda, partes, aplicación móvil): esas herramientas personales se explican paso a paso en el <strong>Manual del técnico</strong>. La configuración de la empresa (equipo, grupos, plazos, correo, ajustes) es del <strong>administrador</strong>, y los presupuestos y pedidos al proveedor, del rol <strong>Administración</strong>.</p>
+<div class="alert-info">Cada persona ve solo lo que le corresponde, y lo decide el servidor en cada consulta. Si una pantalla de este manual no te sale en el menú, es que tu rol no la tiene (capítulo 8).</div>
+</section>
+
+<section id="caracteristicas">
+<h2>2. Características principales</h2>
+<div class="feature-list">
+  <div class="feature-item"><div class="feature-icon">&#128203;</div><div class="feature-text"><strong>Reparto</strong><span>Cola sin asignar con prioridad y plazo, asignar en un clic y carga de cada técnico.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128279;</div><div class="feature-text"><strong>Fusionar</strong><span>Une tickets repetidos del mismo cliente en uno principal, con nota opcional.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128295;</div><div class="feature-text"><strong>Asistencias</strong><span>A técnicos propios o subcontratas, presenciales o remotas; validar o devolver el parte.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128680;</div><div class="feature-text"><strong>Escalados y seguimiento</strong><span>Lo que el equipo escala y las novedades de los tickets que sigues.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#9201;</div><div class="feature-text"><strong>Tiempo y jornada</strong><span>Cronómetros en vivo, tiempo del equipo, fichajes y correcciones.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#127970;</div><div class="feature-text"><strong>Clientes</strong><span>Empresas con contrato, plazos y bolsa de horas; contactos y su acceso al portal.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128187;</div><div class="feature-text"><strong>Inventario</strong><span>Equipos de cada cliente, configuraciones, cambios de equipo e Intune.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128196;</div><div class="feature-text"><strong>Informes</strong><span>Mensual, de proyecto o de incidencia, en PDF y con aprobación.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128200;</div><div class="feature-text"><strong>Estadísticas</strong><span>Plazos, satisfacción, tiempo facturable, detalle por técnico y por cliente.</span></div></div>
+</div>
+</section>
+
+<section id="requisitos">
+<h2>3. Requisitos</h2>
+<table>
+  <tr><th>Elemento</th><th>Requisito</th><th>Notas</th></tr>
+  <tr><td>Navegador</td><td>Edge, Chrome, Firefox o Safari actuales</td><td>Mejor en el ordenador: Coordinación, Estadísticas y la Agenda del equipo están pensadas para pantalla ancha.</td></tr>
+  <tr><td>Invitación</td><td>Enlace de activación que te envía el administrador</td><td>Caduca en 72 horas.</td></tr>
+  <tr><td>Aplicación de autenticación</td><td>Microsoft Authenticator, Google Authenticator u otra</td><td>Muy recomendada (ves datos de todos los clientes). Obligatoria solo si el administrador la marca para tu cuenta.</td></tr>
+  <tr><td>Móvil (opcional)</td><td>Android 8 o superior</td><td>La aplicación, desde <em>Mi perfil</em>.</td></tr>
+  <tr><td>Grupos (supervisor)</td><td>Que el administrador te marque como «supervisa» en uno o más grupos</td><td>Administración › Equipo › Grupos. Sin grupos, un supervisor solo ve lo suyo.</td></tr>
+</table>
+</section>
+
+<section id="acceso">
+<h2>4. Acceso y menú</h2>
+<p>Entras como el resto del equipo: invitación, contraseña de al menos 12 caracteres, doble factor si lo tienes y, si tu empresa lo ha configurado, <em>Entrar con Microsoft</em>. Tras 5 contraseñas erróneas la cuenta se bloquea 15 minutos y, si no tocas la página durante el tiempo que fije tu empresa (30 minutos de partida), la sesión se cierra sola (antes sale «¿Sigues ahí?»).</p>
+<table>
+  <tr><th>Entrada del menú</th><th>Supervisor</th><th>Coordinador</th></tr>
+  <tr><td>Inicio, Tickets, Cronómetros, Asistencias, Agenda, Pedidos, Mi tiempo, Conocimiento</td><td>Sí</td><td>Sí</td></tr>
+  <tr><td>Coordinación (con los sin asignar)</td><td>Sí (sus grupos)</td><td>Sí</td></tr>
+  <tr><td>Destacados</td><td>Si tiene alguno</td><td>Si tiene alguno</td></tr>
+  <tr><td>Fotos de perfil</td><td>Si hay alguna de su grupo por aceptar</td><td>Si hay alguna por aceptar</td></tr>
+  <tr><td>Proyectos</td><td>Si está en alguno</td><td>Siempre</td></tr>
+  <tr><td>Control horario</td><td>Si ficha</td><td>Siempre (el suyo y el del equipo)</td></tr>
+  <tr><td>Documentación</td><td>Si su empresa la usa</td><td>Si su empresa la usa</td></tr>
+  <tr><td>Por revisar, Seguimiento, Escalados</td><td>No</td><td>Sí (Seguimiento y Escalados, si hay alguno)</td></tr>
+  <tr><td>Informes, Empresas, Contactos, Subcontratas, Inventario, Estadísticas</td><td>No</td><td>Sí</td></tr>
+  <tr><td>Administración</td><td>No</td><td>No (solo el administrador)</td></tr>
+</table>
+</section>
+
+<section id="interfaz">
+<h2>5. El día a día con los tickets</h2>
+
+<h3 id="inicio">5.1 Inicio</h3>
+<p>Además de lo de un técnico (tus tickets abiertos, fuera de plazo, tu tiempo de hoy, tus tickets por plazo, configuraciones a tu cargo y agenda de hoy y mañana), ves:</p>
+<ul>
+  <li><strong>Sin asignar:</strong> cuántos tickets abiertos esperan dueño (el supervisor, de los que ve).</li>
+  <li><strong>Abiertos en total</strong> y cuántos son <strong>nuevos hoy</strong>.</li>
+  <li><strong>Partes por validar:</strong> asistencias con el parte enviado.</li>
+  <li><strong>Carga del equipo:</strong> los ocho técnicos con más tickets abiertos, con una barra.</li>
+</ul>
+
+<h3 id="tickets">5.2 Lista y ficha del ticket</h3>
+<p>La lista y la ficha funcionan como en el Manual del técnico (vistas, filtros en árbol, colores del asunto, responder, notas internas, estados con motivo, resolver con encuesta, resumen o sin notificar, escalar y destacar). Lo que cambia para ti:</p>
+<ul>
+  <li>Tus <strong>notas internas</strong> en un ticket asignado a otra persona le salen <strong>en rojo</strong> con la etiqueta «Nota de coordinación».</li>
+  <li><strong>Propiedades:</strong> también cambias el <strong>grupo</strong> y el <strong>técnico</strong> (dentro de lo que puedes repartir, apartado 5.3).</li>
+  <li><strong>Nuevo ticket:</strong> el campo <em>Asignar a</em> deja elegir a cualquier persona del equipo técnico, o dejarlo <em>Sin asignar (o reparto del grupo)</em>.</li>
+  <li><strong>Pedir asistencia</strong> en la ficha (apartado 6.3).</li>
+  <li><strong>Fusionar</strong> (apartado 5.4) e <strong>Informe</strong> de la incidencia (coordinador, apartado 7.12).</li>
+  <li><strong>Seguir este ticket</strong> (coordinador, apartado 7.2).</li>
+  <li><strong>Vincular a un proyecto</strong> del mismo cliente (coordinador).</li>
+</ul>
+
+<h3 id="asignar">5.3 Asignar y reasignar</h3>
+<p>En la lista de tickets, en la ficha y en Coordinación se pulsa sobre <em>Sin asignar</em> (o sobre el nombre de quien lo tiene) y se abre un menú con las personas agrupadas en Coordinación, Supervisores y Técnicos, con los tickets abiertos de cada una y «No disponible» si no está para el reparto automático. Quién puede asignar a quién:</p>
+<table>
+  <tr><th>Rol</th><th>Tickets sin asignar</th><th>Tickets ya asignados</th></tr>
+  <tr><td>Coordinador</td><td>A supervisores, técnicos o a sí mismo</td><td>Los reasigna (pulsando sobre el nombre)</td></tr>
+  <tr><td>Supervisor</td><td>Solo los de sus grupos: a técnicos o a sí mismo</td><td>No los reasigna: lo pide a coordinación</td></tr>
+  <tr><td>Técnico</td><td>A sí mismo, si la empresa deja ver la cola</td><td>No</td></tr>
+</table>
+<ul>
+  <li>Al <strong>reasignar</strong>, cada técnico conserva <strong>su</strong> tiempo: si el anterior tenía el cronómetro de ese ticket en marcha, se para y el tramo queda a su nombre; el nuevo empieza con su propio cronómetro. Al anterior le llega «Te han quitado el ticket» con lo guardado y queda anotado en el ticket.</li>
+  <li>El <strong>reparto automático</strong> de cada grupo (lo configura el administrador: manual, por turnos o al que menos abiertos tiene) solo elige entre los miembros disponibles.</li>
+</ul>
+
+<h3 id="fusionar">5.4 Fusionar tickets</h3>
+<p>Coordinador y supervisor (en tickets de sus grupos). En la ficha, botón <em>Fusionar</em>:</p>
+<ol>
+  <li>Escribe los números de los otros tickets (solo del mismo cliente) y elige cuál es el <strong>principal</strong>.</li>
+  <li>Opcional: una <strong>nota de la fusión</strong>; con la IA activa, <em>Preparar la nota con IA</em> la redacta y la revisas.</li>
+  <li>El principal sigue como un ticket normal y muestra al principio «TICKET FUSIONADO CON EL NÚMERO» con el enlace a cada uno; la nota queda como nota interna.</li>
+  <li>Los fusionados se cierran, muestran «Este ticket está fusionado en el #N» y su conversación sigue allí. Quien abrió los fusionados pasa a copia del principal.</li>
+</ol>
+<p>No se avisa al cliente; en su portal ve «Esta solicitud se ha unido a la #N».</p>
+
+<h3 id="herramientas">5.5 Tus herramientas personales</h3>
+<p>Están explicadas en el Manual del técnico y funcionan igual para ti:</p>
+<ul>
+  <li><strong>Cronómetros</strong> (hasta 2 en marcha) y <strong>Mi tiempo</strong> (confirmar cada día).</li>
+  <li><strong>Control horario:</strong> fichar, pausas, corrección de fichajes y PDF del mes. Tus propias correcciones las aprueba otra persona de coordinación o un administrador, nunca tú.</li>
+  <li><strong>Documentación</strong> de administración, <strong>Agenda</strong> propia, <strong>Asistencias</strong> que hagas tú, <strong>Pedidos</strong> y <strong>Mi perfil</strong> (foto, doble factor, avisos y horario, aplicación móvil).</li>
+</ul>
+</section>
+
+<section id="supervision">
+<h2>6. Supervisión</h2>
+<p>Este capítulo vale para el supervisor y para el coordinador; donde el supervisor tiene un límite, se indica.</p>
+
+<h3 id="sup-ve">6.1 Qué ve un supervisor</h3>
+<ul>
+  <li>Los tickets de los <strong>grupos que supervisa</strong>, los asignados a él, aquellos en los que tiene una asistencia y los de sus proyectos.</li>
+  <li>Las asistencias que hace y las de los tickets de sus grupos.</li>
+  <li>Los equipos de esos tickets, asistencias y pedidos (el inventario completo es del coordinador).</li>
+  <li>Los cronómetros y valoraciones de los <strong>técnicos de sus grupos</strong>; la agenda de todo el equipo.</li>
+  <li>No ve la cola de otros grupos, Por revisar, Escalados, Seguimiento, clientes, informes ni estadísticas.</li>
+</ul>
+<div class="alert-info">Los grupos que supervisas los marca el administrador en <em>Administración › Equipo › Grupos</em> (casilla «supervisa»). Si no supervisas ninguno, Coordinación solo te muestra lo tuyo.</div>
+
+<h3 id="coordinacion">6.2 Pantalla Coordinación</h3>
+<p>Arriba, los botones <strong>Agenda del equipo</strong> y, para el coordinador, <strong>Tiempo del equipo</strong>. Después:</p>
+<ul>
+  <li><strong>Escalados</strong> pendientes (coordinador): ticket, tipo, motivo, quién y cuándo; <em>Ver todos</em> abre la pantalla Escalados.</li>
+  <li><strong>Cola sin asignar</strong> (el supervisor, la de sus grupos): número, ticket, prioridad y plazo, y <em>Asignar a</em> en un clic.</li>
+  <li><strong>Carga del equipo</strong> (el supervisor, la de su grupo): abiertos, urgentes y fuera de plazo de cada técnico, y quién está «No disponible».</li>
+  <li><strong>Valoraciones del equipo</strong> de los últimos 30 días: media, número y las de 1-2 estrellas de cada técnico (la peor media primero) y las últimas con su comentario. El supervisor ve las de su grupo; el coordinador tiene <em>Ver todas</em>, que lleva a Estadísticas.</li>
+  <li><strong>Errores que se repiten</strong> en los últimos 7 días: tickets parecidos en varios clientes, con la etiqueta <strong>Repetido</strong> si afecta a más de una empresa (¿incidencia general?) y el acceso a la base de conocimiento. También llega un aviso semanal.</li>
+  <li><strong>Asistencias</strong> por columnas: Pendientes de aceptar, Aceptadas, En curso, Partes por validar y Rechazadas o devueltas, con las que esperan material.</li>
+</ul>
+
+<h3 id="asistencias">6.3 Pedir y seguir asistencias</h3>
+<div class="flow"><div class="flow-step">Pedir asistencia</div><div class="flow-step">Aceptada</div><div class="flow-step">En curso</div><div class="flow-step">Parte por validar</div><div class="flow-step">Validada / Devuelta</div></div>
+<p>En la ficha del ticket, <strong>Pedir asistencia</strong>:</p>
+<table>
+  <tr><th>Campo</th><th>Uso</th></tr>
+  <tr><td><span class="param-name">Quién la hace</span></td><td>Una subcontrata o un técnico propio. Con subcontrata: un <em>técnico concreto</em> de ella o <em>Lo reparte su responsable</em> (un autónomo es su propio responsable).</td></tr>
+  <tr><td><span class="param-name">Modalidad</span></td><td>Presencial o remota.</td></tr>
+  <tr><td><span class="param-name">Duración prevista, fecha y hora</span></td><td>Crea la cita en la agenda de quien la hace.</td></tr>
+  <tr><td><span class="param-name">Dónde y con quién</span></td><td>Dirección, persona de contacto y teléfono.</td></tr>
+  <tr><td><span class="param-name">Instrucciones para el técnico</span></td><td>El técnico externo ve esto, el asunto y la descripción del problema; nunca la conversación completa.</td></tr>
+</table>
+<ul>
+  <li>Las de técnicos propios nacen <em>Aceptadas</em>; las de subcontrata, <em>Pendientes de aceptar</em> hasta que la aceptan o rechazan con motivo.</li>
+  <li>Si hace falta material, pide el pedido <strong>desde la asistencia</strong>: queda «Esperando presupuesto» o «Esperando material» y no se puede empezar hasta que llegue. Desde la asistencia también puedes vincular un pedido ya hecho del mismo cliente.</li>
+  <li>El supervisor pide asistencias y las sigue; <strong>validar, devolver y anular</strong> es del coordinador (apartado 7.3).</li>
+</ul>
+
+<h3 id="agenda-equipo">6.4 Agenda del equipo</h3>
+<ul>
+  <li>Vista <strong>Día</strong>: una columna por técnico; arrastra una cita a otro técnico para pasársela.</li>
+  <li>Vista <strong>Mes</strong>: todas las citas del mes con el nombre de quién la tiene; arrastra una cita a otro día para moverla; «+N más» y el número del día llevan a ese día.</li>
+  <li>Se puede ver todo el equipo o un técnico; la última vista elegida se recuerda.</li>
+  <li><strong>Nueva cita</strong> para otra persona: desde la Agenda del equipo, eligiendo el <em>Técnico</em> en el formulario.</li>
+  <li>Si la cita es de una asistencia, la asistencia cambia de fecha o de técnico con ella.</li>
+</ul>
+
+<h3 id="cronos-equipo">6.5 Cronómetros del equipo</h3>
+<ul>
+  <li>Quién ve a quién: el <strong>coordinador</strong>, los suyos y los de supervisores y técnicos; el <strong>supervisor</strong>, los suyos y los de los técnicos de sus grupos. Los del administrador solo los ve él.</li>
+  <li>Se actualizan solos cada 30 segundos: en marcha, en pausa y detenidos hoy, con lo trabajado hoy en cada ticket y el total del ticket. Búsqueda por ticket o persona y filtros por estado y persona.</li>
+  <li>Puedes <em>Pausar</em> o <em>Detener</em> el de otra persona (pide confirmación): le llega un aviso y queda en la auditoría. No puedes ponerlo en marcha por ella.</li>
+</ul>
+
+<h3 id="fotos">6.6 Fotos de perfil</h3>
+<p>Cuando alguien del equipo sube su foto, no se ve hasta que la acepta un administrador, un coordinador o el <strong>supervisor de uno de sus grupos</strong> (nadie acepta la suya). Te llega un aviso y el menú muestra <strong>Fotos de perfil</strong> con las que esperan: <em>Aceptar</em> o <em>Rechazar</em> con un motivo opcional, que le llega a la persona. Queda en la auditoría.</p>
+
+<h3 id="conocimiento">6.7 Publicar conocimiento</h3>
+<ul>
+  <li>El menú <strong>Conocimiento</strong> muestra cuántos <strong>borradores</strong> esperan revisión (los proponen los técnicos desde los tickets o los sugiere la IA).</li>
+  <li>Lista con pestañas Publicados, Borradores, Archivados y Todos, filtro por categoría y búsqueda; columnas de categoría, usos, acierto, última vez y estado. Cada artículo indica sus soluciones: <span class="badge badge-default">Interna</span> y/o <span class="badge badge-default">A mostrar</span>.</li>
+  <li><strong>Artículo:</strong> título (el problema como lo diría un usuario), síntomas, causa, categoría, a qué afecta, etiquetas y <strong>dos soluciones</strong>: la <em>Solución interna</em> (pasos técnicos; la ve el equipo y, si marcas sus niveles, también los contactos Usuario, Autorizado o Directivo como «Solución detallada») y la <em>Solución a mostrar</em> (pasos sencillos que el cliente puede seguir solo; la ven todos los contactos en el portal). Hace falta al menos una.</li>
+  <li>Estados: <em>Borrador</em>, <em>Publicado</em> (sale en los tickets parecidos y en la Ayuda del portal a quien pueda verlo) y <em>Archivado</em> (deja de salir). Supervisor, coordinador y administrador publican y cambian los publicados.</li>
+  <li>El IT del cliente y las subcontratas no ven la base de conocimiento. Nada de contraseñas ni datos de clientes en los artículos.</li>
+</ul>
+</section>
+
+<section id="coordinador">
+<h2>7. Coordinación</h2>
+<p>Todo este capítulo es del <strong>coordinador</strong> (y del administrador). El supervisor no lo tiene.</p>
+
+<h3 id="revisar">7.1 Por revisar</h3>
+<p>Nada entra como cliente sin aprobación. Aquí llegan, con contador rojo en el menú:</p>
+<ul>
+  <li>Correos de <strong>remitentes desconocidos</strong> (ni contacto ni dominio de una empresa).</li>
+  <li>Correos que el servidor marca como <strong>posible suplantación</strong>.</li>
+  <li><strong>Solicitudes de acceso al portal</strong>, si la empresa lo permite en Ajustes.</li>
+</ul>
+<p>En cada uno: ver el mensaje y sus adjuntos, elegir o crear la empresa (con opción de asociarle el dominio del remitente), poner el nombre del contacto y <strong>aceptar</strong> (crea el contacto y el ticket, o envía la invitación al portal) o <strong>Descartar</strong> (se borra su contenido).</p>
+
+<h3 id="escalados">7.2 Escalados y seguimiento</h3>
+<ul>
+  <li><strong>Escalados:</strong> cuando alguien escala un ticket (apoyo técnico, administración, soporte externo, conflicto u otros, con motivo) te llega un aviso. Están en <strong>Escalados</strong> (menú, con contador; pendientes y atendidos recientemente) y arriba en Coordinación. En la ficha del ticket, el aviso rojo permite <em>Dar por atendido</em> con una respuesta opcional, que le llega a quien lo escaló. Los «para administración» los atiende también el rol Administración.</li>
+  <li><strong>Situación de conflicto:</strong> además del escalado, deja un aviso permanente que solo ve el administrador. En <em>Escalados</em> y en <em>Coordinación</em> los conflictos salen <strong>siempre los primeros y destacados en rojo</strong>, con un aviso arriba de cuántos quedan sin atender.</li>
+  <li><strong>Escalados externos</strong> (sección propia dentro de <em>Escalados</em>): las <strong>reclamaciones del cliente</strong>. El IT interino del cliente o un directivo con portal pueden reclamar un ticket cuando su plazo de resolución lleva <strong>más de 24 horas laborables vencido</strong> (con el horario y los festivos de su política de plazos; en una 24×7, horas naturales) y el ticket está nuevo o abierto. Eligen un motivo (demasiado tiempo sin respuesta, no se ha solucionado correctamente, ha vuelto a pasar, no nos informan del avance, afecta gravemente a nuestro trabajo u otro) y lo explican. Os llega un aviso urgente; en la ficha del ticket sale el aviso rojo «Reclamación del cliente». Pulsa <strong>Responder</strong>: tu respuesta la ve el cliente en su ticket y le llega un aviso. Puede volver a reclamar cuando pasen otras 24 horas laborables con el plazo vencido. No bloquea ni sustituye los escalados del equipo.</li>
+  <li><strong>Seguir este ticket</strong> (en la ficha): cualquier cambio (mensaje del cliente, respuesta, nota interna de otra persona, estado, prioridad, tipo, categoría, grupo, asignación, escalado, cierre…) crea una novedad en <strong>Seguimiento</strong>, aparte de la campana, con contador de no leídas. Al abrir el ticket sus novedades pasan a leídas; también <em>Marcar todo como leído</em>. Cada marca se puede <em>Archivar</em> (con <em>Ver / Ocultar archivados</em>) o quitar. Es personal.</li>
+</ul>
+
+<h3 id="validar">7.3 Validar partes</h3>
+<p>Cuando el técnico envía el parte, la asistencia pasa a <strong>Parte por validar</strong> (contador en Inicio y en el menú Asistencias). En su ficha:</p>
+<ul>
+  <li><strong>Validar:</strong> queda terminada.</li>
+  <li><strong>Devolver para corregir</strong> con el motivo: el técnico corrige y vuelve a pedir la firma.</li>
+  <li><strong>Anular</strong> una asistencia que ya no se hará.</li>
+</ul>
+<p>Si el parte se hubiera cambiado después de firmarse, la ficha muestra «Alterado»: revisa la auditoría con el administrador y devuélvelo para volver a firmar.</p>
+
+<h3 id="tiempo-equipo">7.4 Tiempo del equipo</h3>
+<p>Desde Coordinación › <strong>Tiempo del equipo</strong>: por día, semana, mes o fechas, con lo registrado, sin registrar, tickets, pendiente de confirmar y por revisar de cada persona. Desde ahí abres el <em>Mi tiempo</em> de cualquiera para corregir lo pendiente. Lo <strong>confirmado</strong> solo lo cambia un administrador.</p>
+
+<h3 id="jornada-equipo">7.5 Control horario del equipo</h3>
+<p>Si el control horario está activo, <strong>Control horario</strong> te muestra, además del tuyo, el del equipo (art. 34.9 del Estatuto de los Trabajadores):</p>
+<ul>
+  <li><strong>Ahora:</strong> estado de cada persona (fuera, trabajando o en pausa) y su entrada de hoy.</li>
+  <li><strong>Mes:</strong> jornadas de cada persona, con su <em>PDF</em> y el <strong>Excel</strong> de todo el equipo.</li>
+  <li><strong>Corrección:</strong> <em>Añadir un fichaje</em> (fecha y hora) o <em>Anular un fichaje</em>, con motivo. La tiene que <strong>aceptar la persona</strong>; lo registrado no cambia: se añade la corrección.</li>
+  <li><strong>Correcciones pendientes</strong> que piden las personas: <em>Aprobar</em> o <em>Rechazar</em>. Nadie aprueba las suyas.</li>
+  <li>Si alguien alterase el registro, sale el aviso <strong>Registro alterado</strong>.</li>
+</ul>
+<div class="alert-info">El enlace para la Inspección de Trabajo lo crean el administrador y Administración (que también gestiona el control horario de todos y lo facilita a la gestoría); quién ficha o no ficha lo decide el administrador.</div>
+
+<h3 id="clientes">7.6 Empresas y contactos</h3>
+<p>En la lista de <strong>Empresas</strong>, el número de <em>Contactos</em> y el de <em>Abiertos</em> de cada una llevan a <em>Contactos</em> o a <em>Tickets</em> ya filtrados por esa empresa. En <strong>Contactos</strong>, el panel de filtros tiene la lista de empresas (con su número de contactos y búsqueda si hay muchas) y la búsqueda por nombre, correo o teléfono.</p>
+<table>
+  <tr><th>Campo de la empresa</th><th>Para qué sirve</th></tr>
+  <tr><td>Nombre, NIF, dirección y teléfono</td><td>Datos de la empresa cliente.</td></tr>
+  <tr><td>Dominios de correo</td><td>Un correo de estos dominios se asocia solo a esta empresa.</td></tr>
+  <tr><td>Contrato y Plazos (SLA)</td><td>Los de por defecto o unos propios.</td></tr>
+  <tr><td>Prioridad mínima</td><td>Ningún ticket suyo entra por debajo.</td></tr>
+  <tr><td>Bolsa de horas y periodo</td><td>Horas contratadas; se descuenta el tiempo confirmado con mínimo y redondeo (no el de los proyectos). Aviso al 80 % y al 100 %.</td></tr>
+  <tr><td>Mínimo facturable y redondeo</td><td>0 = los generales de la empresa.</td></tr>
+  <tr><td>Notas internas · Empresa activa</td><td>Las notas solo las ve el equipo.</td></tr>
+</table>
+<p>En la ficha del <strong>contacto</strong>:</p>
+<ul>
+  <li><strong>Datos:</strong> nombre, empresa (o particular), correo, teléfono y cargo.</li>
+  <li><strong>Nivel en el portal:</strong> <em>Usuario</em> (abre y sigue solicitudes), <em>Autorizado</em> (además pide material, aprueba presupuestos y ve sus equipos) o <em>Directivo</em> (como autorizado; sus mensajes salen en violeta para el equipo).</li>
+  <li><strong>Ve los tickets de su empresa</strong> (si no, solo los suyos y aquellos en los que está en copia).</li>
+  <li><strong>Responsable: recibe los informes</strong> (destinatario de partida de los informes en PDF).</li>
+  <li><strong>Acceso al portal:</strong> invitar, reenviar, <em>Copiar enlace</em> (si no hay correo configurado; caduca en 72 horas), <em>Retirar el acceso</em> y <em>Reiniciar doble factor</em>.</li>
+  <li><strong>Exportar sus datos</strong> (derecho de acceso). <em>Suprimir datos</em> es solo del administrador.</li>
+</ul>
+<p>El informático propio de un cliente (rol <em>IT interino</em>) lo invita el administrador desde Equipo.</p>
+
+<h3 id="subcontratas">7.7 Subcontratas</h3>
+<p>Autónomos o empresas con técnicos: nombre, tipo, NIF, correo de avisos, teléfono, zona y notas (sin tarifas: MASupport no lleva cantidades económicas). En su ficha invitas a sus personas como <em>Técnico externo</em> (solo sus asistencias) o <em>Responsable externo</em> (reparte las de su empresa; un autónomo siempre es responsable), con <em>Copiar enlace</em> y <em>Baja</em>. Ves también sus asistencias. Desactivar la subcontrata deja sin acceso a todos sus técnicos.</p>
+<div class="alert-warning">Las subcontratas tratan datos por cuenta de tu empresa: antes de darles acceso debe estar firmado el acuerdo de encargo del tratamiento (RGPD art. 28).</div>
+
+<h3 id="proyectos">7.8 Proyectos</h3>
+<ul>
+  <li><strong>Nuevo proyecto:</strong> nombre, cliente, estado, horas presupuestadas (solo horas: «40», «12,5» o «7:30»), referencia (nº de presupuesto o pedido del cliente), inicio, fin previsto, responsable y descripción (sale en el informe del cliente).</li>
+  <li><strong>Vincular</strong> tickets del mismo cliente (varios con Ctrl o Mayús, o sus números separados por comas) y <em>Quitar del proyecto</em> (su tiempo vuelve a la bolsa del cliente).</li>
+  <li><strong>Horas:</strong> presupuestadas, dedicadas, restantes y sin confirmar, con barra de consumo y desglose por técnico. Aviso al 80 % y al 100 %.</li>
+  <li><strong>Técnicos asignados:</strong> ven la ficha (sin informe ni edición), las notas, los archivos y todos los tickets del proyecto. Reciben un aviso.</li>
+  <li><strong>Notas para el equipo</strong> (coordinación y el responsable) y <strong>archivos</strong> (hasta 15 MB cada uno; los quita coordinación o quien los subió).</li>
+  <li><strong>Informe:</strong> <em>Informe PDF</em> descarga una vista previa; <em>Preparar informe para el cliente</em> lo lleva a Informes (apartado 7.12).</li>
+</ul>
+
+<h3 id="inventario">7.9 Inventario y configuración</h3>
+<ul>
+  <li><strong>Inventario:</strong> equipos de todos los clientes con filtros (cliente, estado, tipo) y búsqueda por serie, modelo o persona; <em>Nuevo equipo</em>. En la ficha: datos, historial, estado con motivo, origen (pedido), tickets y asistencias.</li>
+  <li><strong>Plantillas de configuración:</strong> pasos para cada tipo de equipo (todos los clientes o uno). En la ficha del equipo eliges la plantilla y <em>La hago yo</em> o <em>Asignar a</em> un técnico: le llega un aviso, ve el equipo hasta terminarla y la tiene en su Inicio. Cada paso queda en el historial con quién y cuándo.</li>
+  <li><strong>Cambio de equipo</strong> (<em>Sustituir por</em> en la ficha): 1) copiar datos, 2) entregar el nuevo (al firmar el parte o a mano), 3) <strong>borrar los datos</strong> del que sale con método y justificante en PDF, 4) destino. Sin borrado registrado no se termina. Coordinación puede anularlo.</li>
+</ul>
+
+<h3 id="intune">7.10 Equipos desde Intune</h3>
+<p>Si un cliente gestiona sus equipos con Microsoft Intune, en la ficha de la empresa, apartado <strong>Intune</strong>:</p>
+<ol>
+  <li>En el Entra ID del cliente (lo hace su administrador o vosotros con su permiso): registro de aplicación con el permiso de aplicación de Microsoft Graph <strong>DeviceManagementManagedDevices.Read.All</strong> (solo lectura), consentimiento de administrador y un secreto.</li>
+  <li>En MASupport: <strong>inquilino</strong>, <strong>id de la aplicación</strong> y <strong>secreto</strong> (se guarda cifrado) y <em>Guardar</em>.</li>
+  <li><strong>Importar ahora:</strong> crea los que faltan y actualiza los que ya estaban, sin duplicar; vincula cada equipo con el contacto cuyo correo coincide. Nunca cambia lo escrito a mano.</li>
+</ol>
+<p>Cada equipo importado muestra el bloque Intune: sistema, cumplimiento, disco cifrado, propiedad, usuario y última sincronización. <em>Quitar la conexión</em> borra las credenciales; los equipos se quedan.</p>
+
+<h3 id="pedidos">7.11 Pedidos</h3>
+<div class="flow"><div class="flow-step">En administración</div><div class="flow-step">Pendiente del cliente</div><div class="flow-step">Aceptado / Rechazado</div><div class="flow-step">Pedido al proveedor</div><div class="flow-step">Recibido</div></div>
+<p>Ves todos los pedidos con sus pestañas por estado. Pides material igual que un técnico y registras la recepción con los números de serie. El presupuesto, la aceptación del cliente y el pedido al proveedor los registra el rol <strong>Administración</strong> (o el administrador). Puedes <strong>cancelar</strong> cualquier pedido no recibido, con motivo. Sin importes: se llevan en los programas de administración.</p>
+
+<h3 id="informes">7.12 Informes para clientes</h3>
+<p>Menú <strong>Informes</strong>. Tres tipos, en PDF con el logotipo y el color de tu empresa, cifras destacadas y «Página X de Y». Ninguno lleva notas internas ni nombres de técnicos.</p>
+<ul>
+  <li><strong>Mensual</strong> de un cliente o de <em>todos los que tuvieron actividad</em>: solicitudes recibidas, resueltas y abiertas, tiempo dedicado (el confirmado), resueltas en plazo, primera respuesta media, valoración, bolsa de horas, reparto por tipo, categoría y prioridad, detalle de cada solicitud, asistencias y proyectos.</li>
+  <li><strong>De un proyecto</strong> (también desde su ficha): estado, horas, tareas, asistencias y material.</li>
+  <li><strong>De una incidencia</strong> (también con <em>Informe</em> en la ficha del ticket): datos, tiempo, plazo, resolución, la conversación que ya vio el cliente y sus asistencias.</li>
+</ul>
+<div class="flow"><div class="flow-step">Preparar (borrador)</div><div class="flow-step">Destinatarios y presentación</div><div class="flow-step">Vista previa</div><div class="flow-step">Pedir aprobación</div><div class="flow-step">Aprobar y enviar</div></div>
+<ul>
+  <li><strong>Destinatarios:</strong> de partida los contactos con «Responsable: recibe los informes» (y, en el de incidencia, quien la abrió); se añaden otros correos (hasta 20).</li>
+  <li><strong>Presentación:</strong> texto opcional al principio del informe y en el correo.</li>
+  <li><strong>Pedir aprobación:</strong> el PDF queda fijado con su huella SHA-256: lo que se aprueba es lo que se envía.</li>
+  <li><strong>Aprobar y enviar</strong> o <strong>Devolver</strong> con motivo (vuelve a borrador). Aprueba un coordinador o administrador <strong>distinto</strong> de quien lo preparó (si no hay nadie más, él mismo). Se envía un correo por destinatario con el PDF adjunto. Un informe enviado no se borra.</li>
+  <li>Si el administrador lo activa, el día 1 se preparan solos los mensuales del mes anterior y te llega el aviso para revisarlos. El menú cuenta en rojo los pendientes de tu aprobación.</li>
+</ul>
+
+<h3 id="estadisticas">7.13 Estadísticas y valoraciones</h3>
+<ul>
+  <li>Periodo con atajos <em>Ayer</em>, <em>Hoy</em>, <em>Esta semana</em>, <em>Este mes</em>, <em>Mes pasado</em>, <em>Últimos 30 días</em> y <em>Este año</em>, o desde/hasta.</li>
+  <li>Tickets nuevos, resueltos y abiertos; respuesta y resolución en plazo; <strong>satisfacción</strong> media (1 a 5) con el número de valoraciones; tiempo registrado y facturable; asistencias validadas; tablas por empresa cliente, por entrada, por categoría y por prioridad. Los aparcados no cuentan. Lo de cada persona del equipo está en <strong>Equipo</strong> (abajo).</li>
+  <li><strong>Tiempo facturable (Excel)</strong> y <strong>Asistencias (Excel)</strong> para vuestro programa de facturación.</li>
+  <li>El número de valoraciones abre la <strong>lista de valoraciones</strong> del periodo (fecha, ticket, comentario, cliente, técnico y estrellas), con resumen por técnico.</li>
+  <li><strong>Equipo</strong> (en el menú, debajo de Estadísticas; solo coordinación y el administrador): la comparativa de <strong>técnicos y supervisores</strong> del periodo (sin subcontratas), por grupo si quieres. Por persona: resueltos (y cuántos más o menos que en el periodo anterior, del mismo número de días), asignados, resolución y respuesta en plazo, tiempo medio de primera respuesta y de resolución, valoración (con las de 1-2), reabiertos, tiempo registrado y qué parte está confirmada, qué parte de la jornada fichada queda en tickets, asistencias y kilómetros, escalados pedidos y abiertos de ahora (con los fuera de plazo). En <strong>verde</strong>, lo que está más de un 10 % por encima de la media del equipo; en <strong>rojo</strong>, por debajo; abajo, la fila <em>Media del equipo</em>. Además: <strong>resueltos por semana</strong>, valoraciones del equipo (reparto y las más bajas), <strong>carga de ahora</strong> y comentarios de los clientes. Botones <strong>Excel</strong> y <strong>PDF</strong>. Pulsa en una persona para ver todo su detalle (asignados, resueltos, fuera de plazo, plazos, valoraciones, tiempo frente a su jornada fichada, asistencias y kilómetros, cómo cierra, escalados y sus tickets). Cada técnico y supervisor ve solo las suyas en <em>Estadísticas</em>; el personal está informado de este tratamiento.</li>
+  <li><strong>Pulsa en una empresa:</strong> lo del informe mensual con más detalle (técnicos que la han atendido, quién pide, qué piden, equipos con más incidencias, pedidos, escalados y todos los tickets).</li>
+</ul>
+</section>
+
+<section id="parametros">
+<h2>8. Referencia de permisos</h2>
+<table>
+  <tr><th>Acción</th><th>Supervisor</th><th>Coordinador</th></tr>
+  <tr><td><span class="param-name">Ver tickets</span></td><td>De sus grupos, suyos, con asistencia suya o de sus proyectos</td><td>Todos</td></tr>
+  <tr><td><span class="param-name">Asignar sin asignar</span></td><td><span class="badge badge-optional">sus grupos</span> a técnicos o a sí mismo</td><td><span class="badge badge-default">sí</span> a supervisores, técnicos o a sí mismo</td></tr>
+  <tr><td><span class="param-name">Reasignar asignados</span></td><td><span class="badge badge-required">no</span></td><td><span class="badge badge-default">sí</span></td></tr>
+  <tr><td><span class="param-name">Fusionar</span></td><td><span class="badge badge-optional">sus grupos</span></td><td><span class="badge badge-default">sí</span></td></tr>
+  <tr><td><span class="param-name">Pedir asistencias</span></td><td><span class="badge badge-default">sí</span></td><td><span class="badge badge-default">sí</span></td></tr>
+  <tr><td><span class="param-name">Validar, devolver o anular asistencias</span></td><td><span class="badge badge-required">no</span></td><td><span class="badge badge-default">sí</span></td></tr>
+  <tr><td><span class="param-name">Pausar o detener cronómetros ajenos</span></td><td><span class="badge badge-optional">técnicos de sus grupos</span></td><td><span class="badge badge-default">supervisores y técnicos</span></td></tr>
+  <tr><td><span class="param-name">Agenda del equipo</span></td><td><span class="badge badge-default">sí</span></td><td><span class="badge badge-default">sí</span></td></tr>
+  <tr><td><span class="param-name">Aceptar fotos</span></td><td><span class="badge badge-optional">de sus grupos</span></td><td><span class="badge badge-default">todas</span></td></tr>
+  <tr><td><span class="param-name">Publicar conocimiento</span></td><td><span class="badge badge-default">sí</span></td><td><span class="badge badge-default">sí</span></td></tr>
+  <tr><td><span class="param-name">Por revisar, escalados, seguimiento</span></td><td><span class="badge badge-required">no</span></td><td><span class="badge badge-default">sí</span></td></tr>
+  <tr><td><span class="param-name">Tiempo del equipo</span></td><td><span class="badge badge-required">no</span></td><td><span class="badge badge-default">sí</span> (lo confirmado, solo el administrador)</td></tr>
+  <tr><td><span class="param-name">Control horario del equipo</span></td><td><span class="badge badge-required">no</span></td><td><span class="badge badge-default">sí</span> (sin enlace de Inspección)</td></tr>
+  <tr><td><span class="param-name">Empresas, contactos, subcontratas</span></td><td><span class="badge badge-required">no</span></td><td><span class="badge badge-default">sí</span> (suprimir datos, solo el administrador)</td></tr>
+  <tr><td><span class="param-name">Inventario, plantillas, cambios, Intune</span></td><td><span class="badge badge-required">no</span></td><td><span class="badge badge-default">sí</span></td></tr>
+  <tr><td><span class="param-name">Proyectos</span></td><td>Los suyos (consulta)</td><td><span class="badge badge-default">crear y gestionar</span></td></tr>
+  <tr><td><span class="param-name">Informes</span></td><td><span class="badge badge-required">no</span></td><td><span class="badge badge-default">preparar y aprobar</span></td></tr>
+  <tr><td><span class="param-name">Estadísticas</span></td><td><span class="badge badge-required">no</span></td><td><span class="badge badge-default">sí</span></td></tr>
+  <tr><td><span class="param-name">Presupuesto y pedido al proveedor</span></td><td><span class="badge badge-required">no</span></td><td><span class="badge badge-required">no</span> (rol Administración)</td></tr>
+  <tr><td><span class="param-name">Administración de la empresa</span></td><td><span class="badge badge-required">no</span></td><td><span class="badge badge-required">no</span></td></tr>
+</table>
+</section>
+
+<section id="ejemplos">
+<h2>9. Ejemplos</h2>
+<h3>Repartir la cola de la mañana</h3>
+<pre><span class="cmd">Coordinación › Cola sin asignar</span>
+<span class="cmd">#231 No imprime la planta 2</span>       <span class="param">Asignar a</span>  <span class="string">Javier Díaz</span>   <span class="comment"># 3 abiertos</span>
+<span class="cmd">#232 Alta de usuario nuevo</span>        <span class="param">Asignar a</span>  <span class="string">Ana Rodríguez</span> <span class="comment"># 1 abierto</span>
+<span class="comment"># A cada técnico le llega el aviso; la carga del equipo se actualiza</span></pre>
+<h3>Unir tres avisos del mismo corte de red</h3>
+<pre><span class="cmd">Ticket #240 › Fusionar</span>
+<span class="cmd">Otros tickets</span>   <span class="string">241, 243</span>
+<span class="cmd">Principal</span>       <span class="param">#240</span>
+<span class="cmd">Nota</span>            <span class="string">Mismo corte de fibra en la oficina central.</span>
+<span class="comment"># #241 y #243 se cierran; sus autores pasan a copia del #240</span></pre>
+<h3>Mandar una subcontrata a un cliente</h3>
+<pre><span class="cmd">Ticket #250 › Pedir asistencia</span>
+<span class="cmd">Quién la hace</span>   <span class="param">TecnoCanarias</span>  <span class="comment"># lo reparte su responsable</span>
+<span class="cmd">Modalidad</span>       <span class="param">Presencial</span>   <span class="cmd">Duración</span> <span class="param">60</span>
+<span class="cmd">Fecha y hora</span>    <span class="string">22/10/2026 09:30</span>
+<span class="cmd">Dirección</span>       <span class="string">C/ Castillo 12, Santa Cruz</span>
+<span class="cmd">Instrucciones</span>   <span class="string">Sustituir el switch del rack de la planta baja. Preguntar por Luis.</span>
+<span class="comment"># Al llegar el parte: Validar o Devolver para corregir</span></pre>
+<h3>Informe mensual de un cliente</h3>
+<pre><span class="cmd">Informes › Nuevo informe › Mensual</span>
+<span class="cmd">Cliente</span>   <span class="param">Cliente Alfa SL</span>   <span class="cmd">Mes</span> <span class="param">septiembre 2026</span>
+<span class="cmd">Preparar</span>  <span class="comment"># borrador; revisa destinatarios y presentación</span>
+<span class="cmd">Vista previa › Pedir aprobación</span>
+<span class="comment"># Lo aprueba otro coordinador o el administrador: Aprobar y enviar</span></pre>
+</section>
+
+<section id="problemas">
+<h2>10. Resolución de problemas</h2>
+<table>
+  <tr><th>Problema</th><th>Causa</th><th>Solución</th></tr>
+  <tr><td>Soy supervisor y Coordinación sale casi vacía</td><td>No supervisas ningún grupo, o sus tickets ya están asignados.</td><td>Pide al administrador que te marque «supervisa» en tus grupos.</td></tr>
+  <tr><td>No puedo reasignar un ticket</td><td>Ya está asignado y eres supervisor.</td><td>Lo reasigna coordinación o el administrador.</td></tr>
+  <tr><td>Una persona no sale en «Asignar a»</td><td>Su rol está por encima del que puedes asignar, o está de baja.</td><td>El supervisor asigna a técnicos; el coordinador, a supervisores y técnicos.</td></tr>
+  <tr><td>«No puedes fusionar en ese ticket»</td><td>El principal no es de tus grupos o es de otro cliente.</td><td>Fusiona solo tickets del mismo cliente que puedas repartir.</td></tr>
+  <tr><td>No puedo validar un parte</td><td>Eres supervisor.</td><td>Lo valida coordinación.</td></tr>
+  <tr><td>La asistencia sigue «Esperando material»</td><td>El pedido vinculado no ha llegado.</td><td>Registra la recepción o quita el pedido si ya no hace falta.</td></tr>
+  <tr><td>«No puedes cambiar el cronómetro de otra persona»</td><td>No es de tu grupo o quieres reanudarlo.</td><td>Solo se pausa o detiene; ponerlo en marcha es cosa suya.</td></tr>
+  <tr><td>No puedo aprobar mi corrección de fichaje</td><td>Nadie aprueba las suyas.</td><td>La aprueba otra persona de coordinación o un administrador.</td></tr>
+  <tr><td>No puedo cambiar un tiempo confirmado</td><td>Solo lo cambia el administrador.</td><td>Pídeselo.</td></tr>
+  <tr><td>No puedo aprobar un informe</td><td>Lo preparaste tú y hay otro coordinador o administrador.</td><td>Lo aprueba otra persona (sale en «Lo aprueba»).</td></tr>
+  <tr><td>Los correos de un cliente no crean tickets</td><td>Remitente desconocido o posible suplantación.</td><td>Revisa Por revisar y asocia el dominio a la empresa.</td></tr>
+  <tr><td>Un contacto no recibe la invitación</td><td>No hay buzón de envío configurado.</td><td>Copiar enlace en su ficha y pásaselo solo a él.</td></tr>
+  <tr><td>«Elige un equipo de este cliente»</td><td>El equipo es de otra empresa.</td><td>Da de alta el equipo en el inventario de ese cliente.</td></tr>
+  <tr><td>No veo Administración</td><td>Es solo del administrador.</td><td>Pide los cambios de equipo, grupos, plazos o ajustes al administrador.</td></tr>
+</table>
+</section>
+
+<section id="legal">
+<h2>11. Aviso legal</h2>
+<div class="alert-warning"><strong>Datos de clientes y del personal.</strong> Ves datos de todos los clientes y del equipo (tiempo, jornada, valoraciones): úsalos solo para organizar el servicio, respeta la confidencialidad y no los saques de MASupport salvo por las exportaciones previstas. El control del trabajo debe respetar la dignidad de las personas (Estatuto de los Trabajadores, art. 20.3) y su derecho a la desconexión digital (LOPDGDD, art. 88).</div>
+<div class="card">
+  <div class="card-header">Limitaciones</div>
+  <ul>
+    <li>El control horario sigue el art. 34.9 del Estatuto de los Trabajadores; su organización concreta se acuerda según la negociación colectiva.</li>
+    <li>Los informes enviados son el documento aprobado: no se pueden cambiar después.</li>
+    <li>La firma en pantalla del parte es firma electrónica simple, no cualificada.</li>
+    <li>La facturación y los importes se llevan fuera de MASupport; solo se exportan los datos.</li>
+    <li>Las sugerencias de la IA pueden equivocarse y siempre las revisa una persona.</li>
+  </ul>
+</div>
+</section>
+
+<footer>MASupport · Manual de supervisión y coordinación (soporte multiempresa) · versión 0.25.2 · actualizado el 20/10/2026 · Desarrollado por <a href="https://masoft.es">Masoft.es</a></footer>
+</main>
+</body>
+</html>

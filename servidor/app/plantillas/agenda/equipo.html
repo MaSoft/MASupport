@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono %}
+{% block titulo %}Agenda del equipo{% endblock %}
+{% set filtro = "&tecnico=" ~ elegido.id if elegido else "" %}
+{% block contenido %}
+<div class="titulo-pagina">
+  <div><div class="migas"><a href="/agenda">Mi agenda</a></div><h1>Agenda del equipo</h1>
+    <div class="sub">{% if vista == "mes" %}{{ nombre_mes }} {{ primero.year }}{% else %}{{ nombre_dia }} {{ dia.strftime("%d/%m/%Y") }}{% endif %}{% if elegido %} · {{ elegido.nombre }}{% endif %} · arrastra una cita a otro {{ "día" if vista == "mes" else "técnico" }} para {{ "moverla" if vista == "mes" else "pasársela" }}</div></div>
+  <div class="fila"><button class="boton primario" data-abrir-dialogo="dlg-cita-eq">{{ icono("mas", "p") }} Nueva cita</button></div>
+</div>
+<div class="periodo">
+  <nav class="segmentos" aria-label="Vista">
+    {% for k, v in VISTAS_EQUIPO.items() %}<a href="/agenda/equipo?vista={{ k }}&dia={{ dia.isoformat() }}{{ filtro }}" class="{{ 'activo' if vista == k }}" {% if vista == k %}aria-current="page"{% endif %}>{{ v }}</a>{% endfor %}
+  </nav>
+  <div class="fila nowrap">
+    <a class="boton" href="/agenda/equipo?vista={{ vista }}&dia={{ anterior }}{{ filtro }}" aria-label="{{ 'Mes' if vista == 'mes' else 'Día' }} anterior">{{ icono("izquierda", "p") }}</a>
+    <a class="boton" href="/agenda/equipo?vista={{ vista }}{{ filtro }}">Hoy</a>
+    <a class="boton" href="/agenda/equipo?vista={{ vista }}&dia={{ siguiente }}{{ filtro }}" aria-label="{{ 'Mes' if vista == 'mes' else 'Día' }} siguiente">{{ icono("derecha", "p") }}</a>
+  </div>
+  <form method="get" action="/agenda/equipo" class="fila nowrap" data-auto>
+    <input type="hidden" name="vista" value="{{ vista }}">
+    {% if vista == "dia" %}<input type="date" name="dia" value="{{ dia.isoformat() }}" aria-label="Día">{% else %}<input type="hidden" name="dia" value="{{ dia.isoformat() }}">{% endif %}
+    <select name="tecnico" aria-label="Técnico"><option value="">Todo el equipo</option>{% for u in tecnicos %}<option value="{{ u.id }}" {{ "selected" if elegido and elegido.id == u.id }}>{{ u.nombre }}</option>{% endfor %}</select>
+  </form>
+</div>
+{% include "agenda/_leyenda.html" %}
+{% if vista == "mes" %}
+<div class="agenda rejilla-7 agenda-mes" data-agenda>
+  {% for d, nombre in dias %}<div class="cab-dia">{{ nombre[:3] }}<span class="ocultar-movil">{{ nombre[3:] }}</span></div>{% endfor %}
+  {% for semana in semanas %}{% for d in semana %}{% set del_dia = por_dia.get(d, []) %}
+  <div class="zona-dia {{ 'fuera' if d.month != mes }} {{ 'hoy' if d == hoy }}" data-zona data-dia="{{ d.isoformat() }}">
+    <a class="num-dia" href="/agenda/equipo?vista=dia&dia={{ d.isoformat() }}{{ filtro }}" aria-label="Día {{ d.strftime('%d/%m/%Y') }}">{{ d.day }}</a>
+    <div class="ocultar-movil citas-mes">
+      {% for c in del_dia[:max_mes] %}{% set quien = nombres.get(c.usuario_id, "") %}
+      <div class="cita {{ 'asistencia' if c.asistencia_id }}" draggable="true" data-cita="{{ c.id }}" data-abrir-dialogo="cita-{{ c.id }}" role="button" tabindex="0" title="{{ c.inicio|hora(request) }}–{{ c.fin|hora(request) }} {{ quien }}: {{ c.titulo }}{{ ' · ' ~ c.lugar if c.lugar }}">
+        <span class="h">{{ c.inicio|hora(request) }}</span>{% if not elegido %} <strong>{{ quien.split()[0] if quien else "" }}</strong>{% endif %} {{ c.titulo }}</div>
+      {% endfor %}
+      {% if del_dia|length > max_mes %}<a class="mas-citas" href="/agenda/equipo?vista=dia&dia={{ d.isoformat() }}{{ filtro }}">+{{ del_dia|length - max_mes }} más</a>{% endif %}
+    </div>
+    {% if del_dia %}<a class="solo-movil n-citas" href="/agenda/equipo?vista=dia&dia={{ d.isoformat() }}{{ filtro }}" aria-label="{{ del_dia|length }} citas">{{ del_dia|length }}</a>{% endif %}
+  </div>
+  {% endfor %}{% endfor %}
+</div>
+{% else %}
+<div class="agenda rejilla-n" data-agenda>
+  {% for u in tecnicos if not elegido or u.id == elegido.id %}
+  <div class="col-dia">
+    <div class="cab-dia">{{ u.nombre }}{% if not u.disponible %} <span class="chip gris">No disponible</span>{% endif %}</div>
+    <div class="zona-dia" data-zona data-dia="{{ dia.isoformat() }}" data-usuario="{{ u.id }}">
+      {% for c in por_tecnico.get(u.id, []) %}
+      <div class="cita {{ 'asistencia' if c.asistencia_id }}" draggable="true" data-cita="{{ c.id }}" data-abrir-dialogo="cita-{{ c.id }}" role="button" tabindex="0">
+        <div class="h">{{ c.inicio|hora(request) }}–{{ c.fin|hora(request) }}</div><div>{{ c.titulo }}</div>{% if c.lugar %}<div class="mudo peq">{{ c.lugar }}</div>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% for c in citas %}
+<dialog id="cita-{{ c.id }}">
+  <div class="cab"><h2>{{ c.titulo }}</h2><button type="button" class="boton-icono" data-cerrar-dialogo aria-label="Cerrar">{{ icono("x") }}</button></div>
+  <div class="cuerpo"><dl class="dl">
+    <dt>Técnico</dt><dd>{{ nombres.get(c.usuario_id, "—") }}</dd>
+    <dt>Cuándo</dt><dd>{{ c.inicio|fecha(request) }} · {{ c.inicio|hora(request) }}–{{ c.fin|hora(request) }}</dd>
+    {% if c.lugar %}<dt>Lugar</dt><dd>{{ c.lugar }}</dd>{% endif %}
+    {% if c.notas %}<dt>Notas</dt><dd>{{ c.notas }}</dd>{% endif %}
+  </dl></div>
+  <div class="acciones">
+    {% if c.asistencia_id %}<a class="boton" href="/asistencias/ver/{{ c.asistencia_id }}">Ver asistencia</a>{% elif c.ticket_id %}<a class="boton" href="/tickets/ir/{{ c.ticket_id }}">Ver ticket</a>{% endif %}
+    {% if not c.asistencia_id %}<form method="post" action="/agenda/citas/{{ c.id }}/quitar" class="enlinea"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton peligro">{{ icono("x", "p") }} Quitar</button></form>{% endif %}
+  </div>
+</dialog>
+{% endfor %}
+<dialog id="dlg-cita-eq">
+  <form method="post" action="/agenda/citas">
+    <div class="cab"><h2>Nueva cita</h2><button type="button" class="boton-icono" data-cerrar-dialogo aria-label="Cerrar">{{ icono("x") }}</button></div>
+    <div class="cuerpo">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="volver" value="/agenda/equipo?vista={{ vista }}&dia={{ dia.isoformat() }}{{ filtro }}">
+      <div class="campo"><label for="ce-u">Técnico</label><select id="ce-u" name="usuario_id">{% for u in tecnicos %}<option value="{{ u.id }}" {{ "selected" if elegido and elegido.id == u.id }}>{{ u.nombre }}</option>{% endfor %}</select></div>
+      <div class="campo"><label for="ce-t">Título</label><input id="ce-t" name="titulo" required maxlength="160"></div>
+      <div class="campos">
+        <div class="campo"><label for="ce-f">Fecha</label><input id="ce-f" type="date" name="fecha" value="{{ dia.isoformat() }}" required></div>
+        <div class="campo"><label for="ce-h">Hora</label><input id="ce-h" type="time" name="hora" value="09:00" required></div>
+        <div class="campo"><label for="ce-d">Duración (min)</label><input id="ce-d" type="number" name="duracion" value="60" min="5" max="1440"></div>
+      </div>
+      <div class="campo"><label for="ce-k">Nº de ticket</label><input id="ce-k" name="ticket" inputmode="numeric" placeholder="Opcional"></div>
+      <div class="campo"><label for="ce-l">Lugar</label><input id="ce-l" name="lugar" maxlength="300"></div>
+    </div>
+    <div class="acciones"><button type="button" class="boton" data-cerrar-dialogo>Cancelar</button><button class="boton primario">Guardar</button></div>
+  </form>
+</dialog>
+{% endblock %}

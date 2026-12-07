@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono %}
+{% block titulo %}Pedir asistencia{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><div class="migas"><a href="/tickets/{{ t.numero }}">Ticket {{ t.codigo }}</a></div><h1>Pedir asistencia</h1><div class="sub">{{ t.asunto }}</div></div></div>
+<form method="post" action="/asistencias/nueva">
+<input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="ticket" value="{{ t.numero }}">
+<div class="rejilla d2">
+  <section class="tarjeta"><div class="cab"><h2>Quién la hace</h2></div><div class="cuerpo">
+    <div class="campo"><label for="quien">Subcontrata o técnico propio</label>
+      <select id="quien" name="quien" required>
+        <option value="">— Elige —</option>
+        {% if externas %}<optgroup label="Subcontratas">{% for e in externas %}<option value="ext:{{ e.id }}">{{ e.nombre }}{% if e.tipo == "autonomo" %} (autónomo){% endif %}{% if e.zona %} · {{ e.zona }}{% endif %}</option>{% endfor %}</optgroup>{% endif %}
+        <optgroup label="Técnicos propios">{% for u in propios %}<option value="pro:{{ u.id }}">{{ u.nombre }}</option>{% endfor %}</optgroup>
+      </select></div>
+    {% if tecnicos_ext %}
+    <div class="campo"><label for="te">Técnico concreto de la subcontrata</label>
+      <select id="te" name="tecnico_externo"><option value="">Lo reparte su responsable</option>{% for u in tecnicos_ext %}<option value="{{ u.id }}">{{ u.nombre }}</option>{% endfor %}</select>
+      <span class="ayuda">Solo vale si es de la subcontrata elegida.</span></div>
+    {% endif %}
+    <div class="campos d2">
+      <div class="campo"><label for="mod">Modalidad</label><select id="mod" name="modalidad"><option value="presencial">Presencial</option><option value="remota">Remota</option></select></div>
+      <div class="campo"><label for="dur">Duración prevista (min)</label><input id="dur" type="number" name="duracion" value="60" min="15" max="1440"></div>
+    </div>
+    <div class="campos d2">
+      <div class="campo"><label for="fe">Fecha</label><input id="fe" type="date" name="fecha"></div>
+      <div class="campo"><label for="ho">Hora</label><input id="ho" type="time" name="hora" value="09:00"></div>
+    </div>
+  </div></section>
+  <section class="tarjeta"><div class="cab"><h2>Dónde y con quién</h2></div><div class="cuerpo">
+    <div class="campo"><label for="dir">Dirección</label><input id="dir" name="direccion" value="{{ empresa.direccion if empresa else '' }}" maxlength="300"></div>
+    <div class="campos d2">
+      <div class="campo"><label for="per">Persona de contacto</label><input id="per" name="persona" value="{{ contacto.nombre if contacto else '' }}" maxlength="160"></div>
+      <div class="campo"><label for="tel">Teléfono</label><input id="tel" name="telefono" type="tel" value="{{ contacto.telefono if contacto else (empresa.telefono if empresa else '') }}" maxlength="40"></div>
+    </div>
+    <div class="campo"><label for="ins">Instrucciones para el técnico</label><textarea id="ins" name="instrucciones" rows="5" placeholder="Qué hay que hacer, accesos, horario {{ V.de_la_empresa }}…"></textarea>
+      <span class="ayuda">El técnico externo ve esto, el asunto y la descripción del problema; nunca la conversación completa.</span></div>
+  </div></section>
+</div>
+<div class="acciones mt"><a class="boton" href="/tickets/{{ t.numero }}">Cancelar</a><button class="boton primario">{{ icono("enviar", "p") }} Pedir asistencia</button></div>
+</form>
+{% endblock %}

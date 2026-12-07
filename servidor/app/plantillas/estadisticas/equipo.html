@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, vacio, avatar %}
+{% block titulo %}Equipo{% endblock %}
+{#- Equipo (0.27.0): estadísticas y valoraciones de técnicos y supervisores, comparadas con la media del equipo y con el
+    periodo anterior. Solo coordinación y el administrador. #}
+{% macro cifra(f, clave, texto) -%}
+  {%- set n = f.nivel.get(clave, "") -%}
+  <span class="{{ 'cifra-mejor' if n == 'mejor' else ('cifra-peor' if n == 'peor' else '') }}" {% if n %}title="{{ 'Mejor' if n == 'mejor' else 'Peor' }} que la media del equipo"{% endif %}>{{ texto }}</span>
+{%- endmacro %}
+{% macro variacion(n) -%}
+  {%- if n > 0 %}<span class="delta sube" title="Frente al periodo anterior">+{{ n }}</span>{% elif n < 0 %}<span class="delta baja" title="Frente al periodo anterior">{{ n }}</span>{% else %}<span class="delta" title="Igual que en el periodo anterior">=</span>{% endif -%}
+{%- endmacro %}
+{% block contenido %}
+{% set q = "desde=" ~ d.isoformat() ~ "&hasta=" ~ h.isoformat() ~ extra %}
+<div class="titulo-pagina">
+  <div><h1>Equipo</h1><div class="sub">Técnicos y supervisores{% if g %} del grupo {{ g.nombre }}{% endif %} · del {{ d.strftime("%d/%m/%Y") }} al {{ h.strftime("%d/%m/%Y") }} · comparado con el {{ x.antes[0].strftime("%d/%m/%Y") }}–{{ x.antes[1].strftime("%d/%m/%Y") }}</div></div>
+  <div class="fila">
+    <a class="boton" href="/estadisticas/equipo/exportar?formato=xlsx&{{ q }}">{{ icono("descargar", "p") }} Excel</a>
+    <a class="boton" href="/estadisticas/equipo/exportar?formato=pdf&{{ q }}">{{ icono("descargar", "p") }} PDF</a>
+  </div>
+</div>
+{% set accion = "/estadisticas/equipo" %}{% set ocultos = {"grupo": g.id} if g else {} %}{% include "estadisticas/_periodo.html" %}
+{% if grupos %}
+<nav class="segmentos mb" aria-label="Grupo">
+  <a href="/estadisticas/equipo?desde={{ d.isoformat() }}&hasta={{ h.isoformat() }}" class="{{ 'activo' if not g }}">Todo el equipo</a>
+  {% for x_g in grupos %}<a href="/estadisticas/equipo?desde={{ d.isoformat() }}&hasta={{ h.isoformat() }}&grupo={{ x_g.id }}" class="{{ 'activo' if g and g.id == x_g.id }}">{{ x_g.nombre }}</a>{% endfor %}
+</nav>
+{% endif %}
+{% set t, m = x.total, x.media %}{% set dif = t.resueltos - x.total_antes.resueltos %}
+<div class="kpis">
+  <div class="kpi verde"><div class="etiqueta">Resueltos</div><div class="valor">{{ t.resueltos }}</div><div class="detalle">{{ variacion(dif) }} frente al periodo anterior</div></div>
+  <div class="kpi"><div class="etiqueta">Asignados en el periodo</div><div class="valor">{{ t.asignados }}</div></div>
+  <div class="kpi {{ 'rojo' if m.pct_respuesta is not none and m.pct_respuesta < 80 }}"><div class="etiqueta">Respuesta en plazo</div><div class="valor">{{ (m.pct_respuesta|round|int ~ " %") if m.pct_respuesta is not none else "—" }}</div><div class="detalle">media de las personas</div></div>
+  <div class="kpi {{ 'rojo' if m.pct_resolucion is not none and m.pct_resolucion < 80 }}"><div class="etiqueta">Resolución en plazo</div><div class="valor">{{ (m.pct_resolucion|round|int ~ " %") if m.pct_resolucion is not none else "—" }}</div><div class="detalle">media de las personas</div></div>
+  <div class="kpi"><div class="etiqueta">Valoración</div><div class="valor">{{ (t.valoracion ~ " / 5") if t.valoracion else "—" }}</div><div class="detalle"><a href="/estadisticas/valoraciones?desde={{ d.isoformat() }}&hasta={{ h.isoformat() }}">{{ t.n_valoraciones }} {{ "valoración" if t.n_valoraciones == 1 else "valoraciones" }}</a>{% if t.malas %} · {{ t.malas }} de 1-2{% endif %}</div></div>
+  <div class="kpi"><div class="etiqueta">Tiempo registrado</div><div class="valor">{{ t.minutos|duracion }}</div><div class="detalle">{{ t.confirmado|duracion }} confirmado</div></div>
+  <div class="kpi"><div class="etiqueta">Asistencias</div><div class="valor">{{ t.asistencias }}</div><div class="detalle">{{ t.km }} km</div></div>
+  <div class="kpi {{ 'rojo' if t.fuera_plazo }}"><div class="etiqueta">Abiertos ahora</div><div class="valor">{{ t.abiertos }}</div><div class="detalle">{{ t.fuera_plazo }} fuera de plazo</div></div>
+</div>
+
+<section class="tarjeta"><div class="cab"><div class="crece"><h2>Comparativa por persona</h2>
+  <span class="mudo peq">En verde, mejor que la media del equipo; en rojo, peor (diferencias de más del 10 %). Pulsa una persona para ver todo su detalle.</span></div></div>
+  <div class="cuerpo sin">{% if x.filas %}
+  <div class="tabla-contenedor"><table class="tabla tabla-equipo">
+    <thead><tr><th>Persona</th><th class="num">Resueltos</th><th class="num ocultar-movil">Asignados</th><th class="num">Resolución en plazo</th><th class="num ocultar-movil">Respuesta en plazo</th>
+      <th class="num ocultar-movil ocultar-1100">1.ª respuesta</th><th class="num ocultar-movil ocultar-1100">Resolución media</th><th class="num">Valoración</th><th class="num ocultar-movil">Reabiertos</th>
+      <th class="num ocultar-movil">Tiempo</th><th class="num ocultar-movil ocultar-1100">Jornada en tickets</th><th class="num ocultar-movil ocultar-1100">Asistencias</th><th class="num ocultar-movil ocultar-1100">Escalados</th><th class="num">Abiertos</th></tr></thead>
+    <tbody>{% for f in x.filas %}{% set c = f.c %}{% set url = "/estadisticas/tecnico/" ~ f.u.id ~ "?desde=" ~ d.isoformat() ~ "&hasta=" ~ h.isoformat() %}
+      <tr class="clic" data-href="{{ url }}">
+        <td><div class="fila nowrap">{{ avatar(f.u.nombre, f.u) }}<div><a href="{{ url }}">{{ f.u.nombre }}</a><div class="mudo peq">{{ NOMBRES_ROL.get(f.u.rol, f.u.rol) }}</div></div></div></td>
+        <td class="num nowrap" data-valor="{{ c.resueltos }}">{{ cifra(f, "resueltos", c.resueltos) }} {{ variacion(c.delta_resueltos) }}</td>
+        <td class="num ocultar-movil">{{ c.asignados }}</td>
+        <td class="num" data-valor="{{ c.pct_resolucion if c.pct_resolucion is not none else -1 }}">{{ cifra(f, "pct_resolucion", (c.pct_resolucion ~ " %") if c.pct_resolucion is not none else "—") }}</td>
+        <td class="num ocultar-movil" data-valor="{{ c.pct_respuesta if c.pct_respuesta is not none else -1 }}">{{ cifra(f, "pct_respuesta", (c.pct_respuesta ~ " %") if c.pct_respuesta is not none else "—") }}</td>
+        <td class="num ocultar-movil ocultar-1100" data-valor="{{ c.media_respuesta if c.media_respuesta is not none else 999999 }}">{{ cifra(f, "media_respuesta", c.media_respuesta|duracion if c.media_respuesta is not none else "—") }}</td>
+        <td class="num ocultar-movil ocultar-1100" data-valor="{{ c.media_resolucion if c.media_resolucion is not none else 999999 }}">{{ cifra(f, "media_resolucion", c.media_resolucion|duracion if c.media_resolucion is not none else "—") }}</td>
+        <td class="num nowrap" data-valor="{{ c.valoracion or 0 }}">{{ cifra(f, "valoracion", c.valoracion or "—") }}<div class="mudo peq">{{ c.n_valoraciones }}{% if c.malas %} · {{ c.malas }} de 1-2{% endif %}</div></td>
+        <td class="num ocultar-movil">{{ cifra(f, "reabiertos", c.reabiertos) }}</td>
+        <td class="num ocultar-movil nowrap" data-valor="{{ c.minutos }}">{{ c.minutos|duracion }}<div class="mudo peq">{{ (c.pct_confirmado ~ " % confirmado") if c.pct_confirmado is not none else "—" }}</div></td>
+        <td class="num ocultar-movil ocultar-1100" data-valor="{{ c.pct_jornada if c.pct_jornada is not none else -1 }}">{{ cifra(f, "pct_jornada", (c.pct_jornada ~ " %") if c.pct_jornada is not none else "—") }}</td>
+        <td class="num ocultar-movil ocultar-1100 nowrap">{{ c.asistencias }}<div class="mudo peq">{{ c.km }} km</div></td>
+        <td class="num ocultar-movil ocultar-1100">{{ c.escalados }}</td>
+        <td class="num nowrap" data-valor="{{ c.abiertos }}">{{ c.abiertos }}{% if c.fuera_plazo %} <span class="chip vencido" title="Fuera de plazo">{{ c.fuera_plazo }}</span>{% endif %}</td>
+      </tr>{% endfor %}</tbody>
+    <tfoot><tr class="fila-media"><td>Media del equipo</td><td class="num">{{ m.resueltos }}</td><td class="num ocultar-movil">{{ m.asignados }}</td>
+      <td class="num">{{ (m.pct_resolucion ~ " %") if m.pct_resolucion is not none else "—" }}</td><td class="num ocultar-movil">{{ (m.pct_respuesta ~ " %") if m.pct_respuesta is not none else "—" }}</td>
+      <td class="num ocultar-movil ocultar-1100">{{ m.media_respuesta|int|duracion if m.media_respuesta is not none else "—" }}</td><td class="num ocultar-movil ocultar-1100">{{ m.media_resolucion|int|duracion if m.media_resolucion is not none else "—" }}</td>
+      <td class="num">{{ m.valoracion or "—" }}</td><td class="num ocultar-movil">{{ m.reabiertos }}</td><td class="num ocultar-movil">{{ m.minutos|int|duracion if m.minutos is not none else "—" }}</td>
+      <td class="num ocultar-movil ocultar-1100">{{ (m.pct_jornada ~ " %") if m.pct_jornada is not none else "—" }}</td><td class="num ocultar-movil ocultar-1100">{{ m.asistencias }}</td><td class="num ocultar-movil ocultar-1100">{{ m.escalados }}</td><td class="num">{{ m.abiertos }}</td></tr></tfoot>
+  </table></div>
+  {% else %}{{ vacio("No hay técnicos ni supervisores" ~ (" en este grupo" if g else ""), "usuarios") }}{% endif %}</div>
+</section>
+
+<div class="rejilla d2 tablas-anchas mt">
+  <section class="tarjeta"><div class="cab"><div class="crece"><h3>Resueltos por semana</h3><span class="mudo peq">Semanas de lunes a domingo del periodo</span></div></div><div class="cuerpo sin">
+    {% set sem = x.semanas %}
+    {% if sem.lunes and x.filas %}<div class="tabla-contenedor"><table class="tabla tabla-semanas">
+      <thead><tr><th>Persona</th>{% for l in sem.lunes %}<th class="num">{{ l.strftime("%d/%m") }}</th>{% endfor %}</tr></thead>
+      <tbody>{% for f in x.filas %}{% set por = sem.por.get(f.u.id, {}) %}<tr><td class="nowrap">{{ f.u.nombre }}</td>
+        {% for l in sem.lunes %}{% set n = por.get(l, 0) %}<td class="num"><span class="calor calor-{{ ((n * 4) // sem.maximo) if n else 0 }}">{{ n or "·" }}</span></td>{% endfor %}</tr>{% endfor %}</tbody>
+    </table></div>{% else %}<div class="cuerpo">{{ vacio("Sin tickets resueltos en el periodo", "grafico") }}</div>{% endif %}
+  </div></section>
+
+  <section class="tarjeta"><div class="cab"><h3>Valoraciones del equipo</h3></div><div class="cuerpo">
+    {% set v = x.valoraciones %}
+    {% if v.n %}
+    {% for est, n in v.reparto.items() %}<div class="mb"><div class="fila entre peq"><span>{{ "★" * est }}{{ "☆" * (5 - est) }}</span><span>{{ n }}</span></div><div class="barra {{ 'peligro' if est <= 2 }}"><i class="ancho-{{ (n * 100 // v.n) // 5 * 5 }}"></i></div></div>{% endfor %}
+    {% if v.bajas %}<h3 class="mt">Las más bajas (3 o menos)</h3>
+    <ul class="lista-simple">{% for tk in v.bajas %}<li><div class="crece"><a class="linea" href="/tickets/{{ tk.numero }}">{{ tk.codigo }} · {{ tk.asunto }}</a>
+      <div class="mudo peq">{{ (x.filas|selectattr("u.id", "equalto", tk.asignado_id)|map(attribute="u.nombre")|first) or "—" }}{% if tk.satisfaccion_comentario %} · «{{ tk.satisfaccion_comentario }}»{% endif %}</div></div><span class="nowrap">{{ "★" * tk.satisfaccion }}</span></li>{% endfor %}</ul>{% endif %}
+    {% else %}<div class="vacio peq">Sin valoraciones en el periodo</div>{% endif %}
+  </div></section>
+
+  <section class="tarjeta"><div class="cab"><div class="crece"><h3>Carga de ahora</h3><span class="mudo peq">Tickets abiertos de cada persona</span></div></div><div class="cuerpo">
+    {% set maxa = (x.filas|map(attribute="c.abiertos")|max) if x.filas else 1 %}
+    {% for f in x.filas|sort(attribute="c.abiertos", reverse=True) %}<div class="mb"><div class="fila entre peq"><span>{{ f.u.nombre }}</span>
+      <span>{{ f.c.abiertos }}{% if f.c.urgentes %} · {{ f.c.urgentes }} urgentes o altos{% endif %}{% if f.c.fuera_plazo %} · <span class="texto-peligro">{{ f.c.fuera_plazo }} fuera de plazo</span>{% endif %}</span></div>
+      <div class="barra {{ 'peligro' if f.c.fuera_plazo }}"><i class="ancho-{{ ((f.c.abiertos * 100) // (maxa or 1)) // 5 * 5 }}"></i></div></div>{% else %}<div class="vacio peq">—</div>{% endfor %}
+  </div></section>
+
+  <section class="tarjeta"><div class="cab"><h3>Comentarios {{ "del personal atendido" if es_it else "de los clientes" }}</h3></div><div class="cuerpo sin">
+    {% if x.valoraciones.comentarios %}<ul class="lista-simple">{% for tk in x.valoraciones.comentarios %}<li><div class="crece"><div class="texto-largo">«{{ tk.satisfaccion_comentario }}»</div>
+      <div class="mudo peq"><a href="/tickets/{{ tk.numero }}">{{ tk.codigo }}</a> · {{ (x.filas|selectattr("u.id", "equalto", tk.asignado_id)|map(attribute="u.nombre")|first) or "—" }}</div></div><span class="nowrap">{{ "★" * tk.satisfaccion }}</span></li>{% endfor %}</ul>
+    {% else %}<div class="cuerpo"><div class="vacio peq">Sin comentarios en el periodo</div></div>{% endif %}
+  </div></section>
+</div>
+<p class="mudo peq mt">Cifras de los registros de MASupport (tickets, tiempo, asistencias, escalados, fichajes y valoraciones {{ "del personal atendido" if es_it else "de los clientes" }}), sin cantidades económicas. Sirven para revisar la organización del trabajo: no se toma ninguna decisión automática con ellas y el personal está informado de este tratamiento.</p>
+{% endblock %}

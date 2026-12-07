@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, estado, avatar %}
+{% block titulo %}{{ t.codigo }} {{ t.asunto }}{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div class="crece">
+  <div class="migas"><a href="/escalados">Escalados</a> · {{ t.codigo }}</div><h1>{{ t.asunto }}</h1>
+  <div class="fila mt-p">{{ estado(t.estado) }}</div></div></div>
+<div class="alerta peligro mb">{{ icono("aviso") }}<div class="crece"><strong>{{ TIPOS[e.tipo] }}</strong> · {{ e.motivo }}
+  <div class="mudo peq">{{ por.nombre if por else "—" }} · {{ e.creado|fecha(request) }} {{ e.creado|hora(request) }}</div>
+  <form method="post" action="/tickets/{{ t.numero }}/escalado/atendido" class="fila mt-p"><input type="hidden" name="csrf" value="{{ csrf }}">
+    <input name="respuesta" maxlength="2000" placeholder="Qué se ha hecho (opcional; le llega a quien lo escaló)" class="crece" aria-label="Respuesta">
+    <button class="boton p">{{ icono("check", "p") }} Dar por atendido</button></form></div></div>
+<div class="hilo">
+  {% for m in mensajes %}
+    {% if m.tipo == "sistema" %}<div class="sistema-msg">{{ m.cuerpo }} · {{ m.creado|fecha(request) }} {{ m.creado|hora(request) }}</div>
+    {% else %}
+    <article class="mensaje {{ 'interno' if m.tipo == 'interno' else ('cliente' if m.autor_contacto_id or not m.autor_usuario_id else 'agente') }}">
+      <div class="cab-msg">{{ avatar(m.autor_nombre) }}<span class="quien">{{ m.autor_nombre or "—" }}</span>
+        {% if m.tipo == "interno" %}<span class="chip gris">{{ icono("candado", "p") }} Nota interna</span>{% endif %}
+        <span class="crece"></span><span class="mudo peq">{{ m.creado|fecha(request) }} {{ m.creado|hora(request) }}</span></div>
+      <div class="cuerpo-msg">{{ m.cuerpo }}</div>
+    </article>
+    {% endif %}
+  {% endfor %}
+</div>
+<section class="tarjeta mt"><div class="cab"><h3>{{ icono("candado", "p") }} Nota interna</h3><span class="mudo peq">La ve el equipo, nunca {{ V.el_cliente }}</span></div>
+  <form method="post" action="/escalados/{{ t.numero }}/nota" class="cuerpo"><input type="hidden" name="csrf" value="{{ csrf }}">
+    <textarea name="texto" rows="4" maxlength="20000" required aria-label="Nota interna"></textarea>
+    <div class="acciones"><button class="boton primario">Añadir la nota</button></div></form></section>
+{% endblock %}

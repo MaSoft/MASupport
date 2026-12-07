@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, avatar %}
+{% block titulo %}Control horario del equipo{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina">
+  <div><div class="migas"><a href="/control-horario">Control horario</a></div><h1>Control horario del equipo</h1>
+    <div class="sub">Registro diario de jornada · las pausas no cuentan como trabajo</div></div>
+  <div class="fila">
+    <a class="boton" href="/control-horario/exportar.xlsx?desde={{ desde.isoformat() }}&hasta={{ hasta.isoformat() }}">{{ icono("descargar", "p") }} Excel del mes</a>
+    {% if sesion.rol in ("admin", "administracion") %}<button class="boton" type="button" data-alternar="inspeccion">{{ icono("escudo", "p") }} Acceso para la Inspección</button>{% endif %}
+  </div>
+</div>
+{% if not activo %}<div class="alerta aviso">{{ icono("aviso") }}<div>El control horario está desactivado en Administración › Ajustes: nadie ficha.</div></div>{% endif %}
+
+{% if sesion.rol in ("admin", "administracion") %}
+<form id="inspeccion" class="tarjeta oculto" method="post" action="/control-horario/inspeccion" hx-post="/control-horario/inspeccion" hx-target="#enlace-inspeccion" hx-swap="innerHTML"><div class="cuerpo">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <p class="mudo peq">Enlace de solo lectura, válido 30 días, para la Inspección de Trabajo o la representación legal. Cada consulta queda registrada.</p>
+  <div class="campos">
+    <div class="campo"><label for="i-d">Desde</label><input id="i-d" type="date" name="desde" value="{{ desde.isoformat() }}" required></div>
+    <div class="campo"><label for="i-h">Hasta</label><input id="i-h" type="date" name="hasta" value="{{ hasta.isoformat() }}" required></div>
+    <div class="campo"><label for="i-p">Para (opcional)</label><input id="i-p" name="para" maxlength="120" placeholder="Inspección de Trabajo de…"></div>
+  </div>
+  <div class="acciones"><button class="boton primario">Crear enlace</button></div>
+  <div id="enlace-inspeccion"></div>
+</div></form>
+{% endif %}
+
+<div class="rejilla lateral-der">
+  <div class="col">
+    <section class="tarjeta"><div class="cab"><h2>Ahora</h2></div>
+      <div class="tabla-contenedor"><table class="tabla">
+        <thead><tr><th>Persona</th><th>Estado</th><th>Entrada</th><th class="num">Hoy</th></tr></thead>
+        <tbody>{% for u, e in ahora_estado %}<tr class="clic" data-href="/control-horario/equipo?usuario={{ u.id }}&mes={{ mes }}">
+          <td><div class="fila nowrap">{{ avatar(u.nombre, u) }}<a href="/control-horario/equipo?usuario={{ u.id }}&mes={{ mes }}">{{ u.nombre }}</a></div></td>
+          <td><span class="chip f-{{ e.estado }}">{{ e.nombre }}</span></td>
+          <td>{{ e.entrada|hora(request) if e.entrada else "—" }}</td>
+          <td class="num">{{ hm(e.hoy_min, true) }}</td></tr>{% else %}<tr><td colspan="4" class="mudo">Nadie registra jornada</td></tr>{% endfor %}</tbody>
+      </table></div>
+    </section>
+
+    {% if persona %}
+    <section class="tarjeta">
+      <div class="cab"><h2>{{ persona.nombre }} · {{ desde.strftime("%m/%Y") }}</h2>
+        <div class="fila nowrap"><a class="boton p" href="/control-horario/mes.pdf?mes={{ mes }}&usuario={{ persona.id }}">{{ icono("descargar", "p") }} PDF</a>
+          <a class="boton p" href="/control-horario/exportar.xlsx?desde={{ desde.isoformat() }}&hasta={{ hasta.isoformat() }}&usuario={{ persona.id }}">Excel</a></div></div>
+      <div class="cuerpo fila"><span class="chip gris">{{ r.dias }} días</span><span class="chip gris">Trabajado {{ hm(r.trabajado_min, true) }} h</span>
+        <span class="chip gris">Pausas {{ hm(r.pausa_min, true) }} h</span>{% if r.incidencias %}<span class="chip vencido">{{ r.incidencias }} incidencias</span>{% endif %}
+        {% if integra %}<span class="chip ok">{{ icono("escudo", "p") }} Registro íntegro</span>{% else %}<span class="chip vencido">Registro alterado</span>{% endif %}</div>
+      {% include "fichajes/_jornadas.html" %}
+      <form class="cuerpo" method="post" action="/control-horario/correcciones">
+        <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="usuario_id" value="{{ persona.id }}">
+        <h3>Proponer una corrección a {{ persona.nombre }}</h3>
+        <p class="mudo peq">La tiene que aceptar la persona. Lo registrado no cambia: se añade la corrección.</p>
+        <div class="campos">
+          <div class="campo"><label for="e-acc">Corrección</label><select id="e-acc" name="accion"><option value="anadir">Añadir un fichaje</option><option value="anular">Anular un fichaje</option></select></div>
+          <div class="campo"><label for="e-tipo">Fichaje</label><select id="e-tipo" name="tipo">{% for k in ["entrada", "pausa", "reanudar", "salida"] %}<option value="{{ k }}" {{ "selected" if k == "salida" }}>{{ TIPOS_FICHAJE[k] }}</option>{% endfor %}</select></div>
+          <div class="campo"><label for="e-fecha">Fecha</label><input id="e-fecha" type="date" name="fecha"></div>
+          <div class="campo"><label for="e-hora">Hora</label><input id="e-hora" type="time" name="hora"></div>
+        </div>
+        <div class="campo"><label for="e-fid">O el fichaje que se anula</label><select id="e-fid" name="fichaje_id"><option value="">—</option>{% for j in js %}{% for e in j.eventos %}<option value="{{ e.id }}">{{ e.momento|fecha(request) }} {{ e.momento|hora(request) }} · {{ TIPOS_FICHAJE.get(e.tipo, e.tipo) }}</option>{% endfor %}{% endfor %}</select></div>
+        <div class="campo"><label for="e-mot">Motivo</label><textarea id="e-mot" name="motivo" rows="2" required minlength="5" maxlength="500"></textarea></div>
+        <div class="acciones"><button class="boton primario">Proponer</button></div>
+      </form>
+    </section>
+    {% endif %}
+  </div>
+
+  <aside class="col">
+    <section class="tarjeta"><div class="cab"><h3>Correcciones pendientes</h3></div><div class="cuerpo sin">
+      {% if pendientes %}<ul class="lista-simple">{% for c in pendientes %}
+        <li><div class="crece"><div><strong>{{ nombres.get(c.usuario_id, "—") }}</strong> · {{ describir(c) }}</div><div class="mudo peq">{{ c.motivo }}</div>
+          {% if puede_resolver(c, sesion.usuario) %}
+          <form class="fila mt-p" method="post" action="/control-horario/correcciones/{{ c.id }}/aprobar"><input type="hidden" name="csrf" value="{{ csrf }}">
+            <input name="respuesta" maxlength="200" placeholder="Comentario (opcional)" aria-label="Comentario" class="crece">
+            <button class="boton p primario">Aprobar</button>
+            <button class="boton p" formaction="/control-horario/correcciones/{{ c.id }}/rechazar">Rechazar</button></form>
+          {% elif c.solicitado_por_id != c.usuario_id %}<div class="mudo peq mt-p">Esperando a que la acepte {{ nombres.get(c.usuario_id, "la persona") }}</div>
+          {% else %}<div class="mudo peq mt-p">La tiene que aprobar otra persona de coordinación o Administración</div>{% endif %}
+        </div></li>{% endfor %}</ul>
+      {% else %}<div class="vacio peq">Ninguna</div>{% endif %}
+    </div></section>
+    <section class="tarjeta"><div class="cab"><h3>{{ desde.strftime("%m/%Y") }}</h3>
+      <div class="fila nowrap"><a class="boton p" href="/control-horario/equipo?mes={{ anterior }}" aria-label="Mes anterior">{{ icono("izquierda", "p") }}</a><a class="boton p" href="/control-horario/equipo?mes={{ siguiente }}" aria-label="Mes siguiente">{{ icono("derecha", "p") }}</a></div></div>
+      <div class="cuerpo sin"><ul class="lista-simple">{% for u, x in resumenes %}
+        <li><a class="crece linea" href="/control-horario/equipo?usuario={{ u.id }}&mes={{ mes }}">{{ u.nombre }}</a><span class="nowrap">{{ hm(x.trabajado_min, true) }} h</span>{% if x.incidencias %}<span class="chip vencido">{{ x.incidencias }}</span>{% endif %}</li>{% endfor %}</ul></div>
+    </section>
+  </aside>
+</div>
+{% endblock %}

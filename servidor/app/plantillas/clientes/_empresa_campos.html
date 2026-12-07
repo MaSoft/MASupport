@@ -1,0 +1,32 @@
+{% if es_it %}
+<div class="campos d2">
+  <div class="campo"><label for="e-nombre">Nombre del departamento</label><input id="e-nombre" name="nombre" value="{{ e.nombre if e else '' }}" required maxlength="160" placeholder="Recepción, Administración, Cocina…"></div>
+  {% if sedes_activas %}<div class="campo"><label for="e-sede">Sede</label><select id="e-sede" name="sede_id"><option value="">— Sin sede —</option>{% for x in sedes %}<option value="{{ x.id }}" {{ "selected" if e and e.sede_id == x.id }}>{{ x.nombre }}</option>{% endfor %}</select></div>{% endif %}
+</div>
+{% else %}
+<div class="campos d2">
+  <div class="campo"><label for="e-nombre">Nombre</label><input id="e-nombre" name="nombre" value="{{ e.nombre if e else '' }}" required maxlength="160"></div>
+  <div class="campo"><label for="e-nif">NIF</label><input id="e-nif" name="nif" value="{{ e.nif if e else '' }}" maxlength="20"></div>
+</div>
+<div class="campo"><label for="e-dom">Dominios de correo</label><input id="e-dom" name="dominios_correo" value="{{ e.dominios_correo if e else '' }}" maxlength="500" placeholder="empresa.es, empresa.com">
+  <span class="ayuda">Un correo de estos dominios se asocia solo a esta empresa.</span></div>
+{% endif %}
+<div class="campos d2">
+  <div class="campo"><label for="e-dir">Dirección</label><input id="e-dir" name="direccion" value="{{ e.direccion if e else '' }}" maxlength="300"></div>
+  <div class="campo"><label for="e-tel">Teléfono</label><input id="e-tel" name="telefono" type="tel" value="{{ e.telefono if e else '' }}" maxlength="40"></div>
+</div>
+<h3 class="mt">{{ "Plazos" if es_it else "Contrato" }}</h3>
+<div class="campos d2">
+  <div class="campo"><label for="e-sla">Plazos (SLA)</label><select id="e-sla" name="sla_id"><option value="">Los de por defecto</option>{% for p in slas %}<option value="{{ p.id }}" {{ "selected" if e and e.sla_id == p.id }}>{{ p.nombre }}</option>{% endfor %}</select></div>
+  <div class="campo"><label for="e-pm">Prioridad mínima</label><select id="e-pm" name="prioridad_minima"><option value="">Ninguna</option>{% for p in ["media", "alta", "urgente"] %}<option value="{{ p }}" {{ "selected" if e and e.prioridad_minima == p }}>{{ NOMBRES_PRIORIDAD[p] }}</option>{% endfor %}</select></div>
+</div>
+{% if not es_it %}<div class="campos d2">
+  <div class="campo"><label for="e-bh">Bolsa de horas</label><input id="e-bh" name="bolsa_horas" type="number" min="0" value="{{ (e.bolsa_minutos // 60) if e else 0 }}"><span class="ayuda">0 = sin bolsa</span></div>
+  <div class="campo"><label for="e-bp">Periodo de la bolsa</label><select id="e-bp" name="bolsa_periodo">{% for k, v in [("mensual", "Mensual"), ("anual", "Anual"), ("total", "Total, sin renovar")] %}<option value="{{ k }}" {{ "selected" if e and e.bolsa_periodo == k }}>{{ v }}</option>{% endfor %}</select></div>
+</div>
+<div class="campos">
+  <div class="campo"><label for="e-mf">Mínimo facturable (min)</label><input id="e-mf" name="minimo_facturable" type="number" min="0" value="{{ e.minimo_facturable if e else 0 }}"><span class="ayuda">0 = el de la empresa</span></div>
+  <div class="campo"><label for="e-rd">Redondeo (min)</label><input id="e-rd" name="redondeo_minutos" type="number" min="0" value="{{ e.redondeo_minutos if e else 0 }}"></div>
+</div>{% endif %}
+<div class="campo"><label for="e-notas">Notas internas</label><textarea id="e-notas" name="notas" rows="3">{{ e.notas if e else '' }}</textarea></div>
+<label class="casilla"><input type="hidden" name="activo" value="0"><input type="checkbox" name="activo" value="1" {{ "checked" if (not e) or e.activo }}><span>{{ V.empresa_activa }}</span></label>

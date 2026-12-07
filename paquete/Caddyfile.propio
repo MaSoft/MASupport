@@ -1,0 +1,31 @@
+# Proxy HTTPS de MASupport con el certificado PROPIO de la empresa (masupport.sh instalar --acceso propio).
+# Ficheros PEM en /opt/masupport/certificado (cadena completa y clave sin contraseña). Para la plataforma y el dominio
+# de cada empresa hace falta que el certificado los cubra: lo cómodo es un comodín (*.soporte.miempresa.es).
+# Para cambiarlo: sudo ./masupport.sh certificado CERT CLAVE.
+{
+	auto_https disable_certs
+	servers {
+		protocols h1 h2
+	}
+}
+
+https:// {
+	tls /certificado/certificado.pem /certificado/clave.pem
+	encode zstd gzip
+	request_body {
+		max_size 40MB
+	}
+	# La pregunta de los certificados es solo interna.
+	@interno path /_caddy/*
+	respond @interno 404
+	header {
+		-Server
+	}
+	reverse_proxy masupport-app:8000 {
+		header_up X-Forwarded-Proto https
+	}
+	log {
+		output stdout
+		format console
+	}
+}

@@ -1,0 +1,56 @@
+MASupport {VERSION} — Masoft.es (https://masoft.es)
+Instalación desde cero en cualquier entorno
+=============================================
+
+Software libre y gratuito con licencia MIT (LICENCIA.txt dentro
+del paquete). Guía completa: GUIA_INSTALACION_MASupport.html
+
+QUÉ HAY EN ESTA CARPETA
+-----------------------
+  masupport-{VERSION}.tar.gz   Paquete para Linux: aplicación, PostgreSQL, Redis,
+                               Caddy y Docker incluidos (instala sin internet).
+  INSTALAR_EN_WINDOWS.bat      Instalación en Windows (WSL2, sin Docker Desktop).
+  windows\                     Lo que usa el .bat (incluye la Ubuntu para WSL2).
+
+ELIGE TU CASO
+-------------
+1. Servidor o VPS con Linux (Ubuntu, Debian, Rocky, Alma, RHEL, Fedora,
+   openSUSE... x86_64, 4 GB de memoria, 20 GB libres):
+       copia masupport-{VERSION}.tar.gz al servidor y:
+       tar xzf masupport-{VERSION}.tar.gz && cd masupport-{VERSION}
+       sudo ./masupport.sh instalar
+
+2. Servidor o PC con Windows 10 (2004+), 11 o Windows Server 2022/2025:
+       doble clic en INSTALAR_EN_WINDOWS.bat (pide permisos de administrador).
+       Si WSL2 no estaba activado, reinicia y vuelve a lanzarlo.
+       MASupport arranca solo con el equipo, aunque nadie inicie sesión.
+
+3. Máquina virtual (Hyper-V, VMware, Proxmox, VirtualBox): instala dentro un
+   Linux y sigue el caso 1. Para Windows dentro de una máquina virtual hace
+   falta la virtualización anidada.
+
+4. Sin internet en el equipo: los casos 1 y 2 funcionan igual; en Linux
+   añade --sin-internet para que no intente descargar nada.
+
+CÓMO SE LLEGA A MASupport (el instalador lo pregunta)
+-----------------------------------------------------
+  publico  Dominio que llega desde internet hasta el equipo (VPS, o servidor
+           propio con el router reenviando 80 y 443): certificados
+           automáticos para la plataforma y para cada empresa de soporte.
+  propio   Certificado propio (mejor comodín *.soporte.miempresa.es):
+           --cert certificado.pem --clave clave.pem
+  proxy    Ya hay un proxy HTTPS (nginx, IIS, Traefik...) delante: MASupport
+           solo escucha en HTTP en el puerto que digas (--puerto-app 8080).
+  prueba   Solo para probar en la red local (certificado interno).
+  Si los puertos 80/443 están ocupados: --puerto-http N --puerto-https N.
+
+INSTALACIÓN LIMPIA
+------------------
+  MASupport se instala vacío, sin datos de ejemplo. La demostración (empresa
+  con equipo, clientes y tickets) es un añadido aparte: carpeta INSTALL_DEMO,
+  que se carga después y solo si se quiere.
+
+DESPUÉS
+-------
+  Linux:   sudo /opt/masupport/masupport.sh estado | copia | superadmin | actualizar | ...
+  Windows: INSTALAR_EN_WINDOWS.bat estado | copia | superadmin | parar | arrancar | ...

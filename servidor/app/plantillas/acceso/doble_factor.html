@@ -1,0 +1,14 @@
+{% extends "base_simple.html" %}
+{% block titulo %}Verificación{% endblock %}
+{% block contenido %}
+<h2>Verificación en dos pasos</h2>
+<p class="mudo">Escribe el código de 6 cifras de tu aplicación de autenticación. Si has perdido el móvil, usa uno de tus códigos de recuperación.</p>
+{% if error %}<div class="alerta peligro">{{ error }}</div>{% endif %}
+<form method="post" action="/login/doble-factor" class="mt">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="campo"><label for="codigo">Código</label><input id="codigo" name="codigo" class="codigo-2fa" inputmode="numeric" autocomplete="one-time-code" required autofocus maxlength="12"></div>
+  {% if dias %}<label class="casilla mb"><input type="checkbox" name="confiar" value="1"><span>Confiar en este dispositivo {{ dias }} días <span class="mudo peq">(no lo marques en un ordenador compartido)</span></span></label>{% endif %}
+  <button class="boton primario bloque" type="submit">Verificar</button>
+</form>
+<p class="mt peq"><a href="/login">Volver</a></p>
+{% endblock %}

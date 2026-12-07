@@ -1,0 +1,2 @@
+Aquí va la APK de técnicos que se descarga desde el perfil: MASupport.apk y version.txt (p. ej. 0.3.1).
+La copia el script de compilación de ANDROID; no se guarda en Git. Sin ellas, el perfil indica que no está disponible.

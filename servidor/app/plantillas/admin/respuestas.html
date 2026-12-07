@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, vacio %}
+{% block titulo %}Respuestas{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><h1>Respuestas predefinidas</h1><div class="sub">Textos que el equipo inserta al responder un ticket</div></div></div>
+{% include "admin/_nav.html" %}
+<div class="rejilla lateral-der">
+  <div class="col">{% for r in lista %}
+    <form class="tarjeta" method="post" action="/admin/respuestas"><div class="cuerpo">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="id" value="{{ r.id }}">
+      <div class="campo"><input name="titulo" value="{{ r.titulo }}" maxlength="120" aria-label="Título"></div>
+      <div class="campo"><textarea name="cuerpo" rows="4" aria-label="Texto">{{ r.cuerpo }}</textarea></div>
+      <div class="acciones"><button class="boton peligro p" name="borrar" value="1">{{ icono("x", "p") }} Quitar</button><button class="boton primario p">Guardar</button></div>
+    </div></form>
+  {% else %}<section class="tarjeta">{{ vacio("Sin respuestas todavía", "documento") }}</section>{% endfor %}</div>
+  <form class="tarjeta" method="post" action="/admin/respuestas"><div class="cab"><h3>Nueva respuesta</h3></div><div class="cuerpo">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="campo"><label for="r-t">Título</label><input id="r-t" name="titulo" required maxlength="120" placeholder="Pedir acceso remoto"></div>
+    <div class="campo"><label for="r-c">Texto</label><textarea id="r-c" name="cuerpo" rows="6" required></textarea></div>
+    <div class="acciones"><button class="boton primario">Crear</button></div>
+  </div></form>
+</div>
+{% endblock %}

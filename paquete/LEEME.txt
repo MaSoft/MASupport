@@ -1,0 +1,36 @@
+MASupport — Masoft.es (https://masoft.es)
+=========================================
+
+Portal de soporte integral multiempresa: tickets por portal y correo, equipo
+técnico, cronómetro, agenda, asistencias con parte firmado, inventario y
+pedidos. Software libre y gratuito con licencia MIT (LICENCIA.txt).
+
+Necesitas
+---------
+- Un equipo Linux x86_64 de cualquier distribución (Ubuntu, Debian, Rocky,
+  Alma, RHEL, Fedora, openSUSE...), físico, virtual o VPS, con 4 GB de
+  memoria (2 GB como mínimo) y 20 GB libres. Docker se instala solo (del
+  repositorio oficial o, sin internet, desde docker/ de este paquete).
+  En Windows: INSTALAR_EN_WINDOWS.bat de la carpeta INSTALL (WSL2).
+- El dominio de la plataforma (p. ej. soporte.miempresa.es) apuntando al
+  equipo, y el de cada empresa de soporte que se dé de alta.
+
+Instalación rápida
+------------------
+    tar xzf masupport-<versión>.tar.gz
+    cd masupport-<versión>
+    sudo ./masupport.sh instalar
+
+Pregunta cómo se llega a MASupport (publico: certificados automáticos;
+propio: tu certificado, mejor comodín; proxy: detrás de tu nginx/IIS;
+prueba: red local), el dominio de la plataforma y, al final, el correo,
+nombre y contraseña del superadministrador (muestra la clave del doble
+factor). Sin internet: añade --sin-internet. Todas las opciones: ./masupport.sh
+Todo el detalle: GUIA_INSTALACION_MASupport.html.
+
+Después
+-------
+    sudo /opt/masupport/masupport.sh estado        ver cómo está
+    sudo /opt/masupport/masupport.sh copia         copia de seguridad (diaria a las 03:30)
+    sudo /opt/masupport/masupport.sh superadmin    crear o renovar el superadministrador
+    sudo /opt/masupport/masupport.sh               todas las órdenes

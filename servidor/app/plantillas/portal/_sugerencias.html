@@ -1,0 +1,7 @@
+{% if articulos %}
+<div class="sugerencias-portal">
+  <p class="mudo peq">Quizá te sirva esto antes de enviar la solicitud:</p>
+  {# Se abre encima del formulario (no en otra página) para no perder lo que ya se ha escrito. #}
+  {% for a in articulos %}<a href="/portal/ayuda/{{ a.id }}" hx-get="/portal/ayuda/{{ a.id }}?en=formulario" hx-target="#articulo-sugerido" data-abrir-dialogo="dlg-articulo"><strong>{{ a.titulo }}</strong>{% if a.sintomas %}<span class="mudo peq linea">{{ a.sintomas }}</span>{% endif %}</a>{% endfor %}
+</div>
+{% endif %}

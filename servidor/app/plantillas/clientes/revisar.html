@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, vacio, adjuntos_lista %}
+{% block titulo %}Por revisar{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><h1>Por revisar</h1><div class="sub">Correos de remitentes desconocidos y solicitudes de acceso al portal. Nada entra como {{ V.cliente_m }} sin que alguien lo apruebe.</div></div></div>
+{% if lista %}
+<div class="col">
+{% for p in lista %}
+  <section class="tarjeta">
+    <div class="cab">
+      <div class="crece"><h3 class="linea">{% if p.motivo == "solicitud_alta" %}Solicitud de acceso al portal{% else %}{{ p.asunto or "(sin asunto)" }}{% endif %}</h3>
+        <div class="mudo peq">{{ p.nombre_remitente }} &lt;{{ p.remitente }}&gt; · {{ p.recibido|fecha(request) }} {{ p.recibido|hora(request) }}</div></div>
+      {% if p.motivo == "solicitud_alta" %}<span class="chip a-propuesta">Alta en el portal</span>{% elif p.motivo == "sospechoso" %}<span class="chip vencido">{{ icono("aviso", "p") }} Posible suplantación</span>{% else %}<span class="chip gris">{{ icono("correo", "p") }} Remitente desconocido</span>{% endif %}
+    </div>
+    <div class="cuerpo">
+      {% if p.motivo == "solicitud_alta" %}
+        <dl class="dl"><dt>Empresa que indica</dt><dd>{{ p.datos.get("empresa", "—") }}</dd><dt>Teléfono</dt><dd>{{ p.datos.get("telefono", "—") }}</dd><dt>Comentario</dt><dd>{{ p.cuerpo or "—" }}</dd></dl>
+      {% else %}
+        <details><summary class="enlace-boton">Ver el mensaje</summary>
+          {% if p.cuerpo_html %}<div class="cuerpo-msg html mt-p">{{ p.cuerpo_html|safe }}</div>{% else %}<div class="cuerpo-msg mt-p">{{ p.cuerpo }}</div>{% endif %}
+        </details>
+        {% if adjuntos.get(p.id) %}<div class="fila mt-p">{{ adjuntos_lista(adjuntos[p.id]) }}</div>{% endif %}
+      {% endif %}
+      <form method="post" action="/revisar/{{ p.id }}/aceptar" class="mt">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <div class="campos">
+          <div class="campo"><label for="n-{{ p.id }}">Nombre del contacto</label><input id="n-{{ p.id }}" name="nombre" value="{{ p.nombre_remitente }}" maxlength="120"></div>
+          <div class="campo"><label for="e-{{ p.id }}">Empresa</label><select id="e-{{ p.id }}" name="empresa_id"><option value="">Particular / elegir abajo</option>{% for e in empresas %}<option value="{{ e.id }}">{{ e.nombre }}</option>{% endfor %}</select></div>
+          <div class="campo"><label for="en-{{ p.id }}">…o empresa nueva</label><input id="en-{{ p.id }}" name="empresa_nueva" value="{{ p.datos.get('empresa', '') }}" maxlength="160" placeholder="Nombre"></div>
+        </div>
+        <label class="casilla"><input type="checkbox" name="dominio" value="1"><span>Asociar a la empresa nueva los correos de @{{ p.remitente.split("@")[-1] }}</span></label>
+        <div class="acciones">
+          <button class="boton primario">{{ "Aprobar y enviar invitación" if p.motivo == "solicitud_alta" else "Crear ticket y dar de alta" }}</button>
+        </div>
+      </form>
+      <form method="post" action="/revisar/{{ p.id }}/descartar" class="acciones" data-confirmar="Se descartará y se borrará su contenido." data-boton="Descartar">
+        <input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton peligro p">{{ icono("x", "p") }} Descartar</button></form>
+    </div>
+  </section>
+{% endfor %}
+</div>
+{% else %}
+<section class="tarjeta">{{ vacio("No hay nada por revisar", "check") }}</section>
+{% endif %}
+{% endblock %}

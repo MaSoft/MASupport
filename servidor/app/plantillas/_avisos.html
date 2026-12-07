@@ -1,0 +1,8 @@
+{% if avisos %}
+  {% for n in avisos %}
+  <a href="/avisos/{{ n.id }}" class="{{ 'no-leida' if not n.leida }}"><div class="t">{% if n.urgente %}<span class="chip p-urgente">Urgente</span> {% endif %}{{ n.titulo }}</div><div class="x">{{ n.texto }}</div><div class="x mudo-3">{{ n.creado|hace }}</div></a>
+  {% endfor %}
+  <form method="post" action="/avisos/leidas" class="cuerpo centro"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="enlace-boton peq">Marcar todos como leídos</button></form>
+{% else %}
+  <div class="vacio peq">Sin avisos</div>
+{% endif %}

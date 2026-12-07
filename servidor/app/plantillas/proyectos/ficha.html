@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, estado, vacio, avatar %}
+{% block titulo %}Proyecto {{ p.numero }} · {{ p.nombre }}{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina">
+  <div class="crece"><div class="migas"><a href="/proyectos">Proyectos</a> · {{ p.numero }}{% if p.referencia %} · {{ p.referencia }}{% endif %}</div>
+    <h1>{{ p.nombre }}</h1>
+    <div class="fila mt-p"><span class="chip proy-{{ p.estado }}">{{ ESTADOS_PROYECTO.get(p.estado, p.estado) }}</span>
+      {% if empresa %}<a class="chip gris" href="/empresas/{{ empresa.id }}">{{ empresa.nombre }}</a>{% endif %}
+      {% if p.responsable_id %}<span class="chip gris">Responsable: {{ nombres.get(p.responsable_id, "—") }}</span>{% endif %}</div></div>
+  {% if gestiona %}<div class="fila">
+    <a class="boton" href="/proyectos/{{ p.numero }}/informe.pdf">{{ icono("descargar", "p") }} Informe PDF</a>
+    <form method="post" action="/proyectos/{{ p.numero }}/informe"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton primario" title="Se prepara en Informes y sale cuando lo aprueba coordinación o un administrador">{{ icono("enviar", "p") }} {{ "Preparar informe interno" if es_it else "Preparar informe para el cliente" }}</button></form>
+  </div>{% endif %}
+</div>
+
+<div class="rejilla lateral-der">
+  <div class="col">
+    <section class="tarjeta"><div class="cab"><h2>Horas</h2></div><div class="cuerpo">
+      <div class="cifras-proyecto">
+        <div><span class="mudo peq">Presupuestadas</span><strong>{{ c.presupuesto|duracion if c.presupuesto else "—" }}</strong></div>
+        <div><span class="mudo peq">Dedicadas</span><strong>{{ c.total|duracion }}</strong></div>
+        <div><span class="mudo peq">Restantes</span><strong class="{{ 'texto-peligro' if c.presupuesto and c.restante < 0 }}">{{ (("-" if c.restante < 0 else "") ~ (c.restante|abs|duracion)) if c.presupuesto else "—" }}</strong></div>
+        <div><span class="mudo peq">Sin confirmar</span><strong>{{ c.pendientes|duracion }}</strong></div>
+      </div>
+      {% if c.presupuesto %}
+      <div class="fila entre peq mt"><span>Consumo</span><strong>{{ c.porcentaje }} %</strong></div>
+      <div class="barra {{ 'peligro' if c.porcentaje >= 100 else ('aviso' if c.porcentaje >= 80 else '') }}"><i class="ancho-{{ [c.porcentaje, 100]|min // 5 * 5 }}"></i></div>
+      {% endif %}
+      <p class="mudo peq mt-p">El tiempo de estos tickets cuenta para el proyecto, {{ "" if es_it else "no para la bolsa de horas del cliente." }} Coordinación recibe aviso al 80 % y al 100 %.</p>
+    </div></section>
+
+    {% if p.descripcion %}<section class="tarjeta"><div class="cab"><h2>Descripción</h2></div><div class="cuerpo"><div class="texto-largo">{{ p.descripcion }}</div></div></section>{% endif %}
+
+    <section class="tarjeta" id="notas"><div class="cab"><h2>{{ icono("candado", "p") }} Notas para el equipo</h2><span class="mudo peq">No salen en el informe{{ "" if es_it else " del cliente" }}</span></div><div class="cuerpo">
+      {% if puede_notas %}
+      <form method="post" action="/proyectos/{{ p.numero }}/notas"><input type="hidden" name="csrf" value="{{ csrf }}">
+        <textarea name="notas_equipo" rows="6" maxlength="20000" aria-label="Notas para el equipo" placeholder="{{ V.contactos }} {{ V.de_la_empresa }}, accesos (dónde están, nunca las claves), decisiones, pasos acordados…">{{ p.notas_equipo }}</textarea>
+        <div class="acciones"><button class="boton primario p">Guardar las notas</button></div></form>
+      {% elif p.notas_equipo %}<div class="texto-largo">{{ p.notas_equipo }}</div>
+      {% else %}<p class="mudo">Sin notas.</p>{% endif %}
+    </div></section>
+
+    <section class="tarjeta" id="archivos"><div class="cab"><h2>{{ icono("clip", "p") }} Archivos · {{ archivos|length }}</h2></div><div class="cuerpo">
+      {% if archivos %}<ul class="lista-simple">{% for a in archivos %}
+        <li><a class="crece" href="/adjuntos/{{ a.id }}"><div class="linea">{{ a.nombre }}</div><div class="mudo peq linea">{{ nombres.get(a.subido_por_id, "—") }} · {{ a.creado|fecha(request) }} · {{ ((a.tamano / 1024)|round(0)|int ~ " KB") if a.tamano >= 1024 else (a.tamano ~ " bytes") }}</div></a>
+          {% if gestiona or a.subido_por_id == sesion.uid %}<form method="post" action="/proyectos/{{ p.numero }}/archivos/{{ a.id }}/quitar" data-confirmar="Se quitará «{{ a.nombre }}» del proyecto."><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton-icono" title="Quitar el archivo" aria-label="Quitar el archivo">{{ icono("x") }}</button></form>{% endif %}</li>{% endfor %}</ul>
+      {% else %}<p class="mudo">Sin archivos todavía.</p>{% endif %}
+      <form method="post" action="/proyectos/{{ p.numero }}/archivos" enctype="multipart/form-data" class="fila mt"><input type="hidden" name="csrf" value="{{ csrf }}">
+        <input type="file" name="archivos" multiple aria-label="Archivos" class="crece"><button class="boton p">{{ icono("subir", "p") }} Añadir</button></form>
+      <span class="ayuda">Planos, presupuestos, documentación {{ V.de_la_empresa }}… Hasta 15 MB por archivo. Los ven coordinación, el responsable y los técnicos asignados.</span>
+    </div></section>
+
+    <section class="tarjeta"><div class="cab"><h2>Tickets · {{ tickets|length }}</h2>{% if gestiona %}<button class="boton p fantasma" type="button" data-alternar="vincular">{{ icono("mas", "p") }} Vincular</button>{% endif %}</div>
+      {% if gestiona %}<form id="vincular" class="cuerpo oculto" method="post" action="/proyectos/{{ p.numero }}/vincular">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <div class="campos d2">
+          <div class="campo"><label for="v-sel">Tickets de {{ empresa.nombre if empresa else V.esta_empresa }}</label>
+            <select id="v-sel" name="tickets" multiple size="6">{% for t in candidatos %}<option value="{{ t.numero }}">{{ t.codigo }} {{ t.asunto[:70] }} · {{ NOMBRES_ESTADO.get(t.estado, t.estado) }}</option>{% endfor %}</select>
+            <span class="ayuda">Ctrl o Mayús para elegir varios</span></div>
+          <div class="campo"><label for="v-num">O escribe los números</label><input id="v-num" name="tickets" placeholder="125, 130, 131"></div>
+        </div>
+        <div class="acciones"><button class="boton primario p">Vincular</button></div>
+      </form>{% endif %}
+      {% if tickets %}
+      <div class="tabla-contenedor"><table class="tabla">
+        <thead><tr><th class="num">Nº</th><th>Asunto</th><th>Estado</th><th class="num">Tiempo</th><th class="num"><span class="sr">Quitar</span></th></tr></thead>
+        <tbody>{% for t in tickets %}<tr>
+          <td class="num">{{ t.numero }}</td>
+          <td class="max"><a class="asunto{{ ' t-' ~ t.atencion if t.atencion }}" href="/tickets/{{ t.numero }}"{% if t.atencion %} title="{{ V.reabierto if t.atencion == 'reabierto' else V.respondido }}"{% endif %}>{{ t.asunto }}</a></td>
+          <td>{{ estado(t.estado) }}</td>
+          <td class="num" data-valor="{{ c.por_ticket.get(t.id, 0) }}">{{ c.por_ticket.get(t.id, 0)|duracion }}</td>
+          <td class="num">{% if gestiona %}<form method="post" action="/proyectos/{{ p.numero }}/quitar/{{ t.numero }}" data-confirmar="¿Quitar el ticket {{ t.codigo }} del proyecto? {{ "" if es_it else "Su tiempo volverá a contar para la bolsa del cliente." }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton-icono" title="Quitar del proyecto" aria-label="Quitar del proyecto">{{ icono("x") }}</button></form>{% endif %}</td>
+        </tr>{% endfor %}</tbody>
+      </table></div>
+      {% else %}<div class="cuerpo">{{ vacio("Todavía no hay tickets. Vincúlalos con «Vincular» o desde la ficha de cada ticket.", "ticket") }}</div>{% endif %}
+    </section>
+
+    {% if asistencias or pedidos %}
+    <section class="tarjeta"><div class="cab"><h2>Asistencias y material</h2></div><div class="cuerpo sin"><ul class="lista-simple">
+      {% for a in asistencias %}<li><a class="crece" href="/asistencias/{{ a.numero }}"><div class="linea">Asistencia {{ a.numero }} · {{ a.modalidad }}</div><div class="mudo peq linea">{{ a.estado.replace("_", " ")|capitalize }}{% if a.minutos %} · {{ a.minutos|duracion }}{% endif %}</div></a></li>{% endfor %}
+      {% for pe in pedidos %}<li><a class="crece" href="/pedidos/{{ pe.numero }}"><div class="linea">Pedido {{ pe.numero }}{% if pe.descripcion %} · {{ pe.descripcion.splitlines()[0] }}{% endif %}</div><div class="mudo peq linea">{{ ESTADOS_PEDIDO.get(pe.estado, pe.estado) }}</div></a></li>{% endfor %}
+    </ul></div></section>
+    {% endif %}
+  </div>
+
+  <aside class="col">
+    <section class="tarjeta"><div class="cab"><h3>Técnicos asignados</h3></div><div class="cuerpo">
+      {% if gestiona %}
+      <form method="post" action="/proyectos/{{ p.numero }}/tecnicos"><input type="hidden" name="csrf" value="{{ csrf }}">
+        <div class="lista-destinatarios">{% for u in personal %}<label class="casilla"><input type="checkbox" name="tecnicos" value="{{ u.id }}" {{ "checked" if u.id in asignados }}><span>{{ u.nombre }} <span class="mudo peq">· {{ NOMBRES_ROL[u.rol] }}</span></span></label>{% endfor %}</div>
+        <span class="ayuda">Ven este proyecto, sus notas, archivos y tickets. Los nuevos reciben un aviso.</span>
+        <div class="acciones"><button class="boton p primario">Guardar</button></div></form>
+      {% elif asignados %}<ul class="lista-simple">{% for uid in asignados %}<li>{{ avatar(nombres.get(uid, "?")) }}<span class="linea">{{ nombres.get(uid, "—") }}</span></li>{% endfor %}</ul>
+      {% else %}<p class="mudo">Nadie asignado.</p>{% endif %}
+    </div></section>
+    <section class="tarjeta"><div class="cab"><h3>Por técnico</h3></div><div class="cuerpo sin">
+      {% if c.por_tecnico %}<ul class="lista-simple">{% for uid, m in c.por_tecnico|dictsort(by="value", reverse=true) %}
+        <li><div class="crece fila nowrap">{{ avatar(nombres.get(uid, "?")) }}<span class="linea">{{ nombres.get(uid, "—") }}</span></div><strong class="nowrap">{{ m|duracion }}</strong></li>{% endfor %}</ul>
+      {% else %}<div class="vacio peq">Sin tiempo registrado</div>{% endif %}
+    </div></section>
+    {% if gestiona %}
+    <form class="tarjeta" method="post" action="/proyectos/{{ p.numero }}"><div class="cab"><h3>Datos</h3></div><div class="cuerpo">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      {% include "proyectos/_campos.html" %}
+      <div class="acciones"><button class="boton primario">Guardar</button></div>
+    </div></form>
+    {% else %}
+    <section class="tarjeta"><div class="cab"><h3>Datos</h3></div><div class="cuerpo"><dl class="dl">
+      <dt>{{ V.col_cliente }}</dt><dd>{{ empresa.nombre if empresa else "—" }}</dd>
+      {% if p.referencia %}<dt>Referencia</dt><dd>{{ p.referencia }}</dd>{% endif %}
+      <dt>Inicio</dt><dd>{{ p.fecha_inicio.strftime("%d/%m/%Y") if p.fecha_inicio else "—" }}</dd>
+      <dt>Fin previsto</dt><dd>{{ p.fecha_fin.strftime("%d/%m/%Y") if p.fecha_fin else "—" }}</dd>
+      <dt>Responsable</dt><dd>{{ nombres.get(p.responsable_id, "—") }}</dd>
+    </dl></div></section>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

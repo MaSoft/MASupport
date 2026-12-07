@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, avatar %}
+{% block titulo %}Tiempo del equipo{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina">
+  <div><div class="migas"><a href="/tiempo?vista={{ vista }}&dia={{ dia.isoformat() }}">Mi tiempo</a></div><h1>Tiempo del equipo</h1><div class="sub">{{ titulo }}</div></div>
+</div>
+{% set base = "/tiempo/equipo" %}{% set extra = "" %}{% include "tiempo/_periodo.html" %}
+<section class="tarjeta"><div class="tabla-contenedor"><table class="tabla">
+  <thead><tr><th>Técnico</th><th class="num">Registrado</th><th class="num">Sin registrar</th><th class="num">Tickets</th><th class="num">Pendiente de confirmar</th><th class="num">Por revisar</th></tr></thead>
+  <tbody>{% for u, r in filas %}{% set enlace = url("/tiempo", dia if vista == "dia" else desde, "&usuario=" ~ u.id) %}<tr class="clic" data-href="{{ enlace }}">
+    <td><div class="fila nowrap">{{ avatar(u.nombre, u) }}<a href="{{ enlace }}">{{ u.nombre }}</a></div></td>
+    <td class="num" data-valor="{{ r.hoy }}">{{ r.hoy|duracion }}</td><td class="num" data-valor="{{ r.sin_registrar }}">{{ r.sin_registrar|duracion }}</td>
+    <td class="num">{{ r.tickets }}</td><td class="num">{{ r.pendientes }}</td><td class="num">{% if r.revisar %}<span class="chip vencido">{{ r.revisar }}</span>{% else %}0{% endif %}</td></tr>{% endfor %}</tbody>
+</table></div></section>
+{% endblock %}

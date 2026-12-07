@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, paginacion, vacio %}
+{% block titulo %}Pedidos{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina">
+  <div><h1>Pedidos</h1><div class="sub">{% if administra %}Presupuesto, {{ "aprobación del responsable" if es_it else "aceptación del cliente" }} y pedido al proveedor se registran aquí; los importes van en vuestros programas.{% else %}{{ "Material pedido para los departamentos" if es_it else "Material pedido para los clientes" }}{% endif %}</div></div>
+  {% if sesion.staff %}<a class="boton primario" href="/pedidos/nuevo">{{ icono("mas", "p") }} Nuevo pedido</a>{% endif %}
+</div>
+<div class="pestanas">
+  <a href="/pedidos" class="{{ 'activa' if not estado }}">En marcha</a>
+  {% for e, n in ESTADOS_PED.items() %}<a href="/pedidos?estado={{ e }}" class="{{ 'activa' if estado == e }}">{{ n }}{% if cuenta.get(e) %} ({{ cuenta[e] }}){% endif %}</a>{% endfor %}
+  <a href="/pedidos?estado=todos" class="{{ 'activa' if estado == 'todos' }}">Todos</a>
+</div>
+<section class="tarjeta">
+  {% if lista %}
+  <div class="tabla-contenedor"><table class="tabla">
+    <thead><tr><th class="num">Nº</th><th class="col-articulos">Artículos</th><th class="ocultar-movil col-cliente-ped">{{ V.col_cliente }}</th><th>Estado</th><th class="ocultar-movil">Presupuesto</th><th>Fecha</th></tr></thead>
+    <tbody>{% for p in lista %}{% set ls = lineas.get(p.id, []) %}
+      <tr class="clic" data-href="/pedidos/{{ p.numero }}">
+        <td class="num"><a href="/pedidos/{{ p.numero }}">{{ p.numero }}</a></td>
+        {% set articulos %}{% for l in ls %}{{ l.cantidad }} × {{ l.descripcion }}{% if not loop.last %} · {% endif %}{% endfor %}{% endset %}
+        <td class="col-articulos"><div class="corte" title="{{ articulos }}">{% for l in ls[:3] %}{{ l.cantidad }} × {{ l.descripcion|truncate(60, True, "…", 0) }}{% if not loop.last %} · {% endif %}{% endfor %}{% if ls|length > 3 %} · y {{ ls|length - 3 }} más{% endif %}</div>
+          <div class="mudo peq corte">{{ MOTIVOS.get(p.motivo, p.motivo) }}{% if p.proveedor %} · {{ p.proveedor }}{% endif %}</div></td>
+        <td class="ocultar-movil col-cliente-ped"><div class="corte" title="{{ empresas.get(p.empresa_id, '') }}">{{ empresas.get(p.empresa_id, "—") }}</div></td>
+        <td data-valor="{{ p.estado }}"><span class="chip pe-{{ p.estado }}">{{ ESTADOS_PED[p.estado] }}</span></td>
+        <td class="ocultar-movil nowrap">{{ p.numero_presupuesto or "—" }}</td>
+        <td data-valor="{{ p.actualizado.isoformat() }}">{{ p.actualizado|fecha(request) }}</td>
+      </tr>{% endfor %}</tbody>
+  </table></div>
+  {{ paginacion(pagina, total, por_pagina, url) }}
+  {% else %}{{ vacio("No hay pedidos aquí", "caja") }}{% endif %}
+</section>
+{% endblock %}

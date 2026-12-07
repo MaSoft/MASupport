@@ -1,0 +1,2 @@
+<option value="">{{ "— Elige un contacto —" if contactos else "— Sin contactos: crea uno nuevo —" }}</option>
+{% for c in contactos %}<option value="{{ c.id }}">{{ c.nombre }}{% if c.email %} · {{ c.email }}{% endif %}</option>{% endfor %}

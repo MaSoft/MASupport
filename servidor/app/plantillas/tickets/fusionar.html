@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, estado %}
+{% block titulo %}Fusionar {{ t.codigo }}{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><div class="migas"><a href="/tickets/{{ t.numero }}">{{ t.codigo }}</a></div><h1>Fusionar tickets</h1>
+  <div class="sub">Une varios tickets {{ 'del mismo departamento' if es_it else 'del mismo cliente' }} en uno. Los demás se cierran y quedan enlazados; el principal sigue como un ticket normal.</div></div></div>
+<form method="get" action="/tickets/{{ t.numero }}/fusionar" class="tarjeta"><div class="cuerpo fila">
+  <div class="campo crece"><label for="f-otros">Tickets que se unen a {{ t.codigo }}</label><input id="f-otros" name="otros" value="{{ otros }}" placeholder="p. ej. 125, 130" required></div>
+  <button class="boton">Buscar</button>
+</div></form>
+{% if errores %}<div class="alerta aviso mt">{{ icono("aviso") }}<div>{{ errores|join(" · ") }}</div></div>{% endif %}
+{% if lista|length > 1 %}
+<form method="post" action="/tickets/{{ t.numero }}/fusionar" class="tarjeta mt"><div class="cab"><h3>¿Cuál es el principal?</h3><span class="mudo peq">Los demás se fusionan en él</span></div><div class="cuerpo">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="otros" value="{{ otros }}">
+  <div class="opciones-cierre">
+  {% for x in lista %}
+    <label class="opcion-cierre"><input type="radio" name="principal" value="{{ x.numero }}" {{ "checked" if loop.first }}>
+      <span><strong>{{ x.codigo }} {{ x.asunto }}</strong><span class="mudo peq">{{ empresas.get(x.empresa_id, "Sin empresa") }} · {{ x.creado|fecha(request) }} · {{ NOMBRES_ESTADO.get(x.estado, x.estado) }}</span></span></label>
+  {% endfor %}
+  </div>
+  <div class="mt" id="fusion-nota-caja">
+    {% if ia_ok %}<button type="button" class="boton p" hx-post="/tickets/{{ t.numero }}/fusionar/ia" hx-include="closest form" hx-target="#fusion-nota" hx-swap="outerHTML" hx-indicator="#ia-cargando">{{ icono("chispa", "p") }} Preparar la nota con IA</button>
+    <span id="ia-cargando" class="indicador">{{ icono("reloj", "p") }} La IA está preparando la nota…</span>{% endif %}
+    {% include "tickets/_fusion_nota.html" %}
+  </div>
+  <p class="mudo peq">El principal mostrará al principio «TICKET FUSIONADO CON EL NÚMERO» con el enlace a cada uno. Quien abrió los otros pasa a copia del principal. No se avisa al cliente.</p>
+  <div class="acciones"><a class="boton" href="/tickets/{{ t.numero }}">Cancelar</a>
+    <button class="boton primario" data-confirmar="Los tickets que no son el principal se cerrarán y quedarán enlazados. ¿Fusionar?" data-boton="Fusionar">Fusionar</button></div>
+</div></form>
+{% endif %}
+{% endblock %}

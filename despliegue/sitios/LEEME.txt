@@ -1,0 +1,1 @@
+# Sitios de otros programas del mismo VPS. Los genera arrancar_madeca.sh (madeca.caddy); no se versionan.

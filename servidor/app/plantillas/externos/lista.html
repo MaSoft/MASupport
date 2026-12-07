@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, vacio %}
+{% block titulo %}Subcontratas{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina">
+  <div><h1>Subcontratas</h1><div class="sub">Autónomos y empresas externas para asistencias técnicas</div></div>
+  <button class="boton primario" data-abrir-dialogo="dlg-externa">{{ icono("mas", "p") }} Nueva subcontrata</button>
+</div>
+<div class="alerta info">{{ icono("escudo") }}<div>Los técnicos externos tratan datos por tu cuenta: son <strong>encargados del tratamiento</strong> (RGPD art. 28){% if not es_it %} y, cuando el dato es de un cliente para el que tú trabajas como encargado, <strong>subencargados</strong> (art. 28.2 y 28.4: necesitas la autorización de ese cliente){% endif %}. Firma con cada subcontrata el acuerdo de encargo (modelo en la documentación) antes de darles acceso.</div></div>
+<section class="tarjeta">
+  {% if externas %}
+  <div class="tabla-contenedor"><table class="tabla">
+    <thead><tr><th>Nombre</th><th>Tipo</th><th class="ocultar-movil">Zona</th><th class="num">Técnicos</th><th class="num">Tickets abiertos</th><th class="num">Asistencias activas</th><th>Estado</th></tr></thead>
+    <tbody>{% for e in externas %}<tr class="clic" data-href="/externas/{{ e.id }}">
+      <td><a class="asunto" href="/externas/{{ e.id }}">{{ e.nombre }}</a></td><td>{{ "Autónomo" if e.tipo == "autonomo" else "Empresa" }}</td>
+      <td class="ocultar-movil">{{ e.zona or "—" }}</td>{#- 0.27.1: los números llevan a la lista de sus técnicos, de sus tickets y de sus asistencias, como en Empresas (petición del usuario, 31/10/2026) #}
+      <td class="num"><a class="enlace-num" href="/externas/{{ e.id }}#personas" title="Ver los técnicos de {{ e.nombre }}">{{ tecnicos.get(e.id, 0) }}</a></td>
+      <td class="num"><a class="enlace-num" href="/tickets?vista=todos&externa={{ e.id }}&{{ abiertos_qs }}" title="Ver los tickets abiertos asignados a {{ e.nombre }}">{{ tickets.get(e.id, 0) }}</a></td>
+      <td class="num"><a class="enlace-num" href="/asistencias?externa={{ e.id }}" title="Ver las asistencias activas de {{ e.nombre }}">{{ activas.get(e.id, 0) }}</a></td>
+      <td>{% if e.activo %}<span class="chip ok">Activa</span>{% else %}<span class="chip gris">Baja</span>{% endif %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}{{ vacio("Aún no hay subcontratas", "externo") }}{% endif %}
+</section>
+<dialog id="dlg-externa">
+  <form method="post" action="/externas/nueva">
+    <div class="cab"><h2>Nueva subcontrata</h2><button type="button" class="boton-icono" data-cerrar-dialogo aria-label="Cerrar">{{ icono("x") }}</button></div>
+    <div class="cuerpo"><input type="hidden" name="csrf" value="{{ csrf }}">{% set e = None %}{% include "externos/_campos.html" %}</div>
+    <div class="acciones"><button type="button" class="boton" data-cerrar-dialogo>Cancelar</button><button class="boton primario">Crear</button></div>
+  </form>
+</dialog>
+{% endblock %}

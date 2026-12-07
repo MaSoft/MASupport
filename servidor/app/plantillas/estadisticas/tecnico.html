@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, estado, prioridad, vacio, avatar %}
+{% block titulo %}{{ "Mis estadísticas" if propias else "Estadísticas · " ~ u.nombre }}{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina">
+  <div class="crece"><div class="migas">{% if propias %}Estadísticas · Las tuyas{% else %}<a href="/estadisticas/equipo?desde={{ d.isoformat() }}&hasta={{ h.isoformat() }}">Equipo</a> · Detalle de la persona{% endif %}</div>
+    <h1 class="fila">{{ avatar(u.nombre, u) }} {{ u.nombre }}</h1>
+    <div class="sub">{{ NOMBRES_ROL.get(u.rol, u.rol) }} · del {{ d.strftime("%d/%m/%Y") }} al {{ h.strftime("%d/%m/%Y") }}</div></div>
+</div>
+{% set accion = "/estadisticas/tecnico/" ~ u.id %}{% include "estadisticas/_periodo.html" %}
+{% set p = x.plazos %}{% set v = x.valoraciones %}
+<div class="kpis">
+  <div class="kpi"><div class="etiqueta">Asignados en el periodo</div><div class="valor">{{ x.asignados }}</div></div>
+  <div class="kpi verde"><div class="etiqueta">Resueltos</div><div class="valor">{{ x.resueltos }}</div></div>
+  <div class="kpi"><div class="etiqueta">Abiertos ahora</div><div class="valor">{{ x.abiertos }}</div><div class="detalle">{{ x.fuera_plazo }} fuera de plazo</div></div>
+  <div class="kpi {{ 'rojo' if p.pct_respuesta is not none and p.pct_respuesta < 80 }}"><div class="etiqueta">Respuesta en plazo</div><div class="valor">{{ (p.pct_respuesta ~ " %") if p.pct_respuesta is not none else "—" }}</div><div class="detalle">media {{ p.media_respuesta|duracion if p.media_respuesta is not none else "—" }} · {{ p.n_respuesta }} con plazo</div></div>
+  <div class="kpi {{ 'rojo' if p.pct_resolucion is not none and p.pct_resolucion < 80 }}"><div class="etiqueta">Resolución en plazo</div><div class="valor">{{ (p.pct_resolucion ~ " %") if p.pct_resolucion is not none else "—" }}</div><div class="detalle">media {{ p.media_resolucion|duracion if p.media_resolucion is not none else "—" }} · {{ p.n_resolucion }} con plazo</div></div>
+  <div class="kpi"><div class="etiqueta">Valoración</div><div class="valor">{{ (v.media ~ " / 5") if v.media else "—" }}</div><div class="detalle">{% if propias %}{{ v.n }} {{ "valoración" if v.n == 1 else "valoraciones" }}{% else %}<a href="/estadisticas/valoraciones?desde={{ d.isoformat() }}&hasta={{ h.isoformat() }}&tecnico={{ u.id }}">{{ v.n }} {{ "valoración" if v.n == 1 else "valoraciones" }}</a>{% endif %}</div></div>
+  <div class="kpi"><div class="etiqueta">Tiempo registrado</div><div class="valor">{{ x.minutos|duracion }}</div><div class="detalle">{{ x.confirmado|duracion }} confirmado · {{ x.facturable|duracion }} facturable</div></div>
+  <div class="kpi"><div class="etiqueta">Tickets trabajados</div><div class="valor">{{ x.tickets_trabajados }}</div><div class="detalle">media {{ x.media_por_ticket|duracion if x.media_por_ticket is not none else "—" }} por ticket</div></div>
+  {% if x.jornada_min is not none %}<div class="kpi {{ 'naranja' if x.pct_jornada is not none and x.pct_jornada < 60 }}"><div class="etiqueta">Jornada fichada</div><div class="valor">{{ x.jornada_min|duracion }}</div><div class="detalle">{{ (x.pct_jornada ~ " % registrado en tickets") if x.pct_jornada is not none else "—" }}</div></div>{% endif %}
+  <div class="kpi"><div class="etiqueta">Asistencias</div><div class="valor">{{ x.asistencias }}</div><div class="detalle">{{ x.asis_minutos|duracion }} · {{ x.asis_km }} km · {{ x.asis_validadas }} validadas</div></div>
+</div>
+<div class="rejilla d2 tablas-anchas">
+  <section class="tarjeta"><div class="cab"><h3>{{ V.valoraciones }}</h3></div><div class="cuerpo">
+    {% if v.n %}
+    {% for est, n in v.reparto.items() %}<div class="mb"><div class="fila entre peq"><span>{{ "★" * est }}{{ "☆" * (5 - est) }}</span><span>{{ n }}</span></div><div class="barra {{ 'peligro' if est <= 2 }}"><i class="ancho-{{ (n * 100 // v.n) // 5 * 5 }}"></i></div></div>{% endfor %}
+    <ul class="lista-simple mt">{% for t in v.lista[:15] %}<li><div class="crece"><a class="linea" href="/tickets/{{ t.numero }}">{{ t.codigo }} · {{ t.asunto }}</a>
+      {% if t.satisfaccion_comentario %}<div class="mudo peq texto-largo">«{{ t.satisfaccion_comentario }}»</div>{% endif %}</div><span class="nowrap">{{ "★" * t.satisfaccion }}</span></li>{% endfor %}</ul>
+    {% else %}<div class="vacio peq">Sin valoraciones en el periodo</div>{% endif %}
+  </div></section>
+  <section class="tarjeta"><div class="cab"><h3>{{ V.tiempo_por }}</h3></div><div class="cuerpo sin">
+    {% if x.por_empresa %}<div class="tabla-contenedor"><table class="tabla"><thead><tr><th>{{ V.col_cliente }}</th><th class="num">Tickets</th><th class="num">Tiempo</th></tr></thead>
+      <tbody>{% for nombre, mins, n in x.por_empresa %}<tr><td>{{ nombre }}</td><td class="num">{{ n }}</td><td class="num" data-valor="{{ mins }}">{{ mins|duracion }}</td></tr>{% endfor %}</tbody></table></div>
+    {% else %}<div class="vacio peq">Sin tiempo registrado</div>{% endif %}
+    {% if x.pendiente or x.revisar %}<p class="mudo peq relleno">{{ x.pendiente|duracion }} sin confirmar{% if x.revisar %} · {{ x.revisar }} registro{{ "s" if x.revisar != 1 }} por revisar{% endif %}</p>{% endif %}
+  </div></section>
+  <section class="tarjeta"><div class="cab"><h3>Tiempo por día</h3></div><div class="cuerpo">
+    {% set maxd = (x.por_dia|map(attribute=1)|max) if x.por_dia else 1 %}
+    {% for dia, mins in x.por_dia %}<div class="mb"><div class="fila entre peq"><span>{{ dia.strftime("%d/%m/%Y") }}</span><span>{{ mins|duracion }}</span></div><div class="barra"><i class="ancho-{{ (mins * 100 // maxd) // 5 * 5 }}"></i></div></div>{% else %}<div class="vacio peq">—</div>{% endfor %}
+  </div></section>
+  <section class="tarjeta"><div class="cab"><h3>Cómo resuelve</h3></div><div class="cuerpo">
+    <dl class="dl">{% for modo, n in x.cierres.most_common() %}<dt>{{ modo }}</dt><dd>{{ n }}</dd>{% else %}<dt>Resueltos</dt><dd>0</dd>{% endfor %}</dl>
+    <h3 class="mt">Por prioridad</h3>
+    {% for pr in ["urgente", "alta", "media", "baja"] %}{% set n = x.por_prioridad.get(pr, 0) %}<div class="mb"><div class="fila entre peq"><span>{{ NOMBRES_PRIORIDAD[pr] }}</span><span>{{ n }}</span></div><div class="barra {{ 'peligro' if pr == 'urgente' else ('aviso' if pr == 'alta' else '') }}"><i class="ancho-{{ ((n * 100 // (x.resueltos or 1))) // 5 * 5 }}"></i></div></div>{% endfor %}
+    <h3 class="mt">Por categoría</h3>
+    {% for nombre, n in x.por_categoria.most_common() %}<div class="fila entre peq"><span>{{ nombre }}</span><span>{{ n }}</span></div>{% else %}<div class="vacio peq">—</div>{% endfor %}
+    <h3 class="mt">Escalados</h3>
+    {% for tipo, n in x.escalados.items() %}<div class="fila entre peq"><span>{{ NOMBRES_ESCALADO.get(tipo, tipo) }}</span><span>{{ n }}</span></div>{% else %}<div class="mudo peq">Ninguno</div>{% endfor %}
+  </div></section>
+</div>
+<section class="tarjeta mt"><div class="cab"><h2>Sus tickets del periodo</h2><span class="mudo peq">Asignados, resueltos o con tiempo suyo</span></div><div class="cuerpo sin">
+  {% if x.lista %}<div class="tabla-contenedor"><table class="tabla">
+    <thead><tr><th class="num">Nº</th><th>Asunto</th><th class="ocultar-movil ocultar-1100">{{ V.col_cliente }}</th><th>Estado</th><th>Prioridad</th><th class="num">Su tiempo</th><th class="num">Valoración</th></tr></thead>
+    <tbody>{% for t in x.lista %}{% set e = x.empresas.get(t.empresa_id) %}<tr class="clic" data-href="/tickets/{{ t.numero }}">
+      <td class="num nowrap"><a href="/tickets/{{ t.numero }}">{{ t.codigo }}</a></td><td class="col-asunto"><span class="asunto partir">{{ t.asunto }}</span></td>
+      <td class="ocultar-movil ocultar-1100 partir">{{ e.nombre if e else "—" }}</td><td class="col-estado">{{ estado(t.estado) }}</td><td>{{ prioridad(t.prioridad) }}</td>
+      <td class="num" data-valor="{{ x.por_ticket.get(t.id, 0) }}">{{ x.por_ticket.get(t.id, 0)|duracion }}</td><td class="num nowrap">{{ ("★" * t.satisfaccion) if t.satisfaccion else "—" }}</td></tr>{% endfor %}</tbody>
+  </table></div>{% else %}{{ vacio("Sin tickets en el periodo", "ticket") }}{% endif %}
+</div></section>
+{% endblock %}

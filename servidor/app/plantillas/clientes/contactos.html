@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, vacio %}
+{% block titulo %}{{ V.contactos }}{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina">
+  <div><h1>{{ V.contactos }}</h1><div class="sub">{{ contactos|length }} {{ V.contactos_m }}{% if elegida %} de {{ elegida.nombre }}{% elif f_empresa == "sin" %} {{ V.particular_corto|lower }}{% endif %}{% if q %} con «{{ q }}»{% endif %}</div></div>
+  <div class="fila">
+    <button class="boton boton-filtros-movil" data-alternar="filtros" data-clase="abierto" type="button">{{ icono("filtro", "p") }} Filtros</button>
+    <button class="boton primario" data-abrir-dialogo="dlg-contacto">{{ icono("mas", "p") }} {{ V.nuevo_contacto }}</button>
+  </div>
+</div>
+{#- Filtro por empresa en árbol, como el de Cuentas (petición del usuario, 21/10/2026). #}
+<div class="con-filtros con-arbol">
+  <form id="filtros" class="filtros" method="get" action="/contactos" data-auto>
+    <div class="cab-filtros"><span>Filtros</span><a class="peq" href="/contactos">Quitar</a></div>
+    <div class="opciones"><input type="search" name="q" value="{{ q }}" placeholder="Nombre, correo o teléfono" aria-label="Buscar contactos"></div>
+    <details open class="arbol-inv" id="arbol-contactos"><summary>{{ V.empresas }}</summary>
+      <div class="opciones">
+        {% if filtro_empresas|length > 8 %}<input type="search" class="buscar-arbol" data-arbol-buscar="arbol-contactos" placeholder="Buscar {{ V.empresa_m }}…" aria-label="Buscar en la lista">{% endif %}
+        <label><input type="radio" name="empresa" value="" {{ "checked" if not f_empresa }}> Todas</label>
+        {% for e in filtro_empresas %}<label class="hoja"><input type="radio" name="empresa" value="{{ e.id }}" {{ "checked" if f_empresa == (e.id|string) }}> <span class="nombre-arbol{{ ' mudo' if not e.activo }}">{{ e.nombre }}</span><span class="cuenta">{{ cuenta.get(e.id, 0) }}</span></label>{% endfor %}
+        {% if sin_empresa %}<label class="hoja"><input type="radio" name="empresa" value="sin" {{ "checked" if f_empresa == "sin" }}> <span class="nombre-arbol mudo">{{ V.particular_corto }}</span><span class="cuenta">{{ sin_empresa }}</span></label>{% endif %}
+      </div></details>
+  </form>
+<section class="tarjeta">
+  {% if contactos %}
+  <div class="tabla-contenedor"><table class="tabla">
+    <thead><tr><th>Nombre</th><th>{{ V.empresa }}</th><th class="ocultar-movil">Correo</th><th class="ocultar-movil">Teléfono</th><th>Portal</th></tr></thead>
+    <tbody>{% for c in contactos %}<tr class="clic" data-href="/contactos/{{ c.id }}">
+      <td><a href="/contactos/{{ c.id }}" class="asunto">{{ c.nombre }}</a>{% if c.nivel == "directivo" %} <span class="chip directivo">Directivo</span>{% elif c.nivel == "autorizado" %} <span class="chip gris">Autorizado</span>{% endif %}{% if c.cargo %}<div class="mudo peq">{{ c.cargo }}</div>{% endif %}</td>
+      <td>{{ empresas[c.empresa_id].nombre if c.empresa_id in empresas else V.particular_corto }}</td>
+      <td class="ocultar-movil">{{ c.email or "—" }}</td><td class="ocultar-movil">{{ c.telefono or "—" }}</td>
+      <td>{% if c.id in portal %}<span class="chip ok">Con acceso</span>{% else %}<span class="mudo">—</span>{% endif %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}{{ vacio("No hay " ~ V.contactos_m ~ (" con este filtro" if q or f_empresa else ""), "contacto") }}{% endif %}
+</section>
+</div>
+<dialog id="dlg-contacto">
+  <form method="post" action="/contactos/nuevo">
+    <div class="cab"><h2>{{ V.nuevo_contacto }}</h2><button type="button" class="boton-icono" data-cerrar-dialogo aria-label="Cerrar">{{ icono("x") }}</button></div>
+    <div class="cuerpo">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <div class="campo"><label for="nc-n">Nombre</label><input id="nc-n" name="nombre" required maxlength="120"></div>
+      <div class="campo"><label for="nc-e">{{ V.empresa }}</label><select id="nc-e" name="empresa_id"><option value="">{{ V.particular }}</option>{% for e in todas %}<option value="{{ e.id }}" {{ "selected" if elegida and elegida.id == e.id }}>{{ e.nombre }}</option>{% endfor %}</select></div>
+      <div class="campos d2">
+        <div class="campo"><label for="nc-m">Correo</label><input id="nc-m" name="email" type="email" maxlength="254"></div>
+        <div class="campo"><label for="nc-t">Teléfono</label><input id="nc-t" name="telefono" type="tel" maxlength="40"></div>
+      </div>
+      <div class="campo"><label for="nc-c">Cargo</label><input id="nc-c" name="cargo" maxlength="80"></div>
+    </div>
+    <div class="acciones"><button type="button" class="boton" data-cerrar-dialogo>Cancelar</button><button class="boton primario">Crear</button></div>
+  </form>
+</dialog>
+{% endblock %}

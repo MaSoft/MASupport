@@ -1,0 +1,30 @@
+{#- Escalado externo (0.27.0): la reclamación del IT interino o de un directivo del cliente, en su ficha del ticket.
+    Necesita «rec» (reclamaciones.situacion), «MOTIVOS_REC», «accion» (URL del POST) y «nombres_rec» (quién respondió). #}
+{% from "_macros.html" import icono %}
+{% set vencido = t.vence_resolucion and t.estado in ("nuevo", "abierto") and t.vence_resolucion < ahora() %}
+{% if rec.visible and (rec.lista or rec.puede or vencido) %}
+<section class="tarjeta mt" id="reclamacion"><div class="cab"><div class="crece"><h3>Reclamar a coordinación</h3>
+  <span class="mudo peq">Si el plazo de resolución lleva más de 24 horas laborables vencido, puedes pedir que lo revise coordinación.</span></div>
+  {% if rec.puede %}<button type="button" class="boton p primario" data-abrir-dialogo="dlg-reclamar">{{ icono("aviso", "p") }} Reclamar</button>{% endif %}</div>
+  <div class="cuerpo">
+    {% if not rec.puede and rec.porque %}<p class="mudo peq">{{ rec.porque }}{% if rec.desde and rec.desde > ahora() %} Podrás hacerlo a partir del {{ rec.desde|fecha(request) }} a las {{ rec.desde|hora(request) }}.{% endif %}</p>{% endif %}
+    {% if rec.lista %}<ul class="lista-simple">{% for e in rec.lista|reverse %}
+      <li><div class="crece"><div class="partir"><strong>{{ e.motivo }}</strong></div>
+        <div class="mudo peq">Enviada el {{ e.creado|fecha(request) }} a las {{ e.creado|hora(request) }}</div>
+        {% if e.atendido_en %}<div class="alerta ok mt-p">{{ icono("check") }}<div><strong>Respuesta de {{ nombres_rec.get(e.atendido_por_id, "coordinación") }}</strong> · {{ e.atendido_en|fecha(request) }} {{ e.atendido_en|hora(request) }}<div class="partir">{{ e.respuesta }}</div></div></div>
+        {% else %}<span class="chip porvencer mt-p">Pendiente de respuesta de coordinación</span>{% endif %}</div></li>{% endfor %}</ul>{% endif %}
+  </div>
+</section>
+{% if rec.puede %}
+<dialog id="dlg-reclamar"><form method="post" action="{{ accion }}">
+  <div class="cab"><h2>Reclamar a coordinación</h2><button type="button" class="boton-icono" data-cerrar-dialogo aria-label="Cerrar">{{ icono("x") }}</button></div>
+  <div class="cuerpo"><input type="hidden" name="csrf" value="{{ csrf }}">
+    <p class="mudo peq">{{ t.codigo }} {{ t.asunto }} · el plazo de resolución venció el {{ t.vence_resolucion|fecha(request) }} a las {{ t.vence_resolucion|hora(request) }}.</p>
+    <div class="campo"><label for="rec-motivo">Motivo</label><select id="rec-motivo" name="motivo" required><option value="">Elige el motivo…</option>
+      {% for k, v in MOTIVOS_REC.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div>
+    <div class="campo"><label for="rec-texto">Explícalo con claridad</label><textarea id="rec-texto" name="explicacion" rows="5" required minlength="15" maxlength="2000" placeholder="Qué ha pasado, desde cuándo y cómo os afecta"></textarea></div>
+  </div>
+  <div class="acciones"><button type="button" class="boton" data-cerrar-dialogo>Cancelar</button><button class="boton primario">Enviar la reclamación</button></div>
+</form></dialog>
+{% endif %}
+{% endif %}

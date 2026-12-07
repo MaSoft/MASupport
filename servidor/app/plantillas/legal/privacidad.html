@@ -1,0 +1,31 @@
+{% extends base %}
+{% from "_macros.html" import icono %}
+{% block titulo %}Privacidad{% endblock %}
+{% block contenido %}
+{% set titular = d.get("razon_social") or tenant.nombre %}
+<article class="tarjeta legal"><div class="cuerpo">
+<h1>Información sobre protección de datos</h1>
+{% if not completo %}<div class="alerta aviso">{{ icono("aviso") }}<div>La empresa aún no ha completado sus datos legales.</div></div>{% endif %}
+<h2>Información básica</h2>
+<table class="tabla"><tbody>
+  <tr><th>Responsable</th><td>{{ titular }}{% if d.get("nif") %} · NIF {{ d.nif }}{% endif %}{% if d.get("email") %} · <a href="mailto:{{ d.email }}">{{ d.email }}</a>{% endif %}</td></tr>
+  <tr><th>Finalidad</th><td>Atender sus solicitudes de soporte técnico, comunicarnos con usted sobre ellas y, si procede, realizar asistencias en sus instalaciones.</td></tr>
+  <tr><th>Legitimación</th><td>{% if es_it %}Ejecución del contrato de trabajo (art. 6.1.b RGPD): atender las incidencias y peticiones informáticas de los empleados{# AEPD, «La protección de datos en las relaciones laborales» (2021): base principal en la relación laboral #}{% else %}Ejecución del contrato de servicio (art. 6.1.b RGPD) y, para las personas de contacto de empresas clientes, interés legítimo en mantener la relación con su empresa (art. 6.1.f RGPD y art. 19 LOPDGDD){% endif %}.</td></tr>
+  <tr><th>Destinatarios</th><td>No se ceden datos a terceros salvo obligación legal. Acceden por cuenta del responsable el proveedor de la plataforma (Masoft.es) y, cuando hace falta una visita, los técnicos externos que la realizan, con contrato de encargo.</td></tr>
+  <tr><th>Derechos</th><td>Acceso, rectificación, supresión, oposición, limitación y portabilidad, escribiendo a {{ d.get("email") or "la dirección de contacto del responsable" }}.</td></tr>
+</tbody></table>
+<h2>Información adicional</h2>
+<h3>Qué datos tratamos</h3>
+<p>Nombre, correo, teléfono, cargo y {{ V.empresa_m }}; el contenido de sus solicitudes y mensajes, los archivos que adjunte, los partes de trabajo (con su firma en pantalla si firma la conformidad) y su valoración de la atención. De las personas usuarias se registran además los accesos (fecha, hora y dirección IP) por seguridad.</p>
+<h3>Cuánto tiempo</h3>
+<p>{{ 'Mientras dure la relación laboral.' if es_it else 'Mientras dure la relación con su empresa o la prestación del servicio.' }} Después, los datos se conservan <strong>bloqueados</strong> (sin uso y sin acceso salvo para jueces, Ministerio Fiscal o autoridades) durante el plazo en que puedan exigirse responsabilidades, y luego se destruyen (art. 32 LOPDGDD).</p>
+<h3>Personal técnico</h3>
+<p>Para organizar el trabajo, la plataforma registra el tiempo dedicado por cada técnico a cada solicitud. Este registro no sustituye al registro de jornada. Fuera del horario de cada persona no se le envían avisos, salvo que ella lo active para lo urgente (derecho a la desconexión digital, art. 88 LOPDGDD). La aplicación móvil no registra la ubicación.</p>
+<h3>Seguridad</h3>
+<p>Conexión cifrada, contraseñas protegidas, doble factor, separación de los datos de cada empresa en la base de datos, registro de auditoría y copias de seguridad cifradas.</p>
+<h3>Reclamaciones</h3>
+<p>Si considera que no se han atendido sus derechos, puede reclamar ante {{ d.get("autoridad") or "la Agencia Española de Protección de Datos (www.aepd.es)" }}.</p>
+{% if d.get("dpd") %}<h3>Delegado de protección de datos</h3><p>{{ d.dpd }}</p>{% endif %}
+{% if d.get("texto_extra") %}<h3>Más información</h3><p class="pre">{{ d.texto_extra }}</p>{% endif %}
+</div></article>
+{% endblock %}

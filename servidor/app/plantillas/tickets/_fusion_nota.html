@@ -1,0 +1,7 @@
+<div class="campo" id="fusion-nota">
+  <label for="f-nota">Nota de la fusión (opcional)</label>
+  {% if error %}<div class="alerta aviso">{{ error }}</div>{% endif %}
+  <textarea id="f-nota" name="nota" rows="5" maxlength="8000" placeholder="Lo relevante de los tickets que se unen: síntomas, pruebas hechas, acuerdos con el cliente…">{{ texto or "" }}</textarea>
+  {% if texto %}<input type="hidden" name="ia" value="1"><span class="ayuda">Preparada por la IA: revísala antes de fusionar.</span>{% endif %}
+  <span class="ayuda">Se guarda como nota interna del ticket principal (no la ve el cliente).</span>
+</div>

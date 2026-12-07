@@ -1,0 +1,11 @@
+{% extends base %}
+{% from "_macros.html" import icono %}
+{% block titulo %}Códigos de recuperación{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><h1>Códigos de recuperación</h1></div>
+<div class="tarjeta"><div class="cuerpo">
+  <div class="alerta aviso">{{ icono("aviso") }}<div>Guárdalos en un lugar seguro: <strong>solo se muestran ahora</strong>. Cada uno sirve una vez si pierdes el móvil.</div></div>
+  <div class="campos">{% for c in codigos %}<code class="codigo-2fa">{{ c }}</code>{% endfor %}</div>
+  <div class="acciones"><a class="boton primario" href="/">Ya los he guardado</a></div>
+</div></div>
+{% endblock %}

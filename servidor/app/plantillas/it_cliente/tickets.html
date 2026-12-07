@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, estado, prioridad, plazo, paginacion, vacio %}
+{% block titulo %}Tickets{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina">
+  <div><h1>Tickets</h1><div class="sub">{{ total }} {{ "ticket" if total == 1 else "tickets" }} de {{ empresa.nombre if empresa else "tu empresa" }}{% if f.q %} con «{{ f.q }}»{% endif %}</div></div>
+  <div class="fila">
+    <button class="boton boton-filtros-movil" data-alternar="filtros" data-clase="abierto" type="button">{{ icono("filtro", "p") }} Filtros</button>
+  </div>
+</div>
+<div class="con-filtros">
+  <form id="filtros" class="filtros" method="get" action="/it-cliente/tickets" data-auto>
+    <div class="cab-filtros"><span>Filtros</span><a class="peq" href="/it-cliente/tickets">Quitar</a></div>
+    <div class="opciones"><input type="search" name="q" value="{{ f.q }}" placeholder="Asunto, número o persona…" aria-label="Buscar tickets" maxlength="100"></div>
+    <details open><summary>Vista</summary><div class="opciones">
+      <label><input type="radio" name="vista" value="abiertos" {{ "checked" if f.vista == "abiertos" }}> Abiertos</label>
+      <label><input type="radio" name="vista" value="todos" {{ "checked" if f.vista == "todos" }}> Todos</label>
+    </div></details>
+    <details {{ "open" if f.estados }}><summary>Estado</summary><div class="opciones">
+      {% for e, nombre in NOMBRES_ESTADO.items() %}
+      <label><input type="checkbox" name="estado" value="{{ e }}" {{ "checked" if e in f.estados }}> {{ nombre }}<span class="cuenta">{{ cuenta_estado.get(e, 0) }}</span></label>
+      {% endfor %}
+    </div></details>
+    <details {{ "open" if f.prioridades }}><summary>Prioridad</summary><div class="opciones">
+      {% for p in ["urgente", "alta", "media", "baja"] %}
+      <label><input type="checkbox" name="prioridad" value="{{ p }}" {{ "checked" if p in f.prioridades }}> {{ NOMBRES_PRIORIDAD[p] }}<span class="cuenta">{{ cuenta_prioridad.get(p, 0) }}</span></label>
+      {% endfor %}
+    </div></details>
+    <details {{ "open" if f.categorias }}><summary>Categoría</summary><div class="opciones">
+      {% for c in categorias %}<label><input type="checkbox" name="categoria" value="{{ c.id }}" {{ "checked" if (c.id|string) in f.categorias }}> {{ c.nombre }}</label>{% endfor %}
+      <label><input type="checkbox" name="categoria" value="sin" {{ "checked" if "sin" in f.categorias }}> Sin categoría</label>
+    </div></details>
+    <details><summary>Orden</summary><div class="opciones">
+      {% for o, nombre in [("", "Última actividad"), ("urgentes", "Más urgentes primero"), ("antiguos", "Más antiguos primero")] %}
+      <label><input type="radio" name="orden" value="{{ o }}" {{ "checked" if f.orden == o }}> {{ nombre }}</label>
+      {% endfor %}
+    </div></details>
+  </form>
+
+  <section class="tarjeta">
+    {% if tickets %}
+    <div class="tabla-contenedor">
+    <table class="tabla">
+      <thead><tr><th class="num">Nº</th><th>Asunto</th><th class="ocultar-movil">Persona</th><th>Estado</th><th>Prioridad</th><th class="ocultar-movil ocultar-medio">Técnico</th><th>Plazo</th><th class="ocultar-movil ocultar-estrecho">Actualizado</th></tr></thead>
+      <tbody>
+      {% for t in tickets %}{% set c = contactos.get(t.contacto_id) %}
+        <tr class="clic" data-href="/it-cliente/tickets/{{ t.numero }}">
+          <td class="num nowrap"><a href="/it-cliente/tickets/{{ t.numero }}">{{ t.codigo }}</a></td>
+          <td class="max col-asunto"><div class="asunto partir">{{ t.asunto }}</div><div class="mudo peq linea solo-movil">{{ c.nombre if c and not c.bloqueado_en else "" }}</div></td>
+          <td class="ocultar-movil col-cliente"><div class="partir">{% if c %}{{ "Contacto suprimido" if c.bloqueado_en else c.nombre }}{% else %}—{% endif %}</div></td>
+          <td class="col-estado" data-valor="{{ t.estado }}">{{ estado(t.estado) }}</td>
+          <td data-valor="{{ {'urgente': 0, 'alta': 1, 'media': 2, 'baja': 3}[t.prioridad] }}">{{ prioridad(t.prioridad) }}</td>
+          <td class="ocultar-movil ocultar-medio col-tecnico partir">{{ nombres.get(t.asignado_id, "Sin asignar") }}</td>
+          <td data-valor="{{ (t.vence_resolucion.isoformat() if t.vence_resolucion else '') }}">{{ plazo(t, request) }}</td>
+          <td class="ocultar-movil ocultar-estrecho nowrap" data-valor="{{ t.actualizado.isoformat() }}">{{ t.actualizado|fecha(request) }}<div class="mudo peq">{{ t.actualizado|hora(request) }}</div></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {{ paginacion(pagina, total, por_pagina, url_pag) }}
+    {% else %}
+      {{ vacio("No hay tickets con estos filtros", "ticket") }}
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

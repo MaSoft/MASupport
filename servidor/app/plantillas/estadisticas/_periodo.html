@@ -1,0 +1,9 @@
+{#- «extra»: parámetros que se conservan al cambiar de periodo (p. ej. «&grupo=…» en Equipo); «ocultos»: los mismos para el formulario. #}
+<form class="fila mb" method="get" action="{{ accion }}">
+  {% for k, v in (ocultos or {}).items() %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+  {% for nombre, a, b in atajos %}<a class="boton p {{ 'primario' if a == d and b == h }}" href="{{ accion }}?desde={{ a.isoformat() }}&hasta={{ b.isoformat() }}{{ extra or '' }}">{{ nombre }}</a>{% endfor %}
+  <span class="crece"></span>
+  <label class="fila nowrap peq">Desde <input type="date" name="desde" value="{{ d.isoformat() }}"></label>
+  <label class="fila nowrap peq">Hasta <input type="date" name="hasta" value="{{ h.isoformat() }}"></label>
+  <button class="boton">Ver</button>
+</form>

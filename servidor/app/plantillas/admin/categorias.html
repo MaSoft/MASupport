@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono %}
+{% block titulo %}Categorías{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><div class="migas"><a href="/admin/ajustes">Ajustes</a></div><h1>Categorías de ticket</h1>
+  <div class="sub">De qué trata cada ticket: sirven para filtrar, para las estadísticas y para que la IA las sugiera</div></div></div>
+{% include "admin/_nav.html" %}
+<div class="rejilla lateral-der">
+  <section class="tarjeta">
+    <div class="tabla-contenedor"><table class="tabla">
+      <thead><tr><th data-ordenar="no">Orden</th><th>Nombre</th><th class="num">Tickets</th><th>Estado</th><th data-ordenar="no"></th></tr></thead>
+      <tbody>{% for c in lista %}<tr>
+        <td class="nowrap">
+          <form method="post" action="/admin/categorias" class="enlinea"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="id" value="{{ c.id }}"><input type="hidden" name="accion" value="subir"><button class="boton p fantasma" {{ "disabled" if loop.first }} aria-label="Subir {{ c.nombre }}">▲</button></form>
+          <form method="post" action="/admin/categorias" class="enlinea"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="id" value="{{ c.id }}"><input type="hidden" name="accion" value="bajar"><button class="boton p fantasma" {{ "disabled" if loop.last }} aria-label="Bajar {{ c.nombre }}">▼</button></form>
+        </td>
+        <td><form method="post" action="/admin/categorias" class="fila nowrap"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="id" value="{{ c.id }}"><input type="hidden" name="accion" value="renombrar">
+          <input name="nombre" value="{{ c.nombre }}" maxlength="60" required aria-label="Nombre de la categoría" class="crece"><button class="boton p">Guardar</button></form></td>
+        <td class="num">{{ usos.get(c.id, 0) }}</td>
+        <td>{% if c.activa %}<span class="chip ok">Activa</span>{% else %}<span class="chip gris">Desactivada</span>{% endif %}</td>
+        <td><form method="post" action="/admin/categorias"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="id" value="{{ c.id }}"><input type="hidden" name="accion" value="{{ 'desactivar' if c.activa else 'activar' }}"><button class="boton p">{{ "Desactivar" if c.activa else "Activar" }}</button></form></td>
+      </tr>{% endfor %}</tbody>
+    </table></div>
+  </section>
+  <section class="tarjeta"><div class="cab"><h3>{{ icono("mas", "p") }} Nueva categoría</h3></div>
+    <form class="cuerpo" method="post" action="/admin/categorias"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="accion" value="nueva">
+      <div class="campo"><label for="c-nombre">Nombre</label><input id="c-nombre" name="nombre" maxlength="60" required placeholder="p. ej. Videovigilancia"></div>
+      <div class="acciones"><button class="boton primario">Añadir</button></div>
+      <p class="mudo peq">Desactivar una categoría la quita de los desplegables; los tickets que ya la tienen la conservan.</p>
+    </form>
+  </section>
+</div>
+{% endblock %}

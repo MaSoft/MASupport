@@ -1,0 +1,15 @@
+<div class="campo"><label for="p-nombre">Nombre</label><input id="p-nombre" name="nombre" value="{{ p.nombre if p else '' }}" required maxlength="160" placeholder="Migración del servidor, renovación de equipos…"></div>
+<div class="campos d2">
+  <div class="campo"><label for="p-emp">{{ V.col_cliente }}</label><select id="p-emp" name="empresa_id" required><option value="">— Elige —</option>{% for e in empresas %}<option value="{{ e.id }}" {{ "selected" if (p and p.empresa_id == e.id) or (not p and empresa_sel == e.id) }}>{{ e.nombre }}</option>{% endfor %}</select></div>
+  <div class="campo"><label for="p-estado">Estado</label><select id="p-estado" name="estado">{% for k, v in ESTADOS_PROYECTO.items() %}<option value="{{ k }}" {{ "selected" if (p and p.estado == k) or (not p and k == "propuesta") }}>{{ v }}</option>{% endfor %}</select></div>
+</div>
+<div class="campos d2">
+  <div class="campo"><label for="p-horas">Horas presupuestadas</label><input id="p-horas" name="horas" inputmode="decimal" value="{{ ('%d:%02d'|format(p.minutos_presupuestados // 60, p.minutos_presupuestados % 60)) if p and p.minutos_presupuestados else '' }}" placeholder="40 o 12,5 o 7:30"><span class="ayuda">Solo horas, sin importes. Vacío = sin presupuesto</span></div>
+  <div class="campo"><label for="p-ref">Referencia</label><input id="p-ref" name="referencia" value="{{ p.referencia if p else '' }}" maxlength="80" placeholder="{{ 'Nº de expediente o referencia interna' if es_it else 'Nº de presupuesto o pedido del cliente' }}"></div>
+</div>
+<div class="campos d2">
+  <div class="campo"><label for="p-ini">Inicio</label><input id="p-ini" name="fecha_inicio" type="date" value="{{ p.fecha_inicio.isoformat() if p and p.fecha_inicio else '' }}"></div>
+  <div class="campo"><label for="p-fin">Fin previsto</label><input id="p-fin" name="fecha_fin" type="date" value="{{ p.fecha_fin.isoformat() if p and p.fecha_fin else '' }}"></div>
+</div>
+<div class="campo"><label for="p-resp">Responsable</label><select id="p-resp" name="responsable_id"><option value="">— Ninguno —</option>{% for u in personal %}<option value="{{ u.id }}" {{ "selected" if p and p.responsable_id == u.id }}>{{ u.nombre }}</option>{% endfor %}</select></div>
+<div class="campo"><label for="p-desc">Descripción</label><textarea id="p-desc" name="descripcion" rows="4" maxlength="5000">{{ p.descripcion if p else '' }}</textarea><span class="ayuda">Aparece en el informe{{ "" if es_it else " del cliente" }}</span></div>

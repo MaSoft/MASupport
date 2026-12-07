@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manual del superadministrador</title>
+<style>
+:root{--primary:#1a3a5c;--primary-light:#2c5f8a;--accent:#7c3aed;--bg:#f7f9fc;--card-bg:#ffffff;--text:#1a1a2e;--text-light:#555;--border:#dde3ea;--code-bg:#0d1117;--code-text:#e6edf3;--success:#16a34a;--warning:#ca8a04;--danger:#dc2626;--info:#2563eb}
+html{scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+nav{position:fixed;top:0;left:0;width:280px;height:100vh;overflow-y:auto;background:var(--primary);color:#fff;padding:20px 0}
+nav .nav-title{font-size:20px;font-weight:600;padding:0 22px}
+nav .nav-subtitle{font-size:12px;opacity:.7;padding:2px 22px 16px;border-bottom:1px solid rgba(255,255,255,.12)}
+nav ul{list-style:none;margin:0;padding:10px 0}
+nav ul li a{display:block;color:#dbe5f0;text-decoration:none;padding:6px 22px;font-size:14px}
+nav ul li a:hover{background:rgba(255,255,255,.08);color:#fff}
+nav li.section-title{font-size:11px;text-transform:uppercase;letter-spacing:.08em;opacity:.55;padding:14px 22px 4px}
+nav a.sub{padding-left:38px;font-size:13px}
+main{margin-left:280px;padding:0 48px 48px}
+.page-header{background:linear-gradient(135deg,#0f2440 0%,#1a3a5c 55%,#2c5f8a 100%);color:#fff;margin:0 -48px 32px;padding:46px 48px 40px}
+.page-header h1{font-size:36px;font-weight:300;margin:0 0 6px}
+.page-header .version{opacity:.85}
+.page-header .tagline{margin-top:10px;max-width:780px;opacity:.9}
+h2{color:var(--primary);border-bottom:2px solid var(--primary);padding-bottom:6px;margin-top:42px}
+h3{color:var(--primary-light);margin-top:26px}
+.card{background:var(--card-bg);border:1px solid var(--border);border-radius:10px;padding:18px 22px;margin:14px 0}
+.card-header{font-weight:600;color:var(--primary);margin-bottom:8px}
+.module-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.module-card{background:#fff;border:1px solid var(--border);border-top:4px solid var(--accent);border-radius:10px;padding:16px 18px}
+.module-card h4{margin:0 0 6px;color:var(--primary)}
+table{width:100%;border-collapse:collapse;margin:12px 0;background:#fff;font-size:14px}
+th{background:var(--primary);color:#fff;text-align:left;padding:8px 10px;font-weight:600}
+td{padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:nth-child(even) td{background:#f8fafc}
+tr:hover td{background:#eef4fb}
+.param-name{font-family:Consolas,monospace;color:var(--accent);font-weight:600}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:600}
+.badge-required{background:#fdecec;color:var(--danger)}
+.badge-optional{background:#e8effd;color:var(--info)}
+.badge-default{background:#e8f6ed;color:var(--success)}
+pre{background:var(--code-bg);color:var(--code-text);padding:14px 16px;border-radius:8px;overflow-x:auto;font-size:13px}
+pre .cmd{color:#79c0ff}pre .param{color:#ffa657}pre .string{color:#a5d6ff}pre .comment{color:#8b949e}
+code{font-family:Consolas,monospace;background:#eef1f5;padding:1px 5px;border-radius:4px;font-size:13px}
+pre code{background:none;padding:0}
+.alert-info,.alert-warning,.alert-danger,.alert-success{padding:12px 16px;border-radius:8px;margin:14px 0;border-left:4px solid}
+.alert-info{background:#e8effd;border-color:var(--info)}
+.alert-warning{background:#fdf6e3;border-color:var(--warning)}
+.alert-danger{background:#fdecec;border-color:var(--danger)}
+.alert-success{background:#e8f6ed;border-color:var(--success)}
+.flow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.flow-step{background:#fff;border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:14px;position:relative}
+.flow-step:not(:last-child)::after{content:'▶';position:absolute;right:-12px;top:50%;transform:translateY(-50%);color:var(--accent);font-size:10px}
+.dir-tree{font-family:Consolas,monospace;background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:14px 16px;font-size:13px;white-space:pre;overflow-x:auto}
+.dir-tree .folder{color:var(--primary);font-weight:600}.dir-tree .file{color:var(--text-light)}.dir-tree .highlight-file{color:var(--accent);font-weight:600}
+.feature-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.feature-item{display:flex;gap:12px;background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px}
+.feature-icon{font-size:22px;line-height:1}
+.feature-text strong{display:block;color:var(--primary)}
+.feature-text span{font-size:13px;color:var(--text-light)}
+footer{text-align:center;color:var(--text-light);font-size:13px;margin-top:48px;padding-top:16px;border-top:1px solid var(--border)}
+@media (max-width:900px){nav{display:none}main{margin-left:0;padding:0 18px 32px}.page-header{margin:0 -18px 24px;padding:32px 18px}}
+@media print{nav{display:none}main{margin:0;padding:0}body{font-size:10pt;background:#fff}.page-break{page-break-before:always}}
+td,.card,li,p{overflow-wrap:break-word}
+td code{overflow-wrap:anywhere}
+@media (max-width:900px){table{display:block;overflow-x:auto}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-title">MASupport</div>
+  <div class="nav-subtitle">Superadministrador · versión 0.25.2</div>
+  <ul>
+    <li class="section-title">Manual</li>
+    <li><a href="#introduccion">1. Introducción y propósito</a></li>
+    <li><a href="#caracteristicas">2. Características principales</a></li>
+    <li><a href="#requisitos">3. Requisitos</a></li>
+    <li><a href="#acceso">4. Acceso a la plataforma</a></li>
+    <li><a class="sub" href="#crear">4.1 Crear el superadministrador</a></li>
+    <li><a class="sub" href="#entrar">4.2 Entrar</a></li>
+    <li><a href="#interfaz">5. Pantallas de la plataforma</a></li>
+    <li><a class="sub" href="#empresas">5.1 Empresas</a></li>
+    <li><a class="sub" href="#nueva">5.2 Nueva empresa</a></li>
+    <li><a class="sub" href="#invitacion">5.3 Enlace de invitación</a></li>
+    <li><a class="sub" href="#plan">5.4 Plan, límites y prueba</a></li>
+    <li><a class="sub" href="#activar">5.5 Desactivar una empresa</a></li>
+    <li><a class="sub" href="#auditoria">5.6 Auditoría</a></li>
+    <li><a class="sub" href="#restaurar">5.7 Restaurar un administrador</a></li>
+    <li><a class="sub" href="#dominios">5.8 Verificar un dominio</a></li>
+    <li><a class="sub" href="#correo-admin">5.9 Correo del administrador</a></li>
+    <li><a class="sub" href="#borrar">5.10 Borrar una empresa</a></li>
+    <li><a href="#parametros">6. Referencia de campos</a></li>
+    <li><a href="#ejemplos">7. Ejemplos de uso</a></li>
+    <li><a href="#problemas">8. Resolución de problemas</a></li>
+    <li><a href="#legal">9. Aviso legal</a></li>
+  </ul>
+</nav>
+<main>
+<header class="page-header">
+  <h1>Manual del superadministrador</h1>
+  <div class="version">Versión 0.25.2 · Masoft.es · 20/10/2026</div>
+  <div class="tagline">Gestión de la plataforma MASupport por Masoft: empresas de soporte, dominios, administradores, planes y auditoría, sin acceso al contenido de los tickets.</div>
+</header>
+
+<section id="introduccion">
+<h2>1. Introducción y propósito</h2>
+<p>El <strong>superadministrador</strong> es la cuenta de Masoft que gestiona la plataforma MASupport: da de alta las <strong>empresas de soporte</strong> que usan el servicio, les asigna su dominio y su administrador, fija los límites de su plan y puede desactivarlas.</p>
+<p>Cada empresa de soporte trabaja después por su cuenta con su equipo, sus subcontratas y sus clientes. Desde la plataforma <strong>solo se ven recuentos</strong> (personas, clientes, tickets), nunca el contenido de los tickets ni los datos de los clientes: Masoft es encargado del tratamiento y solo accede a datos cuando lo pide el responsable (RGPD art. 28.3.a).</p>
+<div class="alert-info">Este manual es solo para Masoft. Los administradores de cada empresa tienen su propio manual (<code>manual_administrador_MASupport.html</code>).</div>
+</section>
+
+<section id="caracteristicas">
+<h2>2. Características principales</h2>
+<div class="feature-list">
+  <div class="feature-item"><div class="feature-icon">&#127970;</div><div class="feature-text"><strong>Alta de empresas</strong><span>Nombre, dirección de acceso (<code>nombre.masupport.es</code>, funciona al momento) y administrador en un solo paso; sale al momento su enlace de invitación para pasárselo (y va por correo si el servidor tiene correo).</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128279;</div><div class="feature-text"><strong>Enlace de invitación</strong><span>Si no hay correo configurado, se copia el enlace de activación del administrador y se le pasa a mano.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#127760;</div><div class="feature-text"><strong>Dominios</strong><span>Ver los dominios de cada empresa y verificarlos comprobando su DNS.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128200;</div><div class="feature-text"><strong>Planes</strong><span>Límite de personas del equipo, de empresas cliente y de espacio de archivos.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#9208;</div><div class="feature-text"><strong>Activar y desactivar</strong><span>Una empresa desactivada no puede entrar; sus datos se conservan.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128273;</div><div class="feature-text"><strong>Restaurar un administrador</strong><span>Si una empresa se queda sin nadie que la administre, devuelve el rol a una persona de su equipo.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128221;</div><div class="feature-text"><strong>Auditoría</strong><span>Registro de accesos y acciones de la plataforma, con fecha, hora e IP.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128274;</div><div class="feature-text"><strong>Acceso protegido</strong><span>Sesión propia, separada de la de las empresas, con doble factor obligatorio.</span></div></div>
+</div>
+</section>
+
+<section id="requisitos">
+<h2>3. Requisitos</h2>
+<table>
+  <tr><th>Elemento</th><th>Requisito</th><th>Notas</th></tr>
+  <tr><td>Navegador</td><td>Edge, Chrome, Firefox o Safari actuales</td><td>Escritorio o móvil.</td></tr>
+  <tr><td>Aplicación de autenticación</td><td>Microsoft Authenticator, Google Authenticator u otra de códigos de 6 cifras</td><td>Obligatoria: sin código no se entra.</td></tr>
+  <tr><td>Dirección de la plataforma</td><td><code>https://masupport.es/plataforma/login</code></td><td>Registros A de <code>masupport.es</code> y <code>*.masupport.es</code> hacia el VPS.</td></tr>
+  <tr><td>PC con Windows 10/11</td><td>Para <code>CREAR_SUPERADMIN.bat</code>, <code>RESTAURAR_ADMIN.bat</code>, <code>SUBIR_AL_SERVIDOR.bat</code>, <code>CORREO_PLATAFORMA.bat</code> (correo de la plataforma) y <code>CLAVE_COPIAS.bat</code> (clave de las copias cifradas; necesita Python)</td><td>Usan ssh, que ya trae Windows.</td></tr>
+  <tr><td>Contraseña de root del VPS</td><td>Para crear o renovar el superadministrador, restaurar un administrador desde la consola y subir versiones</td><td>Se escribe en la ventana del .bat; no se guarda.</td></tr>
+  <tr><td>Panel DNS (Arsys)</td><td>Para los dominios de las empresas</td><td>Registro A o CNAME hacia el VPS.</td></tr>
+</table>
+<div class="alert-warning"><strong>Al actualizar desde una versión anterior a la 0.15.1:</strong> <code>SUBIR_AL_SERVIDOR.bat</code> aplica las migraciones pendientes y la <strong>0019 borra</strong> el precio por hora de los clientes, las tarifas de las subcontratas y el coste e importe de las asistencias (MASupport ya no guarda cantidades económicas). Si alguna empresa necesita esos valores, que los anote o haz una copia de seguridad antes de subir. La 0021 da a cada ticket su código «#número» sin cambiar nada visible.</div>
+</section>
+
+<section id="acceso">
+<h2>4. Acceso a la plataforma</h2>
+<h3 id="crear">4.1 Crear el superadministrador</h3>
+<p>Se crea al instalar el servidor (lo pide <code>instalar.sh</code> al final) o en cualquier momento con <code>CREAR_SUPERADMIN.bat</code>, en la carpeta del proyecto:</p>
+<ol>
+  <li>Doble clic en <code>CREAR_SUPERADMIN.bat</code>. Acepta la IP propuesta y escribe la contraseña de root del VPS.</li>
+  <li>Escribe el <strong>correo</strong> y el <strong>nombre</strong>. Si el correo ya existe, pregunta si quieres poner contraseña y doble factor nuevos: responde <strong>s</strong>.</li>
+  <li>Escribe la <strong>contraseña</strong> dos veces: al menos 12 caracteres, sin tu nombre ni tu correo y no demasiado fácil. Si no vale, la vuelve a pedir.</li>
+  <li>Aparece un recuadro <strong>CLAVE DEL DOBLE FACTOR</strong>. Añádela en tu aplicación de autenticación con «Introducir clave manualmente», tipo «Basada en tiempo».</li>
+</ol>
+<div class="alert-warning">La clave del doble factor solo se muestra en ese momento. Si la pierdes, vuelve a ejecutar <code>CREAR_SUPERADMIN.bat</code> con el mismo correo: genera contraseña y clave nuevas y la anterior deja de valer.</div>
+<h3 id="entrar">4.2 Entrar</h3>
+<div class="flow"><div class="flow-step">masupport.es/plataforma/login</div><div class="flow-step">Correo</div><div class="flow-step">Contraseña</div><div class="flow-step">Código de 6 cifras</div><div class="flow-step">Empresas</div></div>
+<p>Los tres campos son obligatorios: si falta el código, el botón «Entrar» no envía nada. La sesión dura 2 horas; para salir antes, pulsa el icono de salida arriba a la derecha.</p>
+<div class="alert-info"><code>masupport.es</code> es el dominio del servicio: ahí está la plataforma, cada empresa entra por <code>nombre.masupport.es</code> y a él apuntan los CNAME de sus dominios propios. No es de ninguna empresa. La sesión de la plataforma es independiente.</div>
+</section>
+
+<section id="interfaz">
+<h2>5. Pantallas de la plataforma</h2>
+<p>Arriba están los enlaces <strong>Empresas</strong> y <strong>Auditoría</strong>, tu nombre y el botón de salir. Los avisos (por ejemplo «Hecho» o «Empresa creada») salen en una franja de color encima del contenido.</p>
+<h3 id="empresas">5.1 Empresas</h3>
+<p>Una tarjeta por empresa de soporte con:</p>
+<ul>
+  <li><strong>Nombre</strong> y recuentos: personas del equipo, clientes con acceso, tickets y fecha de alta.</li>
+  <li><strong>Enlace de invitación</strong>: aparece mientras el administrador no haya puesto su contraseña.</li>
+  <li><strong>Activa / Desactivada</strong> y el botón para cambiarlo (pide confirmación).</li>
+  <li><strong>Dominios</strong>: cada uno «Verificado» (con <em>Retirar</em>) o «Sin verificar» con el botón <strong>Comprobar el DNS</strong> y los registros que hay que crear (apartado 5.8).</li>
+  <li><strong>Plan</strong>: nombre y límites, con «Guardar el plan».</li>
+  <li><strong>Correo del administrador</strong>: para corregir un correo mal escrito (apartado 5.9).</li>
+  <li><strong>Restaurar un administrador</strong>: correo de una persona del equipo y botón «Restaurar» (apartado 5.7).</li>
+  <li><strong>Borrar la empresa</strong>: solo si está vacía; con datos, con <code>BORRAR_EMPRESA.bat</code> (apartado 5.10).</li>
+</ul>
+<h3 id="nueva">5.2 Nueva empresa</h3>
+<div class="flow"><div class="flow-step">Nueva empresa</div><div class="flow-step">Nombre</div><div class="flow-step">Tipo</div><div class="flow-step">Dirección de acceso (nombre)</div><div class="flow-step">Administrador y su correo</div><div class="flow-step">Crear e invitar</div></div>
+<p>Al crearla sale la pantalla <strong>Enlace de invitación</strong> con el enlace de activación del administrador (caduca en 72 horas) y el botón <strong>Copiar</strong>; el aviso de arriba dice si además se le ha enviado por correo o si NO se ha enviado porque el servidor no tiene el correo de la plataforma configurado (<code>SMTP_*</code> en <code>.env</code>): en ese caso pásale tú el enlace. La <strong>dirección de acceso</strong> es una palabra (letras sin tildes, números y guiones; p. ej. <code>soporteejemplo</code>) y la empresa entra al momento por <code>soporteejemplo.masupport.es</code>, sin tocar ningún DNS. Esa dirección no se quita ni se retira (para que nadie entre, desactiva la empresa). No se admiten nombres repetidos ni reservados (www, plataforma, api, correo, soporte, clientes…). Sus dominios propios (<code>soporte.suempresa.es</code>, <code>ayuda.suempresa.es</code>…) los añade después su administrador en Dominios, con un CNAME hacia <code>masupport.es</code>. Las empresas creadas antes de la 0.22.0 muestran <strong>Dar dirección automática</strong> en su tarjeta: escribe el nombre y pulsa <strong>Dar</strong>; su dominio de siempre sigue funcionando y sigue siendo el principal. Un dominio propio aún sin verificar se corrige con <strong>Cambiar el dominio</strong>, debajo de él.</p>
+<p><strong>Tipo:</strong> <em>Soporte multicliente</em> (una empresa que atiende a varias empresas cliente: lo de siempre) o <em>IT interno</em> (el IT de una sola organización: departamentos, sedes opcionales y empleados; sin bolsas de horas ni IT interino del cliente; informes internos). Las tablas y la seguridad son las mismas: cambian los textos y lo que se ve. El tipo se puede cambiar en la tarjeta de la empresa <strong>solo mientras no tenga tickets, clientes ni contactos</strong>; la etiqueta junto al nombre indica el tipo.</p>
+<h3 id="invitacion">5.3 Enlace de invitación</h3>
+<p>Sin correo de la plataforma configurado (variables <code>SMTP_*</code> del servidor) y sin buzón propio de la empresa, la invitación por correo no llega. Pulsa <strong>Enlace de invitación</strong> en la tarjeta de la empresa: se genera un enlace nuevo de 72 horas con botón <strong>Copiar</strong>. Pásaselo solo a esa persona: da acceso a su cuenta. Queda anotado en la auditoría.</p>
+<p>Para que las invitaciones lleguen por correo, lanza una vez <code>CORREO_PLATAFORMA.bat</code> en tu PC: pide en el servidor el servidor SMTP (p. ej. <code>smtp.serviciodecorreo.es</code> de Arsys), la seguridad (<code>ssl</code> con puerto 465 o <code>starttls</code> con 587), el usuario, la contraseña del buzón (no se ve al escribir), el remitente y a quién enviar la prueba. Guarda una copia del <code>.env</code> anterior, reinicia la aplicación y envía el correo de prueba; si la prueba falla, explica por qué (usuario o contraseña, remitente no permitido, puerto que no responde…) y deja el <code>.env</code> como estaba.</p>
+<h3 id="plan">5.4 Plan, límites y versión de prueba</h3>
+<p>Un campo vacío significa <em>sin límite</em>. Al llegar al límite, la empresa ve un aviso y no puede añadir más de eso (todo lo demás sigue funcionando). Desde la 0.21.2 se cumplen en <strong>todos</strong> los sitios: las empresas también al crearlas desde un ticket nuevo, desde «Por revisar», al importar datos o al traer los departamentos de Microsoft 365; las personas también al cambiar el rol de alguien a uno del equipo o al reactivar a quien estaba de baja; y el espacio cuenta también la documentación al personal.</p>
+<table>
+  <tr><th>Campo</th><th>Qué limita</th></tr>
+  <tr><td>Nombre del plan</td><td>Solo informativo (por ejemplo «Desarrollo»).</td></tr>
+  <tr><td>Máx. personas del equipo</td><td>Administradores, coordinadores, supervisores y técnicos activos. No cuenta Administración, subcontratas ni clientes.</td></tr>
+  <tr><td>Máx. empresas cliente</td><td>Empresas dadas de alta en su apartado Clientes.</td></tr>
+  <tr><td>Espacio de archivos (MB)</td><td>Suma de los adjuntos (tickets, portal, correo, fotos de los partes, archivos de proyectos) y de la documentación al personal.</td></tr>
+</table>
+<p><strong>Versión de prueba</strong> (0.21.2), para ofrecer pruebas con los límites de arriba:</p>
+<ul>
+  <li><strong>Al crear la empresa</strong>: <em>Desactivar a los (días)</em> (vacío = sin prueba), <em>Avisar (días antes)</em> (por ejemplo «7, 1»; hasta 5) y un <em>Texto del aviso</em> opcional (por ejemplo, cómo contratar).</li>
+  <li><strong>En su tarjeta</strong>, apartado <em>Versión de prueba</em>: cambiar la fecha, los avisos y el texto, poner en prueba una empresa que ya existe o <strong>Quitar (contratada)</strong>. Junto al nombre sale «Prueba hasta el … · quedan N días» (en naranja la última semana).</li>
+  <li><strong>Avisos</strong>: los días elegidos, sus administradores reciben un aviso en la campana y por correo con tu texto y la fecha. Si se juntan varios (por ejemplo, al acortar la prueba), solo sale el más cercano.</li>
+  <li><strong>El día de fin</strong>: se envía un último correo a sus administradores y la empresa <strong>se desactiva sola</strong> (como el botón «Desactivar»): nadie puede entrar, pero no se borra nada. Queda en la auditoría.</li>
+  <li><strong>Si contrata</strong>: <em>Quitar (contratada)</em> antes del fin; si ya se había desactivado, <em>Activar</em> la reactiva y quita también la fecha. Sigue todo como lo dejó.</li>
+</ul>
+<h3 id="activar">5.5 Desactivar una empresa</h3>
+<p>Desactivada, nadie de esa empresa (equipo, subcontratas ni clientes) puede entrar y su dominio muestra «Este dominio no está configurado en MASupport». No se borra nada: al reactivarla todo vuelve como estaba.</p>
+<h3 id="auditoria">5.6 Auditoría</h3>
+<p>Las últimas 300 acciones de la plataforma con fecha, hora, acción, detalle e IP: accesos, accesos fallidos, empresas creadas, activadas o desactivadas, cambios de plan, dominios verificados, enlaces de invitación generados y administradores restaurados.</p>
+<h3 id="restaurar">5.7 Restaurar un administrador</h3>
+<p>MASupport impide que una empresa se quede sin administrador (nadie puede cambiar su propio rol ni quitar el último administrador que puede entrar). Si aun así ocurre, en la tarjeta de la empresa escribe el <strong>correo de una persona de su equipo</strong> y pulsa <strong>Restaurar</strong> (pide confirmación):</p>
+<ul>
+  <li>Esa persona pasa a <strong>Administrador</strong>, queda activa y se cierran sus sesiones abiertas.</li>
+  <li>Si aún no tiene contraseña, aparece su <strong>enlace de invitación</strong> (72 horas) para que se lo pases.</li>
+  <li>Si el correo no es de nadie del equipo de esa empresa (o es de un cliente o de una subcontrata), no se cambia nada.</li>
+  <li>Queda en la auditoría de la plataforma («administrador_restaurado») con el rol que tenía antes.</li>
+</ul>
+<p><strong>Desde la consola del servidor</strong> (sin entrar en la plataforma): doble clic en <code>RESTAURAR_ADMIN.bat</code> (en la carpeta del proyecto), escribe la contraseña de root, el correo de la persona y elige la empresa en la lista. Queda en la auditoría de la empresa. Requiere la versión 0.10.3 o posterior en el servidor.</p>
+<div class="alert-info">Restaurar solo cambia el rol y el acceso de esa persona: el superadministrador sigue sin ver el contenido de la empresa.</div>
+<h3 id="dominios">5.8 Verificar un dominio</h3>
+<p>Un dominio solo se da por bueno si su <strong>DNS lo demuestra</strong> (hasta la 0.21.0 «Verificar a mano» lo aceptaba sin mirar nada). Debajo de cada dominio sin verificar salen los registros. Vale cualquiera de estos:</p>
+<ul>
+  <li><strong>CNAME</strong> del dominio hacia <code>masupport.es</code> (o hacia su dirección automática: vale cualquier nombre que llegue a la IP del servidor, también los CNAME antiguos hacia <code>soporte.masoft.es</code>). En un dominio raíz, que no admite CNAME, un registro <strong>A</strong> con la IP del servidor, y <strong>solo esa</strong>: si el raíz conserva también la IP de su web, cada visita va a un sitio.</li>
+  <li>El <strong>TXT</strong> <code>_masupport.dominio</code> con el valor <code>masupport-verificacion=…</code> que se muestra (o en <code>masupport-dominio</code> si el panel de DNS no admite el guion bajo).</li>
+</ul>
+<p>Pulsa <strong>Comprobar el DNS</strong>: si no se ve ninguno, dice lo que hay ahora en el DNS público (por ejemplo, «tiene varias direcciones: 203.0.113.10 es este servidor, pero 198.51.100.20 no», o que es un dominio raíz y conviene un subdominio) y no lo verifica. Si solo está el TXT, lo verifica pero avisa de que aún no llega al servidor. <strong>Retirar</strong> quita la verificación de un dominio (pide confirmación): nadie puede entrar por él hasta comprobarlo de nuevo. Todo queda en la auditoría de la plataforma.</p>
+<h3 id="correo-admin">5.9 Correo del administrador</h3>
+<p>En la tarjeta de la empresa, <strong>Correo del administrador</strong>: elige el administrador (los que aún no han activado su cuenta salen «sin activar»), escribe el correo nuevo y pulsa <strong>Cambiar</strong>. Si aún no tenía contraseña, se le envía la invitación al correo nuevo y aparece su enlace para pasárselo; si ya la tenía, entra con el correo nuevo y su contraseña de siempre (se cierran sus sesiones abiertas). No se puede poner un correo que ya use otra persona de esa empresa. Queda en la auditoría («correo_admin_cambiado»).</p>
+<h3 id="borrar">5.10 Borrar una empresa</h3>
+<ul>
+  <li><strong>Vacía</strong> (sin tickets, clientes o departamentos, contactos, equipos, pedidos, proyectos, asistencias, documentos, informes, jornada ni avisos de conflicto): en su tarjeta, <strong>Borrar la empresa</strong> escribiendo su nombre. Se borran su configuración, sus cuentas, sus dominios y sus archivos.</li>
+  <li><strong>Con datos</strong>: la tarjeta dice qué tiene y solo se borra desde el PC con <code>BORRAR_EMPRESA.bat</code>: hace la copia cifrada, lista las empresas, enseña qué datos tiene la elegida y pide escribir su nombre. Si tiene <strong>registro de jornada</strong>, antes lo guarda en un archivo aparte (<code>/app/almacen/conservados/</code> en el servidor): la empresa tiene que conservarlo 4 años (Estatuto de los Trabajadores, art. 34.9); descárgalo y entrégaselo.</li>
+  <li>Si solo quieres que nadie entre, <strong>desactívala</strong> (apartado 5.5): no se borra nada.</li>
+</ul>
+<div class="alert-warning">Borrar no se puede deshacer (solo restaurando la copia cifrada). Antes de borrar una empresa con datos, asegúrate de que ha terminado el encargo y de que se le han devuelto los datos que pida (RGPD art. 28.3.g).</div>
+</section>
+
+<section id="parametros">
+<h2>6. Referencia de campos</h2>
+<table>
+  <tr><th>Campo</th><th>Tipo</th><th>Descripción</th></tr>
+  <tr><td><span class="param-name">Nombre</span></td><td><span class="badge badge-required">obligatorio</span></td><td>Nombre de la empresa de soporte (máx. 160 caracteres).</td></tr>
+  <tr><td><span class="param-name">Dirección de acceso</span></td><td><span class="badge badge-required">obligatorio</span></td><td>Una palabra: la empresa entra por <code>palabra.masupport.es</code>. No puede repetirse entre empresas ni ser un nombre reservado.</td></tr>
+  <tr><td><span class="param-name">Administrador</span></td><td><span class="badge badge-required">obligatorio</span></td><td>Nombre de la persona que la administrará.</td></tr>
+  <tr><td><span class="param-name">Su correo</span></td><td><span class="badge badge-required">obligatorio</span></td><td>Correo de entrada del administrador; a él va la invitación.</td></tr>
+  <tr><td><span class="param-name">Máx. personas / empresas / MB</span></td><td><span class="badge badge-optional">opcional</span></td><td>Límites del plan. <span class="badge badge-default">vacío = sin límite</span></td></tr>
+  <tr><td><span class="param-name">SMTP_HOST, SMTP_USUARIO, SMTP_CLAVE, SMTP_REMITENTE</span></td><td><span class="badge badge-optional">opcional</span></td><td>En <code>/opt/masupport/despliegue/.env</code> del servidor: correo de la plataforma para empresas sin buzón propio. Se configura con <code>CORREO_PLATAFORMA.bat</code> (prueba incluida).</td></tr>
+  <tr><td><span class="param-name">Correo (restaurar)</span></td><td><span class="badge badge-required">obligatorio</span></td><td>Correo de una persona del equipo de esa empresa (no cliente ni subcontrata).</td></tr>
+</table>
+</section>
+
+<section id="ejemplos">
+<h2>7. Ejemplos de uso</h2>
+<h3>Dar de alta una empresa nueva sin correo configurado</h3>
+<pre><span class="comment"># 1. Plataforma › Nueva empresa</span>
+<span class="cmd">Nombre</span>              <span class="string">Soporte Atlántico SL</span>
+<span class="cmd">Dirección de acceso</span> <span class="string">atlantico</span>   <span class="comment"># entra por atlantico.masupport.es al momento</span>
+<span class="cmd">Administrador</span>       <span class="string">Ana Pérez</span>
+<span class="cmd">Su correo</span>           <span class="string">ana@atlantico.es</span>
+<span class="comment"># 2. Nada en el DNS: lo cubre el comodín *.masupport.es</span>
+<span class="comment"># 3. Tarjeta de la empresa › Enlace de invitación › Copiar › enviárselo a Ana</span></pre>
+<h3>Renovar la contraseña y el doble factor del superadministrador</h3>
+<pre><span class="comment"># Doble clic en CREAR_SUPERADMIN.bat</span>
+<span class="cmd">Correo:</span> <span class="string">tu-correo@masoft.es</span>
+<span class="cmd">Ese superadministrador ya existe. ¿Poner contraseña y doble factor nuevos? (s/N)</span> <span class="param">s</span>
+<span class="cmd">Contraseña (mín. 12):</span>  <span class="comment">(no se ve al escribir)</span>
+<span class="cmd">Repítela:</span>
+<span class="comment"># Recuadro CLAVE DEL DOBLE FACTOR → añadirla a la aplicación de autenticación</span></pre>
+<h3>Una empresa se ha quedado sin administrador</h3>
+<pre><span class="comment"># Opción 1: Plataforma › tarjeta de la empresa › Restaurar un administrador</span>
+<span class="cmd">Correo de una persona del equipo</span>   <span class="string">admin@masoft.es</span>   <span class="param">Restaurar</span>
+<span class="comment"># Opción 2: doble clic en RESTAURAR_ADMIN.bat</span>
+<span class="cmd">Correo de la persona que debe volver a ser administradora:</span> <span class="string">admin@masoft.es</span>
+<span class="cmd">  1. Masoft Soporte: Laura · Técnica</span>
+<span class="cmd">¿En qué empresa? (1-1, Intro = cancelar):</span> <span class="param">1</span></pre>
+</section>
+
+<section id="problemas">
+<h2>8. Resolución de problemas</h2>
+<table>
+  <tr><th>Problema</th><th>Causa</th><th>Solución</th></tr>
+  <tr><td>Ninguna opción verifica el dominio de una empresa (CNAME, TXT ni A)</td><td>Los registros no están en el DNS público, o el dominio es raíz (no admite CNAME y conserva la IP de su web), o <code>masupport.es</code> aún no apunta al servidor.</td><td>Lee lo que dice «Comprobar el DNS»: nombra lo que falta. Para un raíz con web, <strong>Cambiar el dominio</strong> a <code>soporte.suempresa.es</code> y crea su CNAME.</td></tr>
+  <tr><td>No entro en <code>soporte.masoft.es/plataforma</code></td><td>Desde la 0.22.0 la plataforma está en <code>masupport.es</code>.</td><td>Crea los registros A <code>masupport.es</code> y <code>*.masupport.es</code> → IP del VPS y entra por <code>https://masupport.es/plataforma/login</code>.</td></tr>
+  <tr><td>Una empresa nueva no abre en <code>nombre.masupport.es</code></td><td>Falta el registro comodín <code>*.masupport.es</code>.</td><td>Créalo en el DNS de masupport.es con la IP del VPS; el HTTPS se pone solo al primer acceso.</td></tr>
+  <tr><td>El botón «Entrar» no hace nada</td><td>Falta el código del doble factor (campo obligatorio).</td><td>Escribe el código de 6 cifras de tu aplicación.</td></tr>
+  <tr><td>«Datos incorrectos»</td><td>Correo, contraseña o código erróneos, o el código ha caducado.</td><td>Revisa la hora del móvil (los códigos dependen de ella) y vuelve a intentarlo.</td></tr>
+  <tr><td>«Bloqueado temporalmente»</td><td>5 intentos fallidos seguidos.</td><td>Espera 30 minutos o renueva la cuenta con <code>CREAR_SUPERADMIN.bat</code>.</td></tr>
+  <tr><td>No me dieron la clave del doble factor</td><td>Se cerró la ventana o se creó sin verla.</td><td><code>CREAR_SUPERADMIN.bat</code> con el mismo correo y responde «s».</td></tr>
+  <tr><td>El administrador no recibe la invitación</td><td>Sin correo de la plataforma (<code>SMTP_*</code> en <code>.env</code>) ni buzón de la empresa; al crearla, el aviso lo dice.</td><td>Botón <strong>Enlace de invitación</strong> en su tarjeta; para que lleguen solas, <code>CORREO_PLATAFORMA.bat</code>.</td></tr>
+  <tr><td>No aparece «Enlace de invitación»</td><td>El administrador ya puso su contraseña, o el servidor tiene una versión anterior a la 0.2.5.</td><td>Mira la versión en el pie de la página; si es antigua, ejecuta <code>SUBIR_AL_SERVIDOR.bat</code>.</td></tr>
+  <tr><td>«Ese dominio ya existe»</td><td>Otra empresa ya lo usa.</td><td>Elige otro dominio o un subdominio.</td></tr>
+  <tr><td>El dominio de la empresa da error de certificado</td><td>El registro DNS aún no apunta al VPS o no está verificado.</td><td>Crea el registro A o CNAME y verifica el dominio; el certificado se pide en el siguiente acceso.</td></tr>
+  <tr><td>Una empresa no tiene quién la administre</td><td>Su administrador se quitó el rol o se dio de baja antes de la 0.10.2.</td><td>Restaurar un administrador (apartado 5.7) o <code>RESTAURAR_ADMIN.bat</code>.</td></tr>
+  <tr><td>«Ese correo no es de nadie del equipo»</td><td>El correo no existe en esa empresa o es de un cliente o subcontrata.</td><td>Comprueba el correo y la empresa.</td></tr>
+  <tr><td>«Este dominio no está configurado en MASupport»</td><td>Dominio sin verificar o empresa desactivada.</td><td>Crea el CNAME, pulsa «Comprobar el DNS» o reactiva la empresa.</td></tr>
+</table>
+</section>
+
+<section id="legal">
+<h2>9. Aviso legal</h2>
+<div class="alert-warning"><strong>Confidencialidad.</strong> Como encargado del tratamiento, Masoft no debe acceder a los datos de las empresas de soporte salvo por instrucción documentada suya (RGPD art. 28.3.a). La plataforma está diseñada para no mostrarlos; no los consultes por otras vías.</div>
+<div class="card">
+  <div class="card-header">Limitaciones</div>
+  <ul>
+    <li>Los enlaces de invitación dan acceso a la cuenta de quien los recibe: envíalos solo a esa persona y por un canal fiable.</li>
+    <li>La seguridad de la plataforma depende de custodiar la contraseña de root, el fichero <code>.env</code> del servidor y la clave del doble factor.</li>
+    <li>Los precios de los planes no forman parte de MASupport; los límites solo restringen el uso.</li>
+    <li>Versión en desarrollo, probada con pruebas automáticas y en el VPS de pruebas.</li>
+  </ul>
+</div>
+</section>
+
+<footer>MASupport · Manual del superadministrador · versión 0.25.2 · actualizado el 20/10/2026 · Desarrollado por <a href="https://masoft.es">Masoft.es</a></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{% extends base %}
+{% block titulo %}Cookies{% endblock %}
+{% block contenido %}
+<article class="tarjeta legal"><div class="cuerpo">
+<h1>Cookies</h1>
+<p>Este sitio solo usa <strong>cookies técnicas</strong>, imprescindibles para prestar el servicio que usted solicita (iniciar sesión y proteger los formularios), y otras que solo se crean cuando usted elige una opción (el tema claro u oscuro, o no volver a pedir el código en un dispositivo de confianza). Por eso no se pide consentimiento (art. 22.2 de la Ley 34/2002). No hay cookies de análisis, publicidad ni de terceros.</p>
+<table class="tabla mt"><thead><tr><th>Cookie</th><th>Para qué</th><th>Duración</th></tr></thead><tbody>
+  {% for nombre, uso, duracion in cookies %}<tr><td><code>{{ nombre }}</code></td><td>{{ uso }}</td><td>{{ duracion }}</td></tr>{% endfor %}
+</tbody></table>
+<p class="mt mudo">Puede borrarlas desde la configuración de su navegador; en ese caso tendrá que volver a iniciar sesión.</p>
+</div></article>
+{% endblock %}

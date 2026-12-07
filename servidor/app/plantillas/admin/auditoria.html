@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, paginacion, vacio %}
+{% block titulo %}Auditoría{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><h1>Auditoría</h1><div class="sub">{{ total }} registros. Solo se añaden: nadie puede cambiarlos.</div></div>
+  <a class="boton" href="/admin/auditoria?q={{ q|urlencode }}&desde={{ desde }}&hasta={{ hasta }}&formato=csv">{{ icono("descargar", "p") }} Exportar CSV</a></div>
+{% include "admin/_nav.html" %}
+<div class="fila mb">
+  {% for nombre, a, b in atajos %}<a class="boton p {{ 'primario' if a == desde and b == hasta }}" href="/admin/auditoria?q={{ q|urlencode }}&desde={{ a }}&hasta={{ b }}">{{ nombre }}</a>{% endfor %}
+  {% if desde or hasta %}<a class="boton p fantasma" href="/admin/auditoria?q={{ q|urlencode }}">Todo</a>{% endif %}
+</div>
+<form class="fila mb" method="get" action="/admin/auditoria">
+  <input type="search" name="q" value="{{ q }}" placeholder="Acción, persona o referencia" class="crece" aria-label="Buscar">
+  <label class="fila nowrap peq">Desde <input type="date" name="desde" value="{{ desde }}"></label>
+  <label class="fila nowrap peq">Hasta <input type="date" name="hasta" value="{{ hasta }}"></label>
+  <button class="boton">Filtrar</button>
+</form>
+<section class="tarjeta">
+  {% if filas %}
+  <div class="tabla-contenedor"><table class="tabla">
+    <thead><tr><th>Fecha</th><th>Hora</th><th>Persona</th><th>Acción</th><th class="ocultar-movil">Referencia</th><th class="ocultar-movil">IP</th><th class="ocultar-movil">Detalle</th></tr></thead>
+    <tbody>{% for a in filas %}<tr><td>{{ a.creado|fecha(request) }}</td><td>{{ a.creado|hora(request) }}</td><td>{{ a.usuario_nombre or "—" }}</td>
+      <td>{{ a.accion|replace("_", " ") }}</td><td class="ocultar-movil">{{ a.objeto }} {{ a.objeto_id }}</td><td class="ocultar-movil">{{ a.ip or "" }}</td>
+      <td class="ocultar-movil max"><span class="linea mudo peq">{{ a.detalle if a.detalle else "" }}</span></td></tr>{% endfor %}</tbody>
+  </table></div>
+  {{ paginacion(pagina, total, 100, url) }}
+  {% else %}{{ vacio("Sin registros", "historial") }}{% endif %}
+</section>
+{% endblock %}

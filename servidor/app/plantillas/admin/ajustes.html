@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono %}
+{% block titulo %}Ajustes{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><h1>Ajustes</h1><div class="sub">Cómo funciona MASupport en {{ tenant.nombre }}</div></div></div>
+{% include "admin/_nav.html" %}
+<p class="mb"><a class="boton" href="/admin/categorias">{{ icono("filtro", "p") }} Categorías de ticket</a></p>
+<form method="post" action="/admin/ajustes" enctype="multipart/form-data">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+{# Columnas que se reparten solas: cada caja con su altura, sin huecos en blanco (antes, rejilla de 2 por filas). #}
+<div class="columnas-ajustes">
+  <section class="tarjeta"><div class="cab"><h3>Prioridad según la entrada</h3></div><div class="cuerpo">
+    {% for campo, nombre in [("prioridad_portal", "Portal (empleados registrados)" if es_it else "Portal (clientes registrados)"), ("prioridad_correo", "Correo"), ("prioridad_telefono", "Teléfono y manual")] %}
+    <div class="campo"><label for="{{ campo }}">{{ nombre }}</label><select id="{{ campo }}" name="{{ campo }}">{% for p in ["urgente", "alta", "media", "baja"] %}<option value="{{ p }}" {{ "selected" if a[campo] == p }}>{{ NOMBRES_PRIORIDAD[p] }}</option>{% endfor %}</select></div>
+    {% endfor %}
+    <p class="mudo peq">En el portal, {{ V.el_cliente }} indica cuánto le afecta y sube la prioridad (me limita = alta, no puedo trabajar = urgente). La prioridad mínima de cada {{ V.empresa_cliente|lower }} también se aplica.</p>
+  </div></section>
+  <section class="tarjeta"><div class="cab"><h3>Tickets y portal</h3></div><div class="cuerpo">
+    {% if es_it %}<label class="casilla"><input type="checkbox" name="sedes_activas" value="1" {{ "checked" if a.sedes_activas }}><span>Trabajar con <strong>sedes</strong> (p. ej. cada hotel de una cadena): cada departamento pertenece a una sede, y los filtros, estadísticas e informes pueden ser por sede</span></label>{% endif %}
+    <div class="campo"><label for="a-c">Cerrar los resueltos a los (días)</label><input id="a-c" name="cierre_auto_dias" type="number" min="0" max="60" value="{{ a.cierre_auto_dias }}"><span class="ayuda">0 = nunca. Si {{ V.el_cliente }} responde antes, se reabre.</span></div>
+    <label class="casilla"><input type="checkbox" name="tecnicos_ven_cola" value="1" {{ "checked" if a.tecnicos_ven_cola }}><span>Los técnicos ven la cola sin asignar y pueden cogerse tickets</span></label>
+    <label class="casilla"><input type="checkbox" name="registro_portal" value="1" {{ "checked" if a.registro_portal }}><span>Permitir solicitar acceso al portal (la solicitud va a «Por revisar»)</span></label>
+    <label class="casilla"><input type="checkbox" name="encuesta_satisfaccion" value="1" {{ "checked" if a.encuesta_satisfaccion }}><span>Encuesta de satisfacción al resolver</span></label>
+  </div></section>
+  <section class="tarjeta"><div class="cab"><h3>Tiempo</h3></div><div class="cuerpo">
+    <div class="campos d2">
+      <div class="campo"><label for="a-m">Mínimo facturable (min)</label><input id="a-m" name="minimo_facturable" type="number" min="0" max="240" value="{{ a.minimo_facturable }}"></div>
+      <div class="campo"><label for="a-r">Redondeo (min)</label><input id="a-r" name="redondeo_minutos" type="number" min="0" max="120" value="{{ a.redondeo_minutos }}"></div>
+      <div class="campo"><label for="a-av">Aviso de cronómetro olvidado (h)</label><input id="a-av" name="aviso_cronometro_horas" type="number" min="1" max="12" value="{{ a.aviso_cronometro_horas }}"></div>
+      <div class="campo"><label for="a-mx">Parar solo a las (h)</label><input id="a-mx" name="cronometro_max_horas" type="number" min="2" max="24" value="{{ a.cronometro_max_horas }}"></div>
+    </div>
+    <h3 id="control-horario">Control horario</h3>
+    <label class="casilla"><input type="checkbox" name="informes_mensuales_auto" value="1" {{ "checked" if a.informes_mensuales_auto }}><span>Preparar el día 1 los informes mensuales del mes anterior (quedan en borrador en «Informes»; ninguno sale sin aprobación)</span></label>
+    <label class="casilla"><input type="hidden" name="control_horario" value="0"><input type="checkbox" name="control_horario" value="1" {{ "checked" if a.control_horario }}><span>Registro diario de jornada del personal (fichar entrada, pausas y salida)</span></label>
+    <div class="campos d2"><div class="campo"><label for="a-fa">Avisar de jornada abierta tras (h)</label><input id="a-fa" name="fichaje_aviso_horas" type="number" min="6" max="16" value="{{ a.fichaje_aviso_horas }}"><span class="ayuda">Nunca se cierra sola: la persona ficha la salida o pide una corrección</span></div></div>
+    <p class="mudo peq">Obligatorio para el personal por cuenta ajena (art. 34.9 del Estatuto de los Trabajadores): se conserva 4 años. Sin fichar solo se avisa; las pausas no cuentan como trabajo. En «Usuarios» puedes quitarlo a quien no sea trabajador (socios, autónomos).</p>
+    <h3>Horario del equipo</h3>
+    <div class="fila">{% for d in DIAS %}<label class="casilla"><input type="checkbox" name="dias" value="{{ loop.index0 }}" {{ "checked" if loop.index0 in a.horario.dias }}><span>{{ d[:3] }}</span></label>{% endfor %}</div>
+    <div class="campos d2"><div class="campo"><label for="a-i">Entrada</label><input id="a-i" type="time" name="inicio" value="{{ a.horario.inicio }}"></div><div class="campo"><label for="a-f">Salida</label><input id="a-f" type="time" name="fin" value="{{ a.horario.fin }}"></div></div>
+    <p class="mudo peq">Fuera de este horario no se envían avisos al equipo (desconexión digital, art. 88 LOPDGDD). Cada persona puede tener el suyo.</p>
+  </div></section>
+  <section class="tarjeta" id="documentacion"><div class="cab"><h3>Documentación al personal</h3></div><div class="cuerpo">
+    <label class="casilla"><input type="checkbox" name="documentacion_activa" value="1" {{ "checked" if a.documentacion_activa }}><span>Sección «Documentación»: administración envía nóminas, avisos e información y cada persona confirma que lo ha leído</span></label>
+    <p class="mudo peq">La reciben (desmarca para ocultársela):</p>
+    {% for g, (nombre, _roles) in GRUPOS_DOC.items() %}<label class="casilla"><input type="checkbox" name="documentacion_grupos" value="{{ g }}" {{ "checked" if g in a.documentacion_grupos }}><span>{{ nombre }}{{ " (sin nóminas)" if g == "subcontratas" }}</span></label>{% endfor %}
+    <div class="campo"><label for="a-dd">Avisar a administración de lo no leído a los (días)</label><input id="a-dd" name="documentacion_aviso_dias" type="number" min="1" max="60" value="{{ a.documentacion_aviso_dias }}"></div>
+  </div></section>
+  <section class="tarjeta"><div class="cab"><h3>Seguridad</h3></div><div class="cuerpo">
+    <div class="campo"><label for="a-cd">Confiar en el dispositivo durante (días)</label><input id="a-cd" name="confiar_dispositivo_dias" type="number" min="0" max="90" value="{{ a.confiar_dispositivo_dias }}">
+      <span class="ayuda">Tras poner el código del doble factor, se puede marcar «Confiar en este dispositivo» y no se vuelve a pedir en ese navegador durante estos días. 0 = se pide siempre. Deja de valer al cerrar todas las sesiones, cambiar la contraseña o cambiar el doble factor.</span></div>
+    <h3 id="inactividad">Cierre de sesión por inactividad</h3>
+    <p class="mudo peq">Si no se toca la página (clics, teclado, desplazarse o tocar la pantalla) durante este tiempo, la sesión se cierra sola. Antes sale un aviso para seguir conectado. 0 = no se cierra.</p>
+    <div class="campos d2">
+      <div class="campo"><label for="a-in">Personal: cerrar tras (min)</label><input id="a-in" name="inactividad_minutos" type="number" min="0" max="480" value="{{ a.inactividad_minutos }}"></div>
+      <div class="campo"><label for="a-ina">Avisar antes (min)</label><input id="a-ina" name="inactividad_aviso_minutos" type="number" min="0" max="10" value="{{ a.inactividad_aviso_minutos }}"></div>
+      <div class="campo"><label for="a-ic">{{ "Empleados" if es_it else "Clientes" }} en el portal: cerrar tras (min)</label><input id="a-ic" name="inactividad_clientes_minutos" type="number" min="0" max="480" value="{{ a.inactividad_clientes_minutos }}"></div>
+      <div class="campo"><label for="a-ica">Avisar antes (min)</label><input id="a-ica" name="inactividad_clientes_aviso_minutos" type="number" min="0" max="10" value="{{ a.inactividad_clientes_aviso_minutos }}"></div>
+    </div>
+  </div></section>
+  <section class="tarjeta"><div class="cab"><h3>Imagen</h3></div><div class="cuerpo">
+    <div class="campo"><span class="etiqueta-campo">Logotipo</span>
+      <div class="logo-ajustes">
+        <div class="logo-vista">{% if tenant.logo_ruta %}<img src="/marca/logo?v={{ tenant.logo_ruta[-12:] }}" alt="Logotipo actual">{% else %}<span class="mudo peq">Sin logotipo</span>{% endif %}</div>
+        <div class="logo-acciones">
+          <label class="boton p">{{ icono("subir", "p") }} {{ "Cambiar el logotipo" if tenant.logo_ruta else "Elegir el logotipo" }}<input type="file" name="logo" accept="image/png,image/jpeg" class="sr" data-muestra-nombre="logo-nombre" data-vacio=""></label>
+          <span id="logo-nombre" class="mudo peq linea"></span>
+          <span class="ayuda">PNG o JPG. Se cambia al pulsar «Guardar los ajustes».</span>
+        </div>
+      </div></div>
+    <div class="campos d2">
+      <div class="campo"><label for="a-co">Color de la marca</label><input id="a-co" type="color" name="color" value="{{ tenant.color }}"></div>
+      <div class="campo"><label for="a-z">Zona horaria</label><select id="a-z" name="zona_horaria"><option value="Europe/Madrid" {{ "selected" if tenant.zona_horaria == "Europe/Madrid" }}>Península y Baleares</option><option value="Atlantic/Canary" {{ "selected" if tenant.zona_horaria == "Atlantic/Canary" }}>Canarias</option></select></div>
+    </div>
+  </div></section>
+  <section class="tarjeta"><div class="cab"><h3>Avisos al móvil (NTFY)</h3></div><div class="cuerpo">
+    <div class="campo"><label for="a-ns">Servidor</label><input id="a-ns" name="ntfy_servidor" value="{{ a.ntfy_servidor }}" placeholder="https://ntfy.sh"></div>
+    <div class="campo"><label for="a-nt">Token de acceso</label><input id="a-nt" name="ntfy_token" type="password" autocomplete="new-password" placeholder="{{ 'Guardado (sin cambios)' if a.ntfy_token_cifrado else 'Opcional' }}"></div>
+    {% if a.ntfy_token_cifrado %}<label class="casilla"><input type="checkbox" name="ntfy_quitar_token" value="1"><span>Quitar el token</span></label>{% endif %}
+  </div></section>
+  <section class="tarjeta"><div class="cab"><h3>Protección de datos</h3></div><div class="cuerpo">
+    <div class="campo"><label for="a-b">Años de bloqueo de {{ V.un_contacto }} suprimido</label><input id="a-b" name="bloqueo_anios" type="number" min="1" max="10" value="{{ a.bloqueo_anios }}"><span class="ayuda">Mientras puedan exigirse responsabilidades (art. 32 LOPDGDD). Consúltalo con tu asesor.</span></div>
+    <div class="campo"><label for="a-rt">Borrar tickets cerrados con más de (años)</label><input id="a-rt" name="retencion_tickets_anios" type="number" min="0" max="20" value="{{ a.retencion_tickets_anios }}"><span class="ayuda">0 = no se borran solos.</span></div>
+  </div></section>
+  <section class="tarjeta" id="ia"><div class="cab"><h3>{{ icono("chispa", "p") }} Asistente de IA</h3></div><div class="cuerpo">
+    <label class="casilla"><input type="checkbox" name="ia_activa" value="1" {{ "checked" if a.ia_activa }}><span>Activar el asistente (análisis, borradores, resumen, clasificación y artículos)</span></label>
+    <div class="campo"><label for="a-ip">Proveedor</label><select id="a-ip" name="ia_proveedor">{% for k, v in IA_PROVEEDORES.items() %}<option value="{{ k }}" {{ "selected" if a.ia_proveedor == k }}>{{ v }}</option>{% endfor %}</select>
+      <span class="ayuda">Microsoft no ofrece una API de «Copilot»: su vía son los mismos modelos en Azure OpenAI, en tu cuenta de Azure.</span></div>
+    <div class="campos d2">
+      <div class="campo"><label for="a-im">Modelo</label><input id="a-im" name="ia_modelo" value="{{ a.ia_modelo }}" maxlength="80" placeholder="Claude: claude-sonnet-5-5 · Azure: nombre de la implementación"></div>
+      <div class="campo"><label for="a-ie">Dirección (Azure u otro compatible)</label><input id="a-ie" name="ia_endpoint" value="{{ a.ia_endpoint }}" maxlength="200" placeholder="https://tu-recurso.openai.azure.com"></div>
+    </div>
+    <div class="campo"><label for="a-ik">Clave de API</label><input id="a-ik" name="ia_clave" type="password" autocomplete="new-password" placeholder="{{ 'Guardada (sin cambios)' if a.ia_clave_cifrada else 'Clave del proveedor' }}"><span class="ayuda">Se guarda cifrada.</span></div>
+    <div class="campos d2">
+      <div class="campo"><label for="a-il">Límite de usos al mes</label><input id="a-il" name="ia_limite_mensual" type="number" min="0" max="100000" value="{{ a.ia_limite_mensual }}"><span class="ayuda">0 = sin límite. Este mes: {{ ia_usos }} usos.</span></div>
+      <div class="campo"><span class="etiqueta-campo">&nbsp;</span>
+        <label class="casilla"><input type="checkbox" name="ia_clasificar_auto" value="1" {{ "checked" if a.ia_clasificar_auto }}><span>Sugerir la clasificación de cada ticket nuevo</span></label>
+        <label class="casilla"><input type="checkbox" name="ia_anonimizar" value="1" {{ "checked" if a.ia_anonimizar }}><span>Quitar correos, teléfonos y nombres antes de enviar (recomendado)</span></label></div>
+    </div>
+    <div class="campo"><span class="etiqueta-campo">Quién puede usarlo</span>
+      <div class="fila">{% for r in ROLES_IA %}<label class="casilla"><input type="checkbox" name="ia_roles" value="{{ r }}" {{ "checked" if r in a.ia_roles }}><span>{{ NOMBRES_ROL[r] }}</span></label>{% endfor %}</div>
+      <span class="ayuda">Excepciones por persona (permitir o denegar siempre) en <a href="/admin/usuarios">Equipo</a>, columna «IA».</span></div>
+    <div class="fila mb"><button class="boton" form="probar-ia">{{ icono("chispa", "p") }} Probar la conexión con la IA</button><span class="ayuda">Prueba lo guardado: guarda antes los cambios.</span></div>
+    <div class="alerta info">{{ icono("info") }}<div>El proveedor de IA trata el texto de los tickets por cuenta de tu empresa: es un <strong>subencargado</strong> (RGPD art. 28.2 y 28.4). Indícalo en tus contratos y en la información de privacidad, y elige un servicio con tratamiento en la UE si puedes. Todo lo que propone la IA se marca como sugerencia y nada se envía {{ V.al_cliente }} sin revisarlo.</div></div>
+  </div></section>
+</div>
+<div class="barra-guardar"><span class="mudo peq">Los cambios se aplican al pulsar «Guardar los ajustes».</span><button class="boton primario">{{ icono("check", "p") }} Guardar los ajustes</button></div>
+</form>
+<form id="probar-ia" method="post" action="/admin/ia/probar"><input type="hidden" name="csrf" value="{{ csrf }}"></form>
+<section class="tarjeta mt" id="numeracion"><div class="cab"><h3>{{ icono("ticket", "p") }} Numeración de los tickets</h3>{% if num %}<span class="chip gris">{{ icono("candado", "p") }} Fijada</span>{% endif %}</div><div class="cuerpo">
+{% if num %}
+  <dl class="dl">
+    <dt>Formato</dt><dd><strong>{{ num.prefijo or "#" }}{{ ("%0" ~ num.digitos ~ "d")|format(num.inicio) }}</strong> · {{ num.digitos }} dígito{{ "s" if num.digitos != 1 }}{{ " con ceros a la izquierda" if num.digitos > 1 }}</dd>
+    <dt>Comienzo</dt><dd>{{ num.inicio }}</dd>
+    <dt>Elegida</dt><dd>{{ num.aplicada_en|fecha_hora_iso(request) }} por {{ num.por }} · {{ num.tickets }} ticket{{ "s" if num.tickets != 1 }} renumerado{{ "s" if num.tickets != 1 }}</dd>
+  </dl>
+  <p class="mudo peq">Solo se puede elegir una vez. Los números antiguos siguen funcionando en enlaces y en las respuestas a correos anteriores.</p>
+{% else %}
+  <form method="post" action="/admin/numeracion" data-vista-numeracion data-confirmar="Se renumerarán {{ num_resumen.total }} tickets y el formato quedará fijado para siempre. ¿Aplicar la numeración?" data-boton="Aplicar">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <p class="mudo peq">Ahora los tickets se numeran «#1, #2…»{% if num_resumen.total %} ({{ num_resumen.total }} tickets, del #{{ num_resumen.minimo }} al #{{ num_resumen.maximo }}){% endif %}. Elige el formato y el número de comienzo: los tickets que ya existen se renumeran en su orden.</p>
+    <div class="campos">
+      <div class="campo"><label for="n-p">Prefijo (opcional)</label><input id="n-p" name="prefijo" maxlength="10" pattern="[A-Za-z][A-Za-z0-9\-]{0,9}" placeholder="INC-" autocomplete="off"><span class="ayuda">Empieza por letra; sin prefijo se usa «#».</span></div>
+      <div class="campo"><label for="n-d">Dígitos</label><input id="n-d" name="digitos" type="number" min="1" max="8" value="6" required><span class="ayuda">Se rellena con ceros a la izquierda.</span></div>
+      <div class="campo"><label for="n-i">Comienzo</label><input id="n-i" name="inicio" type="number" min="{{ num_resumen.minimo_inicio }}" max="99999999" value="{{ [1000, num_resumen.minimo_inicio]|max }}" required><span class="ayuda">{{ num_resumen.minimo_inicio }} o más.</span></div>
+    </div>
+    <div class="alerta info mb">{{ icono("info") }}<div>Así quedarán: <strong data-vista="primero">INC-001000</strong>{% if num_resumen.total > 1 %} … <strong data-vista="ultimo" data-total="{{ num_resumen.maximo - num_resumen.minimo }}"></strong>{% endif %}{% if num_resumen.total %}; el siguiente ticket nuevo, <strong data-vista="siguiente" data-total="{{ num_resumen.maximo - num_resumen.minimo + 1 }}"></strong>{% endif %}.</div></div>
+    <div class="alerta aviso mb">{{ icono("aviso") }}<div><strong>Solo se puede elegir una vez.</strong> El nuevo código sale en las pantallas, en el asunto de los correos, en los avisos y en los informes nuevos. Los números antiguos siguen funcionando: los enlaces y las respuestas a correos anteriores llevan a su ticket. No cambian los informes ya aprobados ni los textos antiguos del historial.</div></div>
+    <label class="casilla"><input type="checkbox" name="entiendo" value="1" required><span>Entiendo que la numeración no se podrá cambiar después</span></label>
+    <div class="acciones"><button class="boton primario">Aplicar la numeración</button></div>
+  </form>
+{% endif %}
+</div></section>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "plataforma/base.html" %}
+{% block titulo %}Acceso{% endblock %}
+{% block contenido %}
+<form class="tarjeta caja-centro" method="post" action="/plataforma/login"><div class="cuerpo">
+  <h1>Acceso a la plataforma</h1>
+  {% if error %}<div class="alerta peligro">{{ error }}</div>{% endif %}
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="campo"><label for="e">Correo</label><input id="e" name="email" type="email" required autocomplete="username"></div>
+  <div class="campo"><label for="c">Contraseña</label><input id="c" name="clave" type="password" required autocomplete="current-password"></div>
+  <div class="campo"><label for="k">Código del doble factor</label><input id="k" name="codigo" class="codigo-2fa" inputmode="numeric" required maxlength="7" autocomplete="one-time-code"></div>
+  <button class="boton primario bloque">Entrar</button>
+</div></form>
+{% endblock %}

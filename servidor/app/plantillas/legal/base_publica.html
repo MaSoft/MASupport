@@ -1,0 +1,16 @@
+{% from "_macros.html" import icono %}<!DOCTYPE html>
+<html lang="es" data-tema="{{ 'oscuro' if request and request.cookies.get('mas_tema') == 'oscuro' else 'claro' }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block titulo %}Información legal{% endblock %} · {{ tenant.nombre }}</title>
+<link rel="icon" href="{{ estatico('favicon.svg') }}" type="image/svg+xml">
+<link rel="stylesheet" href="{{ estatico('masupport.css') }}">
+<link rel="stylesheet" href="/marca.css?v={{ tenant.color|replace('#', '') }}">
+</head>
+<body>
+<header class="portal-cab"><div class="dentro"><a class="nombre enlace-blanco-sin" href="/login">{{ tenant.nombre }}</a><span class="espacio"></span><a class="enlace-blanco-sin" href="/login">Iniciar sesión</a></div></header>
+<main class="portal-cuerpo">{% block contenido %}{% endblock %}</main>
+<footer class="pie"><a href="/legal/aviso">Aviso legal</a> · <a href="/legal/privacidad">Privacidad</a> · <a href="/legal/cookies">Cookies</a></footer>
+</body>
+</html>

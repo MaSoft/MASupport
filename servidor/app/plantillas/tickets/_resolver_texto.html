@@ -1,0 +1,7 @@
+{% from "_macros.html" import icono %}
+<div id="resolver-texto">
+  {% if error %}<div class="alerta aviso">{{ icono("aviso") }}<div>{{ error }}</div></div>{% endif %}
+  {% if ia %}<div class="etiqueta-ia">{{ icono("chispa", "p") }} Preparado por la IA: revísalo antes de enviar</div><input type="hidden" name="ia" value="1">{% endif %}
+  <div class="campo mt-p"><label for="r-texto">Texto para {{ V.el_cliente }}</label>
+    <textarea id="r-texto" name="texto" rows="8" maxlength="6000" placeholder="Qué pasaba y qué se ha hecho para solucionarlo">{{ texto }}</textarea></div>
+</div>

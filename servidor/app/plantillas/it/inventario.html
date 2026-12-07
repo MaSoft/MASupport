@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, paginacion, vacio %}
+{% block titulo %}Inventario{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina">
+  <div><h1>Inventario</h1><div class="sub">{{ total }} {{ "equipo" if total == 1 else "equipos" }}{% if titulo_nodo %} · {{ titulo_nodo }}{% elif f.empresa %} de {{ f.empresa.nombre }}{% endif %}{% if f.q %} con «{{ f.q }}»{% endif %}</div></div>
+  <div class="fila">
+    <button class="boton boton-filtros-movil" data-alternar="filtros" data-clase="abierto" type="button">{{ icono("filtro", "p") }} Filtros</button>
+    {% if es_it and total and gestiona %}<a class="boton" href="{{ url_etiquetas }}" target="_blank" rel="noopener" title="Etiquetas adhesivas con QR de los {{ total }} equipos de esta vista">{{ icono("qr", "p") }} Etiquetas</a>{% endif %}
+    {% if gestiona %}<a class="boton" href="/inventario/plantillas">{{ icono("check", "p") }} Plantillas de configuración</a>
+    <a class="boton primario" href="/inventario/nuevo{% if f.empresa %}?empresa={{ f.empresa.id }}{% elif f.nodo and not f.nodo.startswith('s:') %}?empresa={{ f.nodo.split(':')[2] }}{% endif %}">{{ icono("mas", "p") }} Nuevo equipo</a>{% endif %}
+  </div>
+</div>
+<div class="con-filtros{{ ' con-arbol' if es_it }}">
+  <form id="filtros" class="filtros" method="get" action="/inventario" data-auto>
+    <div class="cab-filtros"><span>Filtros</span><a class="peq" href="/inventario">Quitar</a></div>
+    <div class="opciones"><input type="search" name="q" value="{{ f.q }}" placeholder="Serie, modelo, persona…" aria-label="Buscar en el inventario"></div>
+    {% if es_it %}
+    {#- IT interno (0.23.0): Sede → Departamento → Empleado, con el número de equipos de cada rama. #}
+    <details open class="arbol-inv" id="arbol-inv"><summary>{{ "Sedes y departamentos" if con_sedes else V.empresas }}
+      <span class="acciones-arbol"><button type="button" class="boton-icono pequeno" data-arbol-todo="abrir" data-arbol="arbol-inv" title="Desplegar todo" aria-label="Desplegar todo">{{ icono("abajo", "p") }}</button><button type="button" class="boton-icono pequeno" data-arbol-todo="cerrar" data-arbol="arbol-inv" title="Plegar todo" aria-label="Plegar todo">{{ icono("arriba", "p") }}</button></span></summary>
+      <div class="opciones">
+        {% if arbol|length > 0 %}<input type="search" class="buscar-arbol" data-arbol-buscar="arbol-inv" placeholder="Buscar sede, departamento o persona…" aria-label="Buscar en el árbol">{% endif %}
+        <label><input type="radio" name="nodo" value="" {{ "checked" if not f.nodo }}> Toda la organización</label>
+        {% for r in arbol %}{% set raiz = con_sedes or arbol|length > 1 %}
+        {% if raiz %}<details class="rama" {{ "open" if f.nodo.startswith("s:" ~ r.id) or f.nodo.startswith("d:" ~ r.id) or f.nodo.startswith("p:" ~ r.id) or arbol|length == 1 }}>
+          <summary><label><input type="radio" name="nodo" value="s:{{ r.id }}" {{ "checked" if f.nodo == "s:" ~ r.id }}> <span class="nombre-arbol">{{ r.nombre }}</span></label><span class="cuenta">{{ r.total }}</span></summary>{% endif %}
+          {% for d in r.deps %}{% set nd = "d:" ~ r.id ~ ":" ~ d.id %}
+          <details class="rama" {{ "open" if f.nodo == nd or f.nodo.startswith("p:" ~ r.id ~ ":" ~ d.id ~ ":") }}>
+            <summary><label><input type="radio" name="nodo" value="{{ nd }}" {{ "checked" if f.nodo == nd }}> <span class="nombre-arbol">{{ d.nombre }}</span></label><span class="cuenta">{{ d.total }}</span></summary>
+            {% for p in d.personas %}{% set np = "p:" ~ r.id ~ ":" ~ d.id ~ ":" ~ p.id %}
+            <label class="hoja"><input type="radio" name="nodo" value="{{ np }}" {{ "checked" if f.nodo == np }}> <span class="nombre-arbol{{ ' mudo' if p.id == 'sin' }}">{{ p.nombre }}</span><span class="cuenta">{{ p.total }}</span></label>
+            {% endfor %}
+          </details>
+          {% endfor %}
+        {% if raiz %}</details>{% endif %}
+        {% else %}<span class="mudo peq">Aún no hay equipos.</span>{% endfor %}
+      </div></details>
+    {% else %}
+    <details open><summary>{{ V.col_cliente }}</summary><div class="opciones">
+      <label><input type="radio" name="empresa" value="" {{ "checked" if not f.empresa }}> Todos</label>
+      {% for e in empresas %}<label><input type="radio" name="empresa" value="{{ e.id }}" {{ "checked" if f.empresa and f.empresa.id == e.id }}> <span class="linea">{{ e.nombre }}</span></label>{% endfor %}
+    </div></details>
+    {% endif %}
+    <details {{ "open" if f.estado }}><summary>Estado</summary><div class="opciones">
+      <label><input type="radio" name="estado" value="" {{ "checked" if not f.estado }}> Todos menos retirados</label>
+      {% for k, v in ESTADOS_EQ.items() %}<label><input type="radio" name="estado" value="{{ k }}" {{ "checked" if f.estado == k }}> {{ v }}<span class="cuenta">{{ cuenta.get(k, 0) }}</span></label>{% endfor %}
+    </div></details>
+    {% if es_it %}<details {{ "open" if f.aviso }}><summary>Ciclo de vida</summary><div class="opciones">
+      <label><input type="radio" name="aviso" value="" {{ "checked" if not f.aviso }}> Todos</label>
+      {% for k, v in AVISOS_INV.items() %}<label><input type="radio" name="aviso" value="{{ k }}" {{ "checked" if f.aviso == k }}> {{ v }}</label>{% endfor %}
+    </div></details>{% endif %}
+    <details {{ "open" if f.tipo }}><summary>Tipo</summary><div class="opciones">
+      <label><input type="radio" name="tipo" value="" {{ "checked" if not f.tipo }}> Todos</label>
+      {% for k, v in TIPOS.items() %}<label><input type="radio" name="tipo" value="{{ k }}" {{ "checked" if f.tipo == k }}> {{ v }}</label>{% endfor %}
+    </div></details>
+  </form>
+  <section class="tarjeta">
+    {% if lista %}
+    <div class="tabla-contenedor"><table class="tabla">
+      <thead><tr><th>Equipo</th><th class="ocultar-movil">{{ "Sede y " ~ V.empresa_m if con_sedes else V.col_cliente }}</th><th class="ocultar-movil">Persona</th><th>Estado</th></tr></thead>
+      <tbody>{% for e in lista %}{% set c = contactos.get(e.contacto_id) %}
+        <tr class="clic" data-href="/equipos/{{ e.id }}">
+          <td class="max"><a class="partir" href="/equipos/{{ e.id }}">{{ TIPOS.get(e.tipo, e.tipo) }} {{ e.marca }} {{ e.modelo }}</a>
+            <div class="mudo peq partir">{{ ("S/N " ~ e.numero_serie) if e.numero_serie else "Sin nº de serie" }}{% if e.etiqueta %} · {{ e.etiqueta }}{% endif %}{% if e.nombre %} · {{ e.nombre }}{% endif %}</div></td>
+          <td class="ocultar-movil">{% if con_sedes %}<div class="partir">{{ nombres_sede.get(e.sede_id, "Sin sede") }}</div><div class="mudo peq partir">{{ nombres_empresa.get(e.empresa_id, "—") }}</div>{% else %}<span class="linea">{{ nombres_empresa.get(e.empresa_id, "—") }}</span>{% endif %}</td>
+          <td class="ocultar-movil"><span class="linea">{% if c %}{{ "Contacto suprimido" if c.bloqueado_en else c.nombre }}{% else %}—{% endif %}</span></td>
+          <td data-valor="{{ e.estado }}"><span class="chip eq-{{ e.estado }}">{{ ESTADOS_EQ[e.estado] }}</span></td>
+        </tr>{% endfor %}</tbody>
+    </table></div>
+    {{ paginacion(pagina, total, por_pagina, url) }}
+    {% else %}{{ vacio("No hay equipos con estos filtros", "monitor") }}{% endif %}
+  </section>
+</div>
+{% endblock %}

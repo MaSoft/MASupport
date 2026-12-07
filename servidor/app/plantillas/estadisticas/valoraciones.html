@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, vacio %}
+{% block titulo %}Valoraciones{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina">
+  <div class="crece"><div class="migas"><a href="/estadisticas?desde={{ d.isoformat() }}&hasta={{ h.isoformat() }}">Estadísticas</a> · Valoraciones</div>
+    <h1>Valoraciones{% if u %} de {{ u.nombre }}{% elif emp %} de {{ emp.nombre }}{% endif %}</h1>
+    <div class="sub">Del {{ d.strftime("%d/%m/%Y") }} al {{ h.strftime("%d/%m/%Y") }} · {{ lista|length }} {{ "valoración" if lista|length == 1 else "valoraciones" }}{% if media %} · media {{ media }} / 5{% endif %}</div></div>
+</div>
+{% set accion = "/estadisticas/valoraciones" %}
+<form class="fila mb" method="get" action="{{ accion }}">
+  {% for nombre, a, b in atajos %}<a class="boton p {{ 'primario' if a == d and b == h }}" href="{{ accion }}?desde={{ a.isoformat() }}&hasta={{ b.isoformat() }}{{ extra }}">{{ nombre }}</a>{% endfor %}
+  <span class="crece"></span>
+  {% if u %}<input type="hidden" name="tecnico" value="{{ u.id }}">{% endif %}{% if emp %}<input type="hidden" name="empresa" value="{{ emp.id }}">{% endif %}
+  <label class="fila nowrap peq">Desde <input type="date" name="desde" value="{{ d.isoformat() }}"></label>
+  <label class="fila nowrap peq">Hasta <input type="date" name="hasta" value="{{ h.isoformat() }}"></label>
+  <button class="boton">Ver</button>
+</form>
+{% if por_tecnico %}
+<section class="tarjeta mb"><div class="cab"><h3>Por técnico</h3></div><div class="cuerpo sin"><div class="tabla-contenedor"><table class="tabla">
+  <thead><tr><th>Técnico</th><th class="num">Media</th><th class="num">Valoraciones</th><th class="num">1-2 ★</th></tr></thead>
+  <tbody>{% for uid, nombre, m, n, malas in por_tecnico %}<tr>{% set url = "/estadisticas/valoraciones?desde=" ~ d.isoformat() ~ "&hasta=" ~ h.isoformat() ~ "&tecnico=" ~ uid %}
+    <td>{% if uid %}<a href="{{ url }}">{{ nombre }}</a>{% else %}{{ nombre }}{% endif %}</td><td class="num">{{ m }}</td><td class="num">{{ n }}</td>
+    <td class="num">{% if malas %}<span class="chip vencido">{{ malas }}</span>{% else %}0{% endif %}</td></tr>{% endfor %}</tbody>
+</table></div></div></section>
+{% endif %}
+<section class="tarjeta"><div class="cuerpo sin">
+  {% if lista %}<div class="tabla-contenedor"><table class="tabla">
+    <thead><tr><th>Fecha</th><th class="num">Nº</th><th>Asunto y comentario</th><th class="ocultar-movil ocultar-1100">{{ V.col_cliente }}</th><th class="ocultar-movil">Técnico</th><th class="num">Valoración</th></tr></thead>
+    <tbody>{% for t in lista %}{% set fin = t.resuelto_en or t.cerrado_en %}<tr class="clic" data-href="/tickets/{{ t.numero }}">
+      <td class="nowrap" data-valor="{{ fin.isoformat() if fin else '' }}">{{ fin|fecha(request) }}</td>
+      <td class="num nowrap"><a href="/tickets/{{ t.numero }}">{{ t.codigo }}</a></td>
+      <td class="col-asunto"><div class="partir">{{ t.asunto }}</div>{% if t.satisfaccion_comentario %}<div class="mudo peq texto-largo">«{{ t.satisfaccion_comentario }}»</div>{% endif %}</td>
+      <td class="ocultar-movil ocultar-1100 partir">{{ empresas.get(t.empresa_id, "—") }}</td>
+      <td class="ocultar-movil partir">{{ personas.get(t.asignado_id, "Sin asignar") }}</td>
+      <td class="num nowrap {{ 'texto-peligro' if t.satisfaccion <= 2 }}" data-valor="{{ t.satisfaccion }}">{{ "★" * t.satisfaccion }}{{ "☆" * (5 - t.satisfaccion) }}</td></tr>{% endfor %}</tbody>
+  </table></div>{% else %}{{ vacio("Sin valoraciones en el periodo", "estrella") }}{% endif %}
+</div></section>
+{% endblock %}

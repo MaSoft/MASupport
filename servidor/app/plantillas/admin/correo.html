@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, vacio %}
+{% block titulo %}Correo y Microsoft 365{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><h1>Correo y Microsoft 365</h1><div class="sub">El correo de soporte (crea tickets y envía las respuestas) y la cuenta de Microsoft 365 de la empresa</div></div></div>
+{% include "admin/_nav.html" %}
+
+<section class="tarjeta" id="microsoft"><div class="cab"><div class="crece"><h2>{{ icono("escudo", "p") }} Cuenta de Microsoft 365 de la empresa</h2>
+  <div class="mudo peq">Una aplicación de Entra ID para «Entrar con Microsoft» y para los buzones de Microsoft 365 (no hace falta escribirla dos veces)</div></div>
+  {% if c and c.client_id %}<span class="chip ok">Configurada</span>{% else %}<span class="chip gris">Sin configurar</span>{% endif %}</div>
+<div class="cuerpo rejilla d2">
+  <form method="post" action="/admin/microsoft"><input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="campo"><label for="m-t">Id. del inquilino (Directory ID)</label><input id="m-t" name="entra_tenant_id" value="{{ c.entra_tenant_id if c else '' }}" required autocomplete="off"></div>
+    <div class="campo"><label for="m-c">Id. de la aplicación (Client ID)</label><input id="m-c" name="client_id" value="{{ c.client_id if c else '' }}" required autocomplete="off"></div>
+    <div class="campo"><label for="m-s">Secreto</label><input id="m-s" name="secreto" type="password" autocomplete="new-password" placeholder="{{ 'Guardado: déjalo vacío para no cambiarlo' if c else '' }}"><span class="ayuda">Se guarda cifrado.</span></div>
+    <label class="casilla"><input type="checkbox" name="activo" value="1" {{ "checked" if c and c.activo }}><span>Mostrar «Entrar con Microsoft» en el inicio de sesión</span></label>
+    <div class="acciones"><button class="boton primario">Guardar la cuenta</button></div>
+  </form>
+  <div>
+    <h3>Cómo prepararla en Entra ID</h3>
+    <ol class="peq">
+      <li>«Registros de aplicaciones» › Nuevo registro. Tipos de cuenta: <em>cualquier directorio organizativo</em> si también entran {{ "subcontratas" if es_it else "clientes" }} con Microsoft 365; si no, solo tu organización.</li>
+      <li>URI de redirección (Web): <code>{{ redirect }}</code>{% if redirect_usuarios %} y también la del dominio de usuarios: <code>{{ redirect_usuarios }}</code>{% endif %}</li>
+      <li>«Certificados y secretos» › nuevo secreto, y cópialo aquí.</li>
+      <li>Para un buzón de soporte de Microsoft 365: <strong>no</strong> concedas permisos de correo en Entra ID (valdrían para todos los buzones); asigna «Application Mail.ReadWrite» y «Application Mail.Send» solo para ese buzón con RBAC para aplicaciones de Exchange Online (pasos en el manual del administrador).</li>
+    </ol>
+    <div class="alerta info">{{ icono("info") }}<div>El personal de tu inquilino entra con su cuenta{{ " (también los empleados con acceso al portal)" if es_it }}. {{ "Las subcontratas" if es_it else "Clientes y externos" }} tienen que <strong>vincular</strong> antes su cuenta desde su perfil. El doble factor de MASupport se sigue pidiendo si está activado.</div></div>
+  </div>
+</div></section>
+{% if es_it %}{% set org = (tenant.ajustes or {}).get("m365_org", {}) %}
+<section class="tarjeta" id="organizacion"><div class="cab"><div class="crece"><h2>{{ icono("empresa", "p") }} Empleados y equipos desde Microsoft 365</h2>
+  <div class="mudo peq">Con la misma cuenta de arriba, solo lectura: empleados y departamentos de Entra ID, y equipos de Intune</div></div></div>
+<div class="cuerpo rejilla d2">
+  <div>
+    <div class="fila">
+      <form method="post" action="/admin/organizacion/empleados"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton p primario" {{ "disabled" if not (c and c.client_id) }}>{{ icono("descargar", "p") }} Importar empleados</button></form>
+      <form method="post" action="/admin/organizacion/equipos"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton p" {{ "disabled" if not (c and c.client_id) }}>{{ icono("monitor", "p") }} Importar equipos de Intune</button></form>
+      <form method="post" action="/cuentas/importar"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton p" {{ "disabled" if not (c and c.client_id) }}>{{ icono("usuarios", "p") }} Importar cuentas de Microsoft 365</button></form>
+    </div>
+    {% for clave, nombre in (("empleados", "Empleados"), ("equipos", "Equipos"), ("cuentas", "Cuentas")) %}{% if org.get(clave) %}
+    <p class="mudo peq mt-p">{{ nombre }}: {{ org[clave].resultado }} ({{ org[clave].en[:10]|replace("-", "/") }})</p>{% endif %}{% endfor %}
+  </div>
+  <ul class="peq">
+    <li>En la misma aplicación de Entra ID, «Permisos de API» › Microsoft Graph › <strong>permisos de aplicación</strong>: <strong>User.Read.All</strong> (empleados) y, si usáis Intune, <strong>DeviceManagementManagedDevices.Read.All</strong>; después «Conceder consentimiento de administrador».</li>
+    <li>Cada empleado entra en su <strong>departamento</strong> de Entra ID (se crea si no existe){% if sedes_activas %} y el departamento en la sede de su «Ubicación de la oficina» si coincide con una sede{% endif %}. Las cuentas desactivadas no se crean; nadie se borra.</li>
+    <li>Los equipos van al departamento de quien los usa; si no se sabe, a «Sin departamento». No se duplican.</li>
+    <li><strong>Cuentas de Microsoft 365</strong> (en <a href="/cuentas">Cuentas</a>), con sus licencias: con <strong>User.Read.All</strong> basta. Opcional: <strong>LicenseAssignment.Read.All</strong> para ver el nombre de cada licencia y <strong>AuditLog.Read.All</strong> para el doble factor y el último acceso (este último solo con Entra ID P1 o P2). Lo que Microsoft no deje leer se omite y se avisa. Nunca se lee ninguna contraseña.</li>
+    <li>No se envía ningún correo. Para que un empleado use el portal, dale acceso desde su ficha.</li>
+  </ul>
+</div></section>
+{% endif %}
+
+<div class="fila entre mt"><h2>Buzones de correo</h2></div>
+<div class="col">
+  {% for b in lista %}{% set cb = configs[b.id] %}
+    <section class="tarjeta"><div class="cab"><div class="crece"><h3>{{ icono("correo", "p") }} {{ b.nombre }}</h3>
+      <div class="mudo peq">{{ b.direccion }} · {% if b.tipo == "m365" %}Microsoft 365{{ " (cuenta de la empresa)" if cb.get("usar_cuenta_empresa") else " (otra cuenta)" }}{% else %}IMAP / SMTP{% endif %}
+        {% if b.activo %} · lee{% endif %}{% if b.para_envio %} · envía{% endif %}{% if b.ultima_lectura %} · leído {{ b.ultima_lectura|hace }}{% endif %}</div></div>
+      {% if not b.activo %}<span class="chip gris">Parado</span>{% elif b.ultimo_error %}<span class="chip vencido">Error</span>{% else %}<span class="chip ok">Activo</span>{% endif %}
+      <form method="post" action="/admin/correo/{{ b.id }}/probar"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton p">Probar</button></form></div>
+      <div class="cuerpo">
+        {% if b.ultimo_error %}<div class="alerta peligro">{{ b.ultimo_error }}</div>{% endif %}
+        <details><summary class="enlace-boton">Cambiar</summary>{% set b_actual = b %}{% set c_buzon = cb %}{% include "admin/_buzon_form.html" %}</details>
+      </div></section>
+  {% else %}
+    <section class="tarjeta">{{ vacio("Sin buzones. Añade el de soporte (p. ej. soporte@tuempresa.es).", "correo") }}</section>
+  {% endfor %}
+  <section class="tarjeta"><div class="cab"><h3>{{ icono("mas", "p") }} Nuevo buzón</h3></div><div class="cuerpo">{% set b_actual = None %}{% set c_buzon = {} %}{% include "admin/_buzon_form.html" %}</div></section>
+</div>
+{% endblock %}

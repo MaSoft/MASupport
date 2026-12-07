@@ -1,0 +1,11 @@
+{% extends base %}
+{% block titulo %}Vincular móvil{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><div class="migas"><a href="/perfil">Mi perfil</a></div><h1>Vincular un móvil</h1></div></div>
+<div class="tarjeta"><div class="cuerpo centro">
+  <p>Abre <strong>MASupport</strong> en el móvil, pulsa <em>Vincular con QR</em> y escanea este código.</p>
+  <p><img src="{{ qr }}" alt="Código QR de vinculación" width="260" height="260"></p>
+  <p class="mudo peq">Vale 10 minutos y una sola vez. No lo compartas: da acceso a tu cuenta.</p>
+  <a class="boton" href="/perfil">Hecho</a>
+</div></div>
+{% endblock %}

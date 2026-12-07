@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono %}
+{% block titulo %}Nuevo pedido{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><div class="migas"><a href="/pedidos">Pedidos</a>{% if t %} · <a href="/tickets/{{ t.numero }}">Ticket {{ t.codigo }}</a>{% endif %}{% if a %} · <a href="/asistencias/{{ a.numero }}">Asistencia {{ a.numero }}</a>{% endif %}</div>
+  <h1>Nuevo pedido</h1><div class="sub">Se envía a administración para que pida presupuesto {{ "y la aprobación del responsable" if es_it else "al cliente" }}. Sin importes: solo qué hace falta.</div></div></div>
+{% if not empresa %}
+<form class="tarjeta" method="get" action="/pedidos/nuevo"><div class="cab"><h2>{{ "¿Para qué departamento?" if es_it else "¿Para qué cliente?" }}</h2></div><div class="cuerpo">
+  <div class="campo"><label for="pn-emp">{{ V.col_cliente }}</label><select id="pn-emp" name="empresa" required><option value="">— Elige —</option>{% for x in empresas %}<option value="{{ x.id }}">{{ x.nombre }}</option>{% endfor %}</select></div>
+  <input type="hidden" name="motivo" value="{{ motivo }}">
+  <div class="acciones"><button class="boton primario">Seguir</button></div>
+</div></form>
+{% else %}
+<form class="tarjeta" method="post" action="/pedidos/nuevo"><div class="cab"><h2>{{ empresa.nombre }}</h2></div><div class="cuerpo">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="empresa_id" value="{{ empresa.id }}">
+  {% if t %}<input type="hidden" name="ticket" value="{{ t.numero }}">{% endif %}{% if a %}<input type="hidden" name="asistencia" value="{{ a.numero }}">{% endif %}
+  <div class="campos">
+    <div class="campo"><label for="pn-mot">Motivo</label><select id="pn-mot" name="motivo">{% for k, v in MOTIVOS.items() %}<option value="{{ k }}" {{ "selected" if motivo == k }}>{{ v }}</option>{% endfor %}</select></div>
+    <div class="campo"><label for="pn-per">Para</label><select id="pn-per" name="contacto_id"><option value="">— Nadie en concreto —</option>{% for c in contactos %}<option value="{{ c.id }}" {{ "selected" if contacto_ticket == c.id }}>{{ c.nombre }}</option>{% endfor %}</select></div>
+  </div>
+  <h3 class="mt">Qué hace falta</h3>
+  {% set lineas = [] %}{% include "it/_lineas.html" %}
+  <div class="campo mt"><label for="pn-desc">Explicación para administración</label><textarea id="pn-desc" name="descripcion_general" rows="3" maxlength="4000" placeholder="Para qué es, urgencia, preferencias de marca…"></textarea></div>
+  {% if a %}<div class="alerta info">{{ icono("info") }}<div>La asistencia {{ a.numero }} quedará «esperando material» hasta que llegue.</div></div>{% endif %}
+  <div class="acciones"><a class="boton" href="{{ ('/tickets/' ~ t.numero) if t else '/pedidos' }}">Cancelar</a><button class="boton primario">{{ icono("enviar", "p") }} Enviar a administración</button></div>
+</div></form>
+{% endif %}
+{% endblock %}

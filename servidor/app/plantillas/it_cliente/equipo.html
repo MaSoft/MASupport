@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, estado, vacio %}
+{% block titulo %}{{ TIPOS.get(e.tipo, e.tipo) }} {{ e.modelo }}{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina">
+  <div class="crece">
+    <div class="migas"><a href="/it-cliente/inventario">Inventario</a> · {{ empresa.nombre if empresa else "" }}</div>
+    <h1>{{ TIPOS.get(e.tipo, e.tipo) }} {{ e.marca }} {{ e.modelo }}</h1>
+    <div class="fila mt-p"><span class="chip eq-{{ e.estado }}">{{ ESTADOS_EQ[e.estado] }}</span>
+      {% if e.numero_serie %}<span class="mudo">S/N {{ e.numero_serie }}</span>{% endif %}
+      {% if e.etiqueta %}<span class="chip gris">{{ e.etiqueta }}</span>{% endif %}</div>
+  </div>
+  <div class="fila"><span class="chip it">{{ icono("candado", "p") }} Solo consulta</span></div>
+</div>
+
+<div class="rejilla lateral-der">
+  <div class="col">
+    <section class="tarjeta"><div class="cab"><h2>Datos</h2></div><div class="cuerpo">
+      <dl class="dl">
+        <dt>Tipo</dt><dd>{{ TIPOS.get(e.tipo, e.tipo) }}</dd>
+        <dt>Marca y modelo</dt><dd>{{ (e.marca ~ " " ~ e.modelo).strip() or "—" }}</dd>
+        <dt>Nº de serie</dt><dd>{{ e.numero_serie or "—" }}</dd>
+        <dt>Etiqueta</dt><dd>{{ e.etiqueta or "—" }}</dd>
+        <dt>Nombre en la red</dt><dd>{{ e.nombre or "—" }}</dd>
+        <dt>Lo usa</dt><dd>{% if contacto %}{{ "Contacto suprimido" if contacto.bloqueado_en else contacto.nombre }}{% else %}—{% endif %}</dd>
+        <dt>Ubicación</dt><dd>{{ e.ubicacion or "—" }}</dd>
+        <dt>Proveedor</dt><dd>{{ e.proveedor or "—" }}</dd>
+        <dt>Compra</dt><dd>{{ e.fecha_compra.strftime("%d/%m/%Y") if e.fecha_compra else "—" }}</dd>
+        <dt>Garantía</dt><dd>{{ e.garantia_hasta.strftime("%d/%m/%Y") if e.garantia_hasta else "—" }}</dd>
+        {% if e.notas %}<dt>Notas</dt><dd class="pre">{{ e.notas }}</dd>{% endif %}
+      </dl>
+    </div></section>
+
+    {% if e.intune %}{% set iv = e.intune %}
+    <section class="tarjeta"><div class="cab"><h2>{{ icono("monitor", "p") }} Intune</h2>{% if iv.ultima_sincronizacion %}<span class="mudo peq">Sincronizado con Intune: {{ iv.ultima_sincronizacion[:10] }}</span>{% endif %}</div><div class="cuerpo"><dl class="dl">
+      <dt>Sistema</dt><dd>{{ iv.so or "—" }} {{ iv.version }}</dd>
+      <dt>Cumplimiento</dt><dd>{% if iv.cumplimiento == "compliant" %}<span class="chip ok">Cumple</span>{% elif iv.cumplimiento in ("noncompliant", "error", "conflict") %}<span class="chip vencido">No cumple ({{ iv.cumplimiento }})</span>{% else %}<span class="chip gris">{{ iv.cumplimiento or "Desconocido" }}</span>{% endif %}</dd>
+      <dt>Disco cifrado</dt><dd>{{ "Sí" if iv.cifrado else "No" }}</dd>
+      <dt>Propiedad</dt><dd>{{ {"company": "Empresa", "personal": "Personal"}.get(iv.propietario, "Desconocida") }}</dd>
+      {% if iv.usuario %}<dt>Usuario en Intune</dt><dd>{{ iv.usuario }}</dd>{% endif %}
+    </dl></div></section>
+    {% endif %}
+
+    <section class="tarjeta"><div class="cab"><h2>Configuración</h2></div><div class="cuerpo sin">
+      {% if confs %}<ul class="lista-simple">{% for c in confs %}{% set hechos = c.pasos|selectattr("hecho")|list|length %}
+        <li><div class="crece"><div class="linea">{{ c.nombre }}</div><div class="mudo peq">{{ c.iniciada|fecha(request) }}</div></div>
+          {% if c.estado == "terminada" %}<span class="chip ok">Terminada {{ c.terminada_en|fecha(request) }}</span>{% else %}<span class="chip a-en_curso">{{ hechos }} de {{ c.pasos|length }} pasos</span>{% endif %}</li>{% endfor %}</ul>
+      {% else %}<div class="vacio peq">Ninguna</div>{% endif %}
+    </div></section>
+  </div>
+
+  <aside class="col">
+    <section class="tarjeta"><div class="cab"><h3>Tickets de este equipo</h3></div><div class="cuerpo sin">
+      {% if tickets %}<ul class="lista-simple">{% for t in tickets %}<li><a class="crece linea" href="/it-cliente/tickets/{{ t.numero }}">{{ t.codigo }} · {{ t.asunto }}</a>{{ estado(t.estado) }}</li>{% endfor %}</ul>
+      {% else %}<div class="vacio peq">Ninguno</div>{% endif %}
+    </div></section>
+  </aside>
+</div>
+{% endblock %}

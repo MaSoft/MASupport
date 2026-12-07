@@ -1,0 +1,6 @@
+{% set r = request.url.path %}
+<nav class="pestanas" aria-label="Administración">
+  {% for url, nombre in [("/admin", "Resumen"), ("/admin/usuarios", "Equipo"), ("/admin/grupos", "Grupos"), ("/admin/sla", "Plazos"), ("/admin/correo", "Correo y Microsoft 365"), ("/admin/respuestas", "Respuestas"), ("/admin/ajustes", "Ajustes"), ("/admin/doble-factor", "Doble factor"), ("/admin/dominios", "Dominios"), ("/admin/legal", "Datos legales"), ("/admin/datos", "Datos"), ("/admin/auditoria", "Auditoría")] %}
+  <a href="{{ url }}" class="{{ 'activa' if r == url or (url == '/admin/datos' and r.startswith('/admin/datos')) }}">{{ nombre }}</a>
+  {% endfor %}
+</nav>

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono %}
+{% block titulo %}Datos legales{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><h1>Datos legales</h1><div class="sub">Aparecen en el aviso legal y la información de privacidad del portal</div></div></div>
+{% include "admin/_nav.html" %}
+<div class="rejilla lateral-der">
+  <form class="tarjeta" method="post" action="/admin/legal"><div class="cuerpo">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    {% for campo, nombre, obligatorio in CAMPOS %}
+    <div class="campo"><label for="l-{{ campo }}">{{ nombre }}{% if obligatorio %} *{% endif %}</label><input id="l-{{ campo }}" name="{{ campo }}" value="{{ d.get(campo, '') }}" maxlength="500" {{ "required" if obligatorio }}
+      {% if campo == "autoridad" %}placeholder="Agencia Española de Protección de Datos (www.aepd.es)"{% endif %}></div>
+    {% endfor %}
+    <div class="campo"><label for="l-extra">Texto adicional de privacidad</label><textarea id="l-extra" name="texto_extra" rows="4">{{ d.get("texto_extra", "") }}</textarea></div>
+    <div class="acciones"><button class="boton primario">Guardar</button></div>
+  </div></form>
+  <section class="tarjeta"><div class="cab"><h3>Para qué sirven</h3></div><div class="cuerpo">
+    <p>La LSSI (art. 10.1) obliga a mostrar el nombre o razón social, el domicilio, el correo, el NIF y, si los hay, los datos registrales.</p>
+    <p>La información de privacidad (RGPD arts. 13 y 14; LOPDGDD art. 11) se genera con estos datos. Tu empresa es la <strong>responsable</strong> de los datos de tus {{ V.clientes_m }} y Masoft actúa como <strong>encargado</strong> (art. 28 RGPD).</p>
+    <div class="alerta aviso">{{ icono("aviso") }}<div>Los textos generados son una base. Revísalos con tu asesor legal.</div></div>
+  </div></section>
+</div>
+{% endblock %}

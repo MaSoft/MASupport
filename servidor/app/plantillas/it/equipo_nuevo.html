@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono %}
+{% block titulo %}Nuevo equipo{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><div class="migas"><a href="/inventario">Inventario</a></div><h1>Nuevo equipo</h1></div></div>
+{% if not empresa %}
+<form class="tarjeta" method="get" action="/inventario/nuevo"><div class="cab"><h2>{{ V.de_que }}</h2></div><div class="cuerpo">
+  <div class="campo"><label for="ne-emp">{{ V.col_cliente }}</label><select id="ne-emp" name="empresa" required><option value="">— Elige —</option>{% for x in empresas %}<option value="{{ x.id }}">{{ x.nombre }}</option>{% endfor %}</select></div>
+  <div class="acciones"><button class="boton primario">Seguir</button></div>
+</div></form>
+{% else %}
+<form class="tarjeta" method="post" action="/inventario/nuevo"><div class="cab"><h2>{{ empresa.nombre }}</h2><a class="peq" href="/inventario/nuevo">{{ V.cambiar_de }}</a></div><div class="cuerpo">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="empresa_id" value="{{ empresa.id }}">
+  {% set e = None %}{% include "it/_campos_equipo.html" %}
+  {% if sedes %}<div class="campo"><label for="ne-sede">Sede</label><select id="ne-sede" name="sede_id"><option value="">La de {{ V.la_empresa }}</option>{% for x in sedes %}<option value="{{ x.id }}" {{ "selected" if sede_vista == x.id and empresa.sede_id != x.id }}>{{ x.nombre }}</option>{% endfor %}</select>
+    <span class="ayuda">Solo si va a estar en otra sede que la de {{ V.la_empresa }}.</span></div>{% endif %}
+  <div class="campo"><label for="ne-estado">Estado</label><select id="ne-estado" name="estado">{% for k, v in ESTADOS_EQ.items() if k != "retirado" %}<option value="{{ k }}" {{ "selected" if k == "en_uso" }}>{{ v }}</option>{% endfor %}</select></div>
+  <div class="acciones"><a class="boton" href="/inventario">Cancelar</a><button class="boton primario">{{ icono("check", "p") }} Dar de alta</button></div>
+</div></form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,7 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Ticket de soporte (blanco) con el detalle rojo de la marca, dentro de la zona segura de 66 dp -->
+    <path android:fillColor="#FFFFFF" android:pathData="M30,38 Q30,34 34,34 L74,34 Q78,34 78,38 L78,46 Q73,47 73,54 Q73,61 78,62 L78,70 Q78,74 74,74 L34,74 Q30,74 30,70 L30,62 Q35,61 35,54 Q35,47 30,46 Z" />
+    <path android:fillColor="#1A3A5C" android:pathData="M60,38 L63,38 L63,43 L60,43 Z M60,48 L63,48 L63,53 L60,53 Z M60,58 L63,58 L63,63 L60,63 Z M60,68 L63,68 L63,70 L60,70 Z" />
+    <path android:fillColor="#E8563F" android:pathData="M40,48 L54,48 L54,52 L40,52 Z M40,56 L50,56 L50,60 L40,60 Z" />
+</vector>

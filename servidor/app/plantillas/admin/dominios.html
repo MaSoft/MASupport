@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, vacio %}
+{% block titulo %}Dominios{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><h1>Dominios</h1><div class="sub">Las direcciones desde las que tu equipo y tus {{ V.clientes_m }} entran en MASupport</div></div></div>
+{% include "admin/_nav.html" %}
+<div class="rejilla lateral-der">
+  <section class="tarjeta">
+    {% if lista %}<ul class="lista-simple">{% for d in lista %}
+      <li class="col-ini"><div class="fila entre">
+        <div class="crece"><strong>{{ d.host }}</strong> <span class="chip {{ 'it' if d.tipo == 'usuarios' else 'gris' }}">{{ "Usuarios" if d.tipo == "usuarios" else "Soporte" }}</span> {% if es_automatico(d.host) %}<span class="chip it">Automática</span>{% endif %} {% if d.principal and d.tipo == "soporte" %}<span class="chip ok">Principal</span>{% endif %} {% if d.verificado %}<span class="chip ok">Verificado</span>{% else %}<span class="chip porvencer">Pendiente</span>{% endif %}</div>
+        {% if not d.verificado %}<form method="post" action="/admin/dominios/{{ d.id }}/comprobar"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton p primario">Comprobar</button></form>{% endif %}
+        {% if d.verificado and not d.principal and d.tipo == "soporte" %}<form method="post" action="/admin/dominios/{{ d.id }}/principal"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton p">Hacer principal</button></form>{% endif %}
+        {% if not es_automatico(d.host) %}<form method="post" action="/admin/dominios/{{ d.id }}/quitar" data-confirmar="Se dejará de poder entrar por {{ d.host }}." data-boton="Quitar"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton p peligro" aria-label="Quitar">{{ icono("x", "p") }}</button></form>{% endif %}
+      </div>
+      {% if not d.verificado %}
+      {% if d.id in solo_cname %}
+      <div class="alerta info mt-p">{{ icono("info") }}<div>En el DNS de tu dominio crea <strong>un solo registro</strong> y pulsa «Comprobar» (ya tienes verificado otro dominio de la misma raíz):
+        <dl class="dl mt-p"><dt>CNAME</dt><dd><code>{{ d.host }}</code> → <code>{{ plataforma }}</code>
+          <div class="mudo peq mt-p">En el panel del proveedor el nombre suele escribirse sin la raíz: <code>{{ d.host.split(".")[0] }}</code>.</div></dd></dl></div></div>
+      {% else %}
+      <div class="alerta info mt-p">{{ icono("info") }}<div>En el DNS de tu dominio crea estos dos registros:
+        <dl class="dl mt-p"><dt>CNAME</dt><dd><code>{{ d.host }}</code> → <code>{{ plataforma }}</code></dd>
+        {% set nombres = nombres_verificacion(d.host) %}
+        <dt>TXT</dt><dd><code>{{ nombres[0] }}</code> con el valor <code>masupport-verificacion={{ d.token_verificacion }}</code>
+          <div class="mudo peq mt-p">Si tu proveedor no admite ese nombre (guion bajo o registro por debajo del CNAME), crea el mismo TXT en <code>{{ nombres[1] }}</code>: vale cualquiera de los dos.</div></dd></dl></div></div>
+      {% endif %}
+      {% endif %}
+      </li>{% endfor %}</ul>
+    {% else %}{{ vacio("Sin dominios", "globo") }}{% endif %}
+  </section>
+  <form class="tarjeta" method="post" action="/admin/dominios"><div class="cab"><h3>Añadir un dominio</h3></div><div class="cuerpo">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="campo"><label for="d-h">Dominio</label><input id="d-h" name="host" required placeholder="soporte.tuempresa.es" maxlength="253"></div>
+    <div class="campo"><label for="d-t">Tipo</label><select id="d-t" name="tipo">
+      <option value="soporte">{{ TIPOS_DOMINIO["soporte"] }}</option>
+      {% if not hay_usuarios %}<option value="usuarios">{{ TIPOS_DOMINIO["usuarios"] }}</option>{% endif %}</select>
+      <span class="ayuda"><strong>Soporte:</strong> por donde entra el equipo (y los {{ V.clientes_m }} si no hay otro). <strong>Usuarios</strong> (opcional, uno): portada propia para que los contactos abran y sigan sus incidencias sin ver el de soporte; el personal que entre por él se redirige al de soporte y los correos a los {{ V.clientes_m }} llevan esta dirección. El IT interino entra por los dos.</span></div>
+    <p class="mudo peq">Tu dirección en {{ plataforma }} funciona siempre y no se quita. Aquí añades dominios tuyos (el nombre lo eliges tú: soporte, ayuda…) con un CNAME hacia {{ plataforma }}. El certificado HTTPS se pide solo cuando el dominio está verificado.</p>
+    <div class="acciones"><button class="boton primario">Añadir</button></div>
+  </div></form>
+</div>
+{% if hay_usuarios %}
+<form class="tarjeta mt" method="post" action="/admin/dominios/portada"><div class="cab"><h3>Portada del dominio de usuarios</h3></div><div class="cuerpo">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="campo"><label for="p-t">Título</label><input id="p-t" name="portada_titulo" maxlength="80" value="{{ a.get('portada_titulo', '') }}" placeholder="Atención al usuario"></div>
+  <div class="campo"><label for="p-x">Texto de bienvenida</label><textarea id="p-x" name="portada_texto" rows="3" maxlength="500" placeholder="Abra sus incidencias, añada información o capturas y siga en todo momento en qué punto están.">{{ a.get('portada_texto', '') }}</textarea>
+    <span class="ayuda">Vacío = el texto de serie. Se ve a la izquierda de la entrada (en el móvil, solo el título).</span></div>
+  <div class="acciones"><button class="boton primario">Guardar</button></div>
+</div></form>
+{% endif %}
+{% endblock %}

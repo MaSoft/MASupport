@@ -1,0 +1,41 @@
+MASupport {VERSION} — Demostración (añadido aparte) — Masoft.es (https://masoft.es)
+=====================================================================================
+
+Esto NO es la instalación de MASupport ni forma parte de ella. La instalación
+(carpeta INSTALL) es limpia y no lleva ningún dato de ejemplo. Este añadido
+sirve para enseñar MASupport funcionando: crea (o recarga) una empresa de
+demostración con su equipo, clientes, tickets, asistencias y diez días de
+actividad, en un MASupport que YA esté instalado.
+
+Tiene que ser de la MISMA versión que lo instalado ({VERSION}).
+
+QUÉ HAY EN ESTA CARPETA
+-----------------------
+  masupport-demo-{VERSION}.tar.gz   Linux: la demo y su script.
+  CARGAR_DEMO_EN_WINDOWS.bat        Windows (MASupport instalado con INSTALAR_EN_WINDOWS.bat).
+  windows\                          Lo que usa el .bat.
+
+CÓMO SE CARGA
+-------------
+Linux (servidor o VPS donde está instalado MASupport):
+    copia masupport-demo-{VERSION}.tar.gz al servidor y:
+    tar xzf masupport-demo-{VERSION}.tar.gz && cd masupport-demo-{VERSION}
+    sudo ./masupport-demo.sh cargar
+
+Windows:
+    doble clic en CARGAR_DEMO_EN_WINDOWS.bat (pide permisos de administrador).
+
+Pregunta, por orden:
+  1. Dominio de los correos de las personas de la demo (pruebaN@dominio).
+     Por defecto example.com, que no existe: no sale ningún correo hacia
+     nadie. Pon el tuyo solo si tienes los buzones prueba0..16.
+  2. La empresa: una de las que ya hay o una NUEVA (nombre, dirección de
+     acceso de una palabra y tipo: multiempresa o IT interno).
+  3. Si se borran también las cuentas de acceso de esa empresa (por defecto NO).
+  4. El nombre de la empresa para confirmar.
+
+Antes de tocar nada hace la copia de seguridad completa. Las contraseñas de
+las cuentas de la demo salen al final: cópialas antes de cerrar.
+
+La demo no se queda instalada: no cambia el programa ni sus actualizaciones.
+Para quitarla, borra esa empresa desde /plataforma.

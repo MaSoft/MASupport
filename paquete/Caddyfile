@@ -1,0 +1,36 @@
+# Proxy HTTPS de MASupport (acceso «publico»). Certificados de Let's Encrypt automáticos para la plataforma y para el
+# dominio de cada empresa de soporte. «on_demand»: el certificado se pide al primer acceso, pero SOLO si MASupport
+# confirma que el dominio está dado de alta y verificado (/_caddy/dominio). Sin esa pregunta, cualquiera podría apuntar
+# dominios aquí y agotar el límite de Let's Encrypt.
+{
+	email {$ACME_EMAIL}
+	on_demand_tls {
+		ask http://masupport-app:8000/_caddy/dominio
+	}
+	servers {
+		protocols h1 h2
+	}
+}
+
+https:// {
+	tls {
+		on_demand
+	}
+	encode zstd gzip
+	request_body {
+		max_size 40MB
+	}
+	# La pregunta de los certificados es solo interna.
+	@interno path /_caddy/*
+	respond @interno 404
+	header {
+		-Server
+	}
+	reverse_proxy masupport-app:8000 {
+		header_up X-Forwarded-Proto https
+	}
+	log {
+		output stdout
+		format console
+	}
+}

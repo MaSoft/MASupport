@@ -1,0 +1,12 @@
+<form method="post" action="/admin/usuarios/{{ u.id }}">
+  <h2>Grupos de {{ u.nombre }}</h2>
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="accion" value="grupos">
+  {% if grupos %}
+  <table class="tabla mt"><thead><tr><th>Grupo</th><th>Miembro</th><th>Supervisa</th></tr></thead><tbody>
+    {% for g in grupos %}<tr><td>{{ g.nombre }}</td>
+      <td><input type="checkbox" name="grupos" value="{{ g.id }}" {{ "checked" if g.id in miembros }} aria-label="Miembro de {{ g.nombre }}"></td>
+      <td><input type="checkbox" name="supervisa" value="{{ g.id }}" {{ "checked" if g.id in miembros and miembros[g.id].supervisa }} aria-label="Supervisa {{ g.nombre }}"></td></tr>{% endfor %}
+  </tbody></table>
+  {% else %}<p class="mudo">No hay grupos. Créalos en <a href="/admin/grupos">Grupos</a>.</p>{% endif %}
+  <div class="acciones mt"><button type="button" class="boton" data-cerrar-dialogo>Cancelar</button><button class="boton primario">Guardar</button></div>
+</form>

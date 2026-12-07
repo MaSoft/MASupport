@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono %}
+{% block titulo %}{{ d.titulo }}{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><div class="migas"><a href="/documentacion">Documentación</a> · {{ TIPOS.get(d.tipo, d.tipo) }}</div><h1>{{ d.titulo }}</h1>
+  <div class="sub">{{ autor.nombre if autor else "Administración" }} · {{ d.creado|fecha(request) }} {{ d.creado|hora(request) }}</div></div>
+  {% if envia %}<div class="fila">
+    <a class="boton" href="/documentacion/{{ d.id }}/registro.csv">{{ icono("descargar", "p") }} Registro (CSV)</a>
+    {% if not d.retirado_en %}<form method="post" action="/documentacion/{{ d.id }}/retirar" data-confirmar="Los destinatarios dejarán de poder abrirlo. El registro de quién lo leyó se conserva." data-boton="Retirar"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton peligro">Retirar</button></form>{% endif %}
+  </div>{% endif %}
+</div>
+{% if d.retirado_en %}<div class="alerta info">{{ icono("info") }}<div>Retirado el {{ d.retirado_en|fecha(request) }} a las {{ d.retirado_en|hora(request) }}.</div></div>{% endif %}
+{% if not d.retirado_en or envia %}
+<section class="tarjeta"><div class="cuerpo">
+  {% if d.texto %}<div class="texto-largo">{{ d.texto }}</div>{% endif %}
+  {% if d.archivo_nombre %}<p class="{{ 'mt' if d.texto }}"><a class="boton" href="/documentacion/{{ d.id }}/archivo">{{ icono("descargar", "p") }} {{ d.archivo_nombre }}</a> <span class="mudo peq">{{ ((d.archivo_tamano / 1024)|round(0)|int ~ " KB") if d.archivo_tamano >= 1024 else (d.archivo_tamano ~ " bytes") }}</span></p>{% endif %}
+</div></section>
+{% endif %}
+{% if dd and not d.retirado_en %}
+<section class="tarjeta mt"><div class="cab"><h3>Tu confirmación</h3></div><div class="cuerpo">
+  {% if dd.leido_en %}<p>{{ icono("check", "p") }} Leído el {{ dd.leido_en|fecha(request) }} a las {{ dd.leido_en|hora(request) }}.</p>
+  {% else %}<form method="post" action="/documentacion/{{ d.id }}/leido"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton primario">{{ icono("check", "p") }} He leído</button></form>{% endif %}
+  {% if d.pide_aceptacion %}
+    {% if dd.respuesta %}<p class="mt">{{ "Aceptado" if dd.respuesta == "acepto" else "No conforme" }} el {{ dd.respuesta_en|fecha(request) }} a las {{ dd.respuesta_en|hora(request) }}.{% if dd.comentario %}<span class="mudo peq texto-largo"> {{ dd.comentario }}</span>{% endif %}</p>
+    {% else %}
+    <form method="post" action="/documentacion/{{ d.id }}/responder" class="mt">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <div class="campo"><label for="d-com">Comentario (obligatorio si no estás conforme)</label><textarea id="d-com" name="comentario" rows="3" maxlength="2000"></textarea></div>
+      <div class="acciones"><button class="boton" name="respuesta" value="no_conforme">No conforme</button><button class="boton primario" name="respuesta" value="acepto">{{ icono("check", "p") }} Acepto / Recibí conforme</button></div>
+    </form>
+    {% endif %}
+  {% endif %}
+</div></section>
+{% endif %}
+{% if envia %}
+<section class="tarjeta mt"><div class="cab"><h3>Registro</h3><span class="mudo peq">{{ registro|length }} {{ "persona" if registro|length == 1 else "personas" }}{% if d.archivo_sha256 %} · huella del archivo {{ d.archivo_sha256[:16] }}…{% endif %}</span></div>
+<div class="tabla-contenedor"><table class="tabla">
+  <thead><tr><th>Persona</th><th>Abierto</th><th>Leído</th>{% if d.pide_aceptacion %}<th>Respuesta</th>{% endif %}</tr></thead>
+  <tbody>{% for x, u in registro %}<tr>
+    <td><div>{{ u.nombre }}</div><div class="mudo peq">{{ NOMBRES_ROL[u.rol] }}</div></td>
+    <td class="nowrap">{% if x.abierto_en %}{{ x.abierto_en|fecha(request) }} {{ x.abierto_en|hora(request) }}{% else %}<span class="mudo">—</span>{% endif %}</td>
+    <td class="nowrap">{% if x.leido_en %}{{ x.leido_en|fecha(request) }} {{ x.leido_en|hora(request) }}{% else %}<span class="chip vencido">Sin leer</span>{% endif %}</td>
+    {% if d.pide_aceptacion %}<td>{% if x.respuesta == "acepto" %}<span class="chip ok">Acepto</span> <span class="mudo peq nowrap">{{ x.respuesta_en|fecha(request) }} {{ x.respuesta_en|hora(request) }}</span>
+      {% elif x.respuesta == "no_conforme" %}<span class="chip vencido">No conforme</span> <span class="mudo peq nowrap">{{ x.respuesta_en|fecha(request) }} {{ x.respuesta_en|hora(request) }}</span><div class="mudo peq texto-largo">{{ x.comentario }}</div>
+      {% else %}<span class="mudo">Pendiente</span>{% endif %}</td>{% endif %}
+  </tr>{% endfor %}</tbody>
+</table></div></section>
+{% endif %}
+{% endblock %}

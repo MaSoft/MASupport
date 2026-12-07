@@ -1,0 +1,16 @@
+{# Tabla de jornadas: js (lista), hm, TIPOS_FICHAJE; anular = mostrar el enlace para pedir anular un fichaje. #}
+{% if js %}
+<div class="tabla-contenedor"><table class="tabla">
+  <thead><tr><th>Día</th><th>Entrada</th><th class="ocultar-movil">Pausas</th><th>Salida</th><th class="num">Trabajado</th><th>Incidencias</th></tr></thead>
+  <tbody>{% for j in js %}<tr>
+    <td class="nowrap">{{ j.dia.strftime("%d/%m/%Y") }}</td>
+    <td>{{ j.entrada|hora(request) if j.entrada else "—" }}</td>
+    <td class="ocultar-movil nowrap">{% for i, f in j.pausas %}{{ i|hora(request) }}–{{ "…" if loop.last and j.pausa_abierta else f|hora(request) }}{{ ", " if not loop.last }}{% else %}—{% endfor %}</td>
+    <td>{% if j.salida %}{{ j.salida|hora(request) }}{% elif j.abierta and "Sin salida registrada" not in j.incidencias %}<span class="chip ok">En curso</span>{% elif j.abierta %}<span class="chip vencido">Sin salida</span>{% else %}—{% endif %}</td>
+    <td class="num" data-valor="{{ j.trabajado_seg }}">{{ hm(j.trabajado_seg) }}</td>
+    <td>{% for x in j.incidencias %}<span class="chip vencido">{{ x }}</span> {% endfor %}
+      <div class="lista-eventos mt-p">{% for e in j.eventos %}<span title="Registrado {{ e.registrado|fecha(request) }} {{ e.registrado|hora(request) }} · {{ e.origen }}{{ ' · ' ~ e.motivo if e.motivo }}">{{ TIPOS_FICHAJE.get(e.tipo, e.tipo) }} {{ e.momento|hora(request) }}{% if e.origen == "correccion" %} (corregido){% endif %}</span>{% endfor %}</div>
+    </td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+{% else %}<div class="cuerpo"><div class="vacio peq">Sin jornadas en este mes</div></div>{% endif %}

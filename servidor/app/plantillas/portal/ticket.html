@@ -1,0 +1,42 @@
+{% extends "portal/base.html" %}
+{% from "_macros.html" import icono, estado, adjuntos_lista, avatar %}
+{% block titulo %}{{ t.codigo }}{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina">
+  <div><div class="migas"><a href="/portal">Mis solicitudes</a> · {{ t.codigo }} · {{ t.creado|fecha(request) }} {{ t.creado|hora(request) }}</div><h1>{{ t.asunto }}</h1><div class="fila mt-p">{{ estado(t.estado) }}</div></div>
+  <div class="fila">
+    {% if t.estado in ("nuevo", "abierto", "pendiente") %}
+      <form method="post" action="/portal/tickets/{{ t.numero }}/cerrar" data-confirmar="¿Ya está solucionado? La solicitud quedará resuelta." data-boton="Sí, está resuelto"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton">{{ icono("check", "p") }} Ya está resuelto</button></form>
+    {% else %}
+      <form method="post" action="/portal/tickets/{{ t.numero }}/reabrir"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton">Reabrir</button></form>
+    {% endif %}
+  </div>
+</div>
+{% if fusionado_en %}<div class="alerta info">{{ icono("info") }}<div>Esta solicitud se ha unido a la <strong>{{ fusionado_en.codigo }}</strong> ({{ fusionado_en.asunto }}): seguimos allí.</div></div>{% endif %}
+{% if t.estado == "pendiente" %}<div class="alerta aviso">{{ icono("info") }}<div>Estamos esperando tu respuesta para seguir{% if t.motivo_espera %}: <strong>{{ t.motivo_espera }}</strong>{% endif %}.</div></div>
+{% elif t.estado == "tercero" %}<div class="alerta info">{{ icono("reloj") }}<div>Estamos esperando a un tercero{% if t.motivo_espera %}: <strong>{{ t.motivo_espera }}</strong>{% endif %}. Te avisaremos en cuanto podamos seguir.</div></div>
+{% elif t.estado == "aparcado" %}<div class="alerta info">{{ icono("reloj") }}<div>Solicitud en pausa: la retomaremos más adelante.</div></div>{% endif %}
+<div class="hilo">
+  {% for m in mensajes %}
+  <article class="mensaje {{ 'cliente' if m.autor_contacto_id else 'agente' }}">
+    <div class="cab-msg">{{ avatar(m.autor_nombre) }}<span class="quien">{{ m.autor_nombre or tenant.nombre }}</span><span class="crece"></span><span class="mudo peq">{{ m.creado|fecha(request) }} {{ m.creado|hora(request) }}</span></div>
+    {% if m.cuerpo_html %}<div class="cuerpo-msg html">{{ m.cuerpo_html|safe }}</div>{% else %}<div class="cuerpo-msg">{{ m.cuerpo }}</div>{% endif %}
+    {% if por_mensaje.get(m.id) %}<div class="adjuntos-msg">{{ adjuntos_lista(por_mensaje[m.id]) }}</div>{% endif %}
+  </article>
+  {% endfor %}
+</div>
+{% set ruta = "/portal/tickets/" ~ t.numero %}{% set portal = true %}
+<div class="mt">{% include "_copias.html" %}</div>
+{% set accion = "/portal/tickets/" ~ t.numero ~ "/reclamar" %}{% include "_reclamacion.html" %}
+{% if partes %}
+<section class="tarjeta mt"><div class="cab"><h3>Partes de trabajo</h3></div><div class="cuerpo sin"><ul class="lista-simple">
+  {% for a in partes %}<li>{{ icono("documento") }}<span class="crece">Asistencia {{ a.numero }} · {{ a.llegada_en|fecha(request) }}</span><a class="boton p" href="/portal/tickets/{{ t.numero }}/parte/{{ a.numero }}">{{ icono("descargar", "p") }} PDF</a></li>{% endfor %}
+</ul></div></section>
+{% endif %}
+<form class="tarjeta mt" method="post" action="/portal/tickets/{{ t.numero }}/responder" enctype="multipart/form-data"><div class="cuerpo">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="campo"><label for="cuerpo">Añadir un mensaje</label><textarea id="cuerpo" name="cuerpo" rows="4" placeholder="Escribe aquí. Puedes pegar capturas con Ctrl+V."></textarea></div>
+  <div class="campo"><label for="r-copia">Poner en copia (opcional)</label><input id="r-copia" name="copia" type="email" multiple maxlength="3000" list="copia-sugerencias" autocomplete="off" placeholder="correo@empresa.com, otro@proveedor.com"></div>
+  <div class="fila entre"><input type="file" name="adjuntos" multiple aria-label="Adjuntos"><button class="boton primario">{{ icono("enviar", "p") }} Enviar</button></div>
+</div></form>
+{% endblock %}

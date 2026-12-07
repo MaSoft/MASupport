@@ -1,0 +1,24 @@
+{% extends base %}
+{% from "_macros.html" import icono %}
+{% block titulo %}Aviso legal{% endblock %}
+{% block contenido %}
+<article class="tarjeta legal"><div class="cuerpo">
+<h1>Aviso legal</h1>
+{% if not completo %}<div class="alerta aviso">{{ icono("aviso") }}<div>La empresa aún no ha completado sus datos legales.</div></div>{% endif %}
+<p>En cumplimiento del artículo 10 de la Ley 34/2002, de servicios de la sociedad de la información y de comercio electrónico, se informa:</p>
+<ul>
+  <li><strong>Titular:</strong> {{ d.get("razon_social") or tenant.nombre }}</li>
+  {% if d.get("nif") %}<li><strong>NIF:</strong> {{ d.nif }}</li>{% endif %}
+  {% if d.get("domicilio") %}<li><strong>Domicilio:</strong> {{ d.domicilio }}</li>{% endif %}
+  {% if d.get("email") %}<li><strong>Correo:</strong> <a href="mailto:{{ d.email }}">{{ d.email }}</a></li>{% endif %}
+  {% if d.get("telefono") %}<li><strong>Teléfono:</strong> {{ d.telefono }}</li>{% endif %}
+  {% if d.get("registro") %}<li><strong>Datos registrales:</strong> {{ d.registro }}</li>{% endif %}
+</ul>
+<h2>Objeto</h2>
+<p>Este sitio es el centro de soporte técnico de {{ d.get("razon_social") or tenant.nombre }}: permite a sus {{ V.clientes_m }} abrir y seguir incidencias y a su equipo atenderlas.</p>
+<h2>Proveedor tecnológico</h2>
+<p>La plataforma MASupport la presta Masoft.es como proveedor tecnológico y encargado del tratamiento por cuenta del titular (art. 28 del Reglamento (UE) 2016/679).</p>
+<h2>Uso del sitio</h2>
+<p>El acceso está reservado a las personas autorizadas. Cada usuario es responsable de custodiar sus credenciales. Se registran los accesos y las acciones relevantes para la seguridad del servicio.</p>
+</div></article>
+{% endblock %}

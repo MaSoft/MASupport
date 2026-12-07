@@ -1,0 +1,21 @@
+{% extends "portal/base.html" %}
+{% from "_macros.html" import icono, estado, vacio %}
+{% block titulo %}Mis solicitudes{% endblock %}
+{% block contenido %}
+<section class="portal-hero">
+  <h1>Hola, {{ sesion.usuario.nombre.split()[0] }}</h1>
+  <p>{% if abiertas %}Tienes {{ abiertas }} {{ "solicitud abierta" if abiertas == 1 else "solicitudes abiertas" }}.{% else %}No tienes solicitudes abiertas.{% endif %}{% if empresa %} · {{ empresa.nombre }}{% endif %}</p>
+  <p class="mt"><a class="boton" href="/portal/nuevo">{{ icono("mas", "p") }} Nueva solicitud</a></p>
+</section>
+<div class="pestanas"><a href="/portal" class="{{ 'activa' if ver != 'cerradas' }}">Abiertas</a><a href="/portal?ver=cerradas" class="{{ 'activa' if ver == 'cerradas' }}">Resueltas y cerradas</a></div>
+<section class="tarjeta">
+  {% if tickets %}
+  <div class="tabla-contenedor"><table class="tabla">
+    <thead><tr><th class="num">Nº</th><th>Asunto</th><th>Estado</th><th class="ocultar-movil">Fecha</th><th class="ocultar-movil">Hora</th></tr></thead>
+    <tbody>{% for t in tickets %}<tr class="clic" data-href="/portal/tickets/{{ t.numero }}">
+      <td class="num nowrap"><a href="/portal/tickets/{{ t.numero }}">{{ t.codigo }}</a></td><td class="max"><span class="asunto linea">{{ t.asunto }}</span></td>
+      <td>{{ estado(t.estado) }}</td><td class="ocultar-movil">{{ t.actualizado|fecha(request) }}</td><td class="ocultar-movil">{{ t.actualizado|hora(request) }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}{{ vacio("No hay solicitudes aquí", "ticket") }}{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% from "_macros.html" import icono %}
+<div class="ia-resultado">
+  {% if error %}
+    <div class="alerta aviso">{{ icono("aviso") }}<div>{{ error }}</div></div>
+  {% elif analisis %}
+    <div class="etiqueta-ia">{{ icono("chispa", "p") }} Análisis sugerido por la IA</div>
+    {% if analisis.resumen %}<h4>Resumen</h4><div class="texto-largo">{{ analisis.resumen }}</div>{% endif %}
+    {% if analisis.causa_probable %}<h4>Causa probable</h4><div class="texto-largo">{{ analisis.causa_probable }}</div>{% endif %}
+    {% if analisis.pasos %}<h4>Pasos</h4><ol>{% for p in analisis.pasos %}<li>{{ p }}</li>{% endfor %}</ol>{% endif %}
+    {% if analisis.preguntas %}<h4>Conviene preguntar al cliente</h4><ul>{% for p in analisis.preguntas %}<li>{{ p }}</li>{% endfor %}</ul>{% endif %}
+    {% if analisis.riesgos %}<h4>Cuidado</h4><div class="texto-largo">{{ analisis.riesgos }}</div>{% endif %}
+    {% if analisis.articulos %}<h4>Artículos que encajan</h4><ul>{% for a in analisis.articulos %}<li><a href="/conocimiento/{{ a.id }}">{{ a.titulo }}</a></li>{% endfor %}</ul>{% endif %}
+  {% elif borrador is defined %}
+    <div class="etiqueta-ia">{{ icono("chispa", "p") }} Borrador sugerido por la IA: revísalo antes de enviar</div>
+    <div class="campo mt-p"><textarea id="ia-borrador" rows="9" aria-label="Borrador de respuesta">{{ borrador }}</textarea></div>
+    <button type="button" class="boton p primario" data-usar-borrador="ia-borrador">{{ icono("check", "p") }} Usar en la respuesta</button>
+  {% elif resumen %}
+    <div class="etiqueta-ia">{{ icono("chispa", "p") }} Resumen sugerido por la IA</div>
+    <div class="texto-largo mt-p">{{ resumen }}</div>
+  {% endif %}
+</div>

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, vacio %}
+{% block titulo %}Mi tiempo{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina">
+  <div><h1>{{ "Tiempo de " ~ persona.nombre if es_otro else "Mi tiempo" }}</h1><div class="sub">{{ titulo }}{% if vista == "dia" and dia == hoy %} · hoy{% endif %}</div></div>
+  <div class="fila">
+    {% if es_gestion(sesion.rol) %}<a class="boton" href="/tiempo/equipo?vista={{ vista }}&dia={{ dia.isoformat() }}{% if vista == 'fechas' %}&desde={{ desde.isoformat() }}&hasta={{ hasta.isoformat() }}{% endif %}">{{ icono("usuarios", "p") }} Equipo</a>{% endif %}
+  </div>
+</div>
+{% set base = "/tiempo" %}{% include "tiempo/_periodo.html" %}
+<div class="kpis">
+  <div class="kpi"><div class="etiqueta">Registrado{{ "" if vista == "dia" else " en el periodo" }}</div><div class="valor">{{ resumen.hoy|duracion }}</div></div>
+  <div class="kpi {{ 'naranja' if resumen.sin_registrar > 60 }}"><div class="etiqueta">Sin registrar</div><div class="valor">{{ resumen.sin_registrar|duracion }}</div><div class="detalle">frente a tu horario</div></div>
+  <div class="kpi"><div class="etiqueta">Tickets</div><div class="valor">{{ resumen.tickets }}</div></div>
+  <div class="kpi"><div class="etiqueta">Sesiones</div><div class="valor">{{ resumen.sesiones }}</div></div>
+  <div class="kpi {{ 'rojo' if resumen.revisar }}"><div class="etiqueta">Por revisar</div><div class="valor">{{ resumen.revisar }}</div></div>
+</div>
+<div class="rejilla lateral-der">
+  <section class="tarjeta">
+    <div class="cab"><h2>{{ "Registros del día" if vista == "dia" else "Registros" }}</h2>
+      {% if vista != "dia" and resumen.pendientes %}<span class="mudo peq">Para confirmar, abre cada día</span>{% endif %}
+      {% if vista == "dia" and not es_otro and resumen.pendientes %}
+      <form method="post" action="/tiempo/confirmar" data-confirmar="Una vez confirmado, el tiempo de este día solo lo podrá cambiar un administrador." data-boton="Confirmar día">
+        <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="dia" value="{{ dia.isoformat() }}">
+        <button class="boton primario p">{{ icono("check", "p") }} Confirmar el día</button></form>
+      {% endif %}
+    </div>
+    <div class="cuerpo sin">
+    {% if regs %}
+      <div class="tabla-contenedor"><table class="tabla">
+        <thead><tr><th>{{ "Hora" if vista == "dia" else "Fecha" }}</th><th>Ticket</th><th class="num">Minutos</th><th>Nota</th><th>Estado</th><th data-ordenar="no"></th></tr></thead>
+        <tbody>
+        {% for r in regs %}{% set t = tickets.get(r.ticket_id) %}
+        <tr>
+          {% if vista != "dia" %}<td class="nowrap" data-valor="{{ r.inicio.isoformat() }}"><a href="/tiempo?vista=dia&dia={{ r.inicio.astimezone(zona).date().isoformat() }}{{ extra }}">{{ r.inicio|fecha(request) }}</a><div class="mudo peq">{{ r.inicio|hora(request) }}–{{ r.fin|hora(request) }}</div></td>
+          {% else %}<td>{{ r.inicio|hora(request) }}–{{ r.fin|hora(request) }}</td>{% endif %}
+          <td class="max"><a href="/tickets/{{ t.numero if t else '' }}" class="linea">{{ t.codigo if t else "?" }} {{ t.asunto if t else "" }}</a></td>
+          <td class="num">{{ r.minutos }}</td>
+          <td class="max"><span class="linea">{{ r.nota }}</span>{% if not r.facturable %} <span class="chip gris">No facturable</span>{% endif %}</td>
+          <td>{% if r.revisar %}<span class="chip vencido">Revisar</span>{% elif r.estado == "confirmado" %}<span class="chip ok">Confirmado</span>{% else %}<span class="chip gris">Pendiente</span>{% endif %}</td>
+          <td class="derecha">
+            {% if r.estado == "pendiente" or sesion.rol == "admin" %}
+            <button class="boton p fantasma" data-alternar="ed-{{ r.id }}" aria-label="Corregir">{{ icono("lapiz", "p") }}</button>
+            <form method="post" action="/tiempo/{{ r.id }}/quitar" class="enlinea" data-confirmar="Se quitará este registro de {{ r.minutos }} min." data-boton="Quitar"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton p peligro" aria-label="Quitar">{{ icono("x", "p") }}</button></form>
+            {% endif %}
+          </td>
+        </tr>
+        <tr id="ed-{{ r.id }}" class="oculto"><td colspan="6">
+          <form method="post" action="/tiempo/{{ r.id }}/editar" class="fila">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <label class="fila nowrap">Minutos <input type="number" name="minutos" value="{{ r.minutos }}" min="1" max="1440" class="ancho-num"></label>
+            <input name="nota" value="{{ r.nota }}" maxlength="500" placeholder="Nota" class="crece">
+            <label class="casilla"><input type="checkbox" name="facturable" value="1" {{ "checked" if r.facturable }}><span>Facturable</span></label>
+            <button class="boton primario p">Guardar</button>
+          </form>
+        </td></tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+    {% else %}{{ vacio("Sin tiempo " ~ ("este día" if vista == "dia" else "en este periodo") ~ ". Empieza el cronómetro desde un ticket.", "reloj") }}{% endif %}
+    </div>
+  </section>
+  <section class="tarjeta"><div class="cab"><h3>{{ "Últimos 7 días" if vista == "dia" else ("Por día" if barras|length == (hasta - desde).days + 1 else "Por mes") }}</h3></div><div class="cuerpo">
+    {% for b in barras if b.min or vista in ("dia", "semana") %}<div class="mb"><div class="fila entre peq"><a href="{{ b.url }}">{{ b.etiqueta }}</a><span>{{ b.min|duracion }}</span></div><div class="barra"><i class="ancho-{{ (b.min * 100 // max_barra) // 5 * 5 }}"></i></div></div>{% else %}<p class="mudo">Sin tiempo en este periodo.</p>{% endfor %}
+    <p class="mudo peq mt">El cronómetro mide el trabajo en cada ticket. No sustituye al registro de jornada de la empresa.</p>
+  </div></section>
+</div>
+{% endblock %}

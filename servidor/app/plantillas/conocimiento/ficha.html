@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono %}
+{% block titulo %}{{ a.titulo or "Nuevo artículo" }}{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina">
+  <div class="crece">
+    <div class="migas"><a href="/conocimiento">Base de conocimiento</a>{% if not nuevo %} · {{ ORIGENES.get(a.origen, a.origen) }}{% if autor %} · {{ autor.nombre }}{% endif %} · {{ a.creado|fecha(request) }}{% endif %}</div>
+    <h1>{{ a.titulo or "Nuevo artículo" }}</h1>
+    {% if not nuevo %}<div class="fila mt-p">
+      {% if a.estado == "publicado" %}<span class="chip ok">Publicado</span>{% elif a.estado == "borrador" %}<span class="chip a-propuesta">Borrador</span>{% else %}<span class="chip gris">Archivado</span>{% endif %}
+      {% if a.solucion %}<span class="chip gris">{{ icono("candado", "p") }} Solución interna{% if niveles %} · también la ven: {% for n in niveles %}{{ NIVELES.get(n, n) }}{{ ", " if not loop.last }}{% endfor %}{% endif %}</span>{% endif %}
+      {% if a.solucion_mostrar %}<span class="chip ok">{{ icono("globo", "p") }} Solución a mostrar: la ven los {{ V.contactos_m }}</span>{% endif %}
+      {% if a.origen == "ia" %}<span class="chip gris">{{ icono("chispa", "p") }} Propuesto por la IA: revísalo</span>{% endif %}
+      {% if a.categoria %}<span class="chip gris">{{ a.categoria }}</span>{% endif %}
+    </div>{% endif %}
+  </div>
+  {% if not nuevo and not editar %}<div class="fila">
+    {% if puede_editar %}<a class="boton" href="/conocimiento/{{ a.id }}?editar=1">{{ icono("lapiz", "p") }} Editar</a>{% endif %}
+    {% if publica %}
+      {% if a.estado != "publicado" %}<form method="post" action="/conocimiento/{{ a.id }}/estado"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="estado" value="publicado"><button class="boton primario">{{ icono("check", "p") }} Publicar</button></form>{% endif %}
+      {% if a.estado != "archivado" %}<form method="post" action="/conocimiento/{{ a.id }}/estado" data-confirmar="El artículo dejará de salir en los tickets parecidos." data-boton="Archivar"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="estado" value="archivado"><button class="boton">Archivar</button></form>{% endif %}
+    {% endif %}
+  </div>{% endif %}
+</div>
+
+{% if editar %}
+<form class="tarjeta" method="post" action="{{ '/conocimiento' if nuevo else '/conocimiento/' ~ a.id }}"><div class="cuerpo">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  {% if a.origen == "ia" and not nuevo %}<div class="alerta info">{{ icono("chispa") }}<div>Texto propuesto por la IA a partir del ticket. Revísalo: que sea correcto, genérico y sin datos del cliente.</div></div>{% endif %}
+  <div class="campo"><label for="k-t">Título</label><input id="k-t" name="titulo" value="{{ a.titulo }}" required maxlength="200" placeholder="El problema como lo diría un usuario: «No imprime la impresora de red»"></div>
+  <div class="campo"><label for="k-s">Síntomas</label><textarea id="k-s" name="sintomas" rows="3" maxlength="4000" placeholder="Qué ve el usuario, mensajes de error…">{{ a.sintomas }}</textarea></div>
+  <div class="campo"><label for="k-c">Causa</label><textarea id="k-c" name="causa" rows="3" maxlength="4000">{{ a.causa }}</textarea></div>
+  <fieldset class="campo bloque-equipo"><legend class="etiqueta-campo">{{ icono("candado", "p") }} Solución interna</legend>
+    <textarea id="k-so" name="solucion" rows="8" maxlength="6000" aria-label="Solución interna" placeholder="Pasos técnicos numerados para el equipo">{{ a.solucion }}</textarea>
+    <span class="ayuda">La ve siempre el equipo. Los {{ V.contactos_m }} solo si marcas su nivel:</span>
+    <div class="fila mt-p">{% for k, v in NIVELES.items() %}<label class="casilla"><input type="checkbox" name="niveles_ver" value="{{ k }}" {{ "checked" if k in niveles }}><span>{{ v }}</span></label>{% endfor %}</div></fieldset>
+  <fieldset class="campo bloque-equipo"><legend class="etiqueta-campo">{{ icono("globo", "p") }} Solución a mostrar</legend>
+    <textarea id="k-sm" name="solucion_mostrar" rows="6" maxlength="6000" aria-label="Solución a mostrar" placeholder="Pasos sencillos que el usuario puede seguir él solo (déjalo vacío si no hay)">{{ a.solucion_mostrar }}</textarea>
+    <span class="ayuda">La ven siempre los {{ V.contactos_m }} en el portal («Quizá te sirva esto» y Ayuda). Sin contraseñas ni datos de {{ V.clientes_m }} en ninguna de las dos. {{ 'Las subcontratas' if es_it else 'El IT interino y las subcontratas' }} no ven la base de conocimiento.</span></fieldset>
+  <div class="campos d2">
+    <div class="campo"><label for="k-ca">Categoría</label><input id="k-ca" name="categoria" value="{{ a.categoria }}" maxlength="60" placeholder="Correo, Impresión, Red…"></div>
+    <div class="campo"><label for="k-a">A qué afecta</label><input id="k-a" name="ambito" value="{{ a.ambito }}" maxlength="200" placeholder="Programas, equipos o servicios"></div>
+  </div>
+  <div class="campo"><label for="k-e">Etiquetas</label><input id="k-e" name="etiquetas" value="{{ a.etiquetas }}" maxlength="300" placeholder="separadas por comas"></div>
+  <div class="acciones"><a class="boton" href="{{ '/conocimiento' if nuevo else '/conocimiento/' ~ a.id }}">Cancelar</a><button class="boton primario">Guardar</button></div>
+</div></form>
+{% else %}
+<div class="rejilla lateral-der">
+  <div class="col">
+    {% if a.sintomas %}<section class="tarjeta"><div class="cab"><h3>Síntomas</h3></div><div class="cuerpo"><div class="texto-largo">{{ a.sintomas }}</div></div></section>{% endif %}
+    {% if a.causa %}<section class="tarjeta"><div class="cab"><h3>Causa</h3></div><div class="cuerpo"><div class="texto-largo">{{ a.causa }}</div></div></section>{% endif %}
+    <section class="tarjeta"><div class="cab"><h3>{{ icono("candado", "p") }} Solución interna</h3>{% if niveles %}<span class="mudo peq">también la ven: {% for n in niveles %}{{ NIVELES.get(n, n) }}{{ ", " if not loop.last }}{% endfor %}</span>{% else %}<span class="mudo peq">solo el equipo</span>{% endif %}</div>
+      <div class="cuerpo">{% if a.solucion %}<div class="texto-largo">{{ a.solucion }}</div>{% else %}<div class="vacio peq">Sin solución interna</div>{% endif %}</div></section>
+    <section class="tarjeta"><div class="cab"><h3>{{ icono("globo", "p") }} Solución a mostrar</h3><span class="mudo peq">la ven los {{ V.contactos_m }} en el portal</span></div>
+      <div class="cuerpo">{% if a.solucion_mostrar %}<div class="texto-largo">{{ a.solucion_mostrar }}</div>{% else %}<div class="vacio peq">Sin solución a mostrar: los {{ V.contactos_m }} no ven este artículo{% if niveles %} salvo los niveles marcados{% endif %}</div>{% endif %}</div></section>
+  </div>
+  <aside class="col">
+    <section class="tarjeta"><div class="cab"><h3>Uso</h3></div><div class="cuerpo">
+      {% set p = pct(a) %}
+      <dl class="dl">
+        <dt>Usado en</dt><dd>{{ a.usos or 0 }} tickets</dd>
+        <dt>Ha servido</dt><dd>{{ a.aciertos or 0 }} veces{% if p is not none %} ({{ p }} % de acierto){% endif %}</dd>
+        <dt>No sirvió</dt><dd>{{ a.fallos or 0 }} veces</dd>
+        <dt>Última vez</dt><dd>{{ a.ultima_vez|fecha(request) }}</dd>
+        {% if a.ambito %}<dt>Afecta a</dt><dd>{{ a.ambito }}</dd>{% endif %}
+        {% if a.etiquetas %}<dt>Etiquetas</dt><dd>{{ a.etiquetas }}</dd>{% endif %}
+      </dl>
+    </div></section>
+    <section class="tarjeta"><div class="cab"><h3>Tickets</h3></div><div class="cuerpo sin">
+      {% if tickets %}<ul class="lista-simple">{% for n, asunto, res, auto, creado in tickets %}
+        <li><a class="crece linea" href="/tickets/{{ n }}">#{{ n }} {{ asunto }}</a>
+          {% if res == "sirvio" %}<span class="chip ok">Sirvió</span>{% elif res == "no_sirvio" %}<span class="chip gris">No sirvió</span>{% elif auto %}<span class="chip gris" title="Enlazado solo por parecido">Parecido</span>{% endif %}</li>{% endfor %}</ul>
+      {% else %}<div class="vacio peq">Aún en ninguno</div>{% endif %}
+    </div></section>
+  </aside>
+</div>
+{% endif %}
+{% endblock %}

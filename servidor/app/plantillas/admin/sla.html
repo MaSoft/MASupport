@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, vacio %}
+{% block titulo %}Plazos{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><h1>Plazos (SLA)</h1><div class="sub">Primera respuesta y resolución por prioridad, en horario laborable. Cada {{ V.empresa_cliente|lower }} puede tener los suyos.</div></div>
+  <a class="boton primario" href="/admin/sla?editar=nueva">{{ icono("mas", "p") }} Nuevos plazos</a></div>
+{% include "admin/_nav.html" %}
+<div class="rejilla lateral-der">
+  <section class="tarjeta">
+    {% if lista %}<ul class="lista-simple">{% for x in lista %}<li><a class="crece" href="/admin/sla?editar={{ x.id }}">{{ x.nombre }}</a>{% if x.por_defecto %}<span class="chip ok">Por defecto</span>{% endif %}{% if x.veinticuatro_siete %}<span class="chip gris">24×7</span>{% endif %}</li>{% endfor %}</ul>
+    {% else %}{{ vacio("Sin plazos propios: se usan los de MASupport (urgente 30 min / 4 h, alta 1 h / 8 h, media 4 h / 24 h, baja 8 h / 40 h)", "reloj") }}{% endif %}
+  </section>
+  {% if p or nueva %}
+  <form class="tarjeta" method="post" action="/admin/sla"><div class="cab"><h3>{{ p.nombre if p else "Nuevos plazos" }}</h3></div><div class="cuerpo">
+    <input type="hidden" name="csrf" value="{{ csrf }}">{% if p %}<input type="hidden" name="id" value="{{ p.id }}">{% endif %}
+    <div class="campo"><label for="s-n">Nombre</label><input id="s-n" name="nombre" value="{{ p.nombre if p else '' }}" required maxlength="80"></div>
+    <div class="tabla-contenedor"><table class="tabla"><thead><tr><th>Prioridad</th><th>Respuesta (h)</th><th>Resolución (h)</th></tr></thead><tbody>
+      {% for pr in ["urgente", "alta", "media", "baja"] %}{% set o = (p.objetivos.get(pr) if p and p.objetivos else None) or OBJ[pr] %}
+      <tr><td>{{ NOMBRES_PRIORIDAD[pr] }}</td>
+        <td><input name="{{ pr }}_respuesta" inputmode="decimal" value="{{ (o.respuesta / 60)|round(2) }}" aria-label="Respuesta {{ pr }}"></td>
+        <td><input name="{{ pr }}_resolucion" inputmode="decimal" value="{{ (o.resolucion / 60)|round(2) }}" aria-label="Resolución {{ pr }}"></td></tr>{% endfor %}
+    </tbody></table></div>
+    {% set h = (p.horario if p and p.horario else HOR) %}
+    <h3 class="mt">Horario laborable</h3>
+    <div class="fila">{% for d in DIAS %}<label class="casilla"><input type="checkbox" name="dias" value="{{ loop.index0 }}" {{ "checked" if loop.index0 in h.dias }}><span>{{ d[:3] }}</span></label>{% endfor %}</div>
+    <div class="campos d2"><div class="campo"><label for="s-i">Desde</label><input id="s-i" type="time" name="inicio" value="{{ h.inicio }}"></div><div class="campo"><label for="s-f">Hasta</label><input id="s-f" type="time" name="fin" value="{{ h.fin }}"></div></div>
+    <label class="casilla"><input type="checkbox" name="veinticuatro_siete" value="1" {{ "checked" if p and p.veinticuatro_siete }}><span>Servicio 24×7 (no se tiene en cuenta el horario)</span></label>
+    <div class="campo"><label for="s-fe">Festivos (DD/MM/AAAA, uno por línea)</label><textarea id="s-fe" name="festivos" rows="4">{{ p.festivos if p else '' }}</textarea></div>
+    <label class="casilla"><input type="checkbox" name="por_defecto" value="1" {{ "checked" if p and p.por_defecto }}><span>Usar por defecto para {{ "los departamentos" if es_it else "las empresas" }} sin plazos propios</span></label>
+    <div class="acciones"><button class="boton primario">Guardar</button></div>
+  </div></form>
+  {% endif %}
+</div>
+{% endblock %}

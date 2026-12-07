@@ -1,0 +1,35 @@
+# SOLO PARA PROBAR EN UNA RED LOCAL (masupport.sh instalar --acceso prueba). Certificados de una autoridad interna de
+# Caddy, por dominio y solo para los dados de alta en MASupport (misma pregunta que con Let's Encrypt). Los navegadores
+# avisan del certificado.
+{
+	local_certs
+	on_demand_tls {
+		ask http://masupport-app:8000/_caddy/dominio
+	}
+	servers {
+		protocols h1 h2
+	}
+}
+
+https:// {
+	tls internal {
+		on_demand
+	}
+	encode zstd gzip
+	request_body {
+		max_size 40MB
+	}
+	# La pregunta de los certificados es solo interna.
+	@interno path /_caddy/*
+	respond @interno 404
+	header {
+		-Server
+	}
+	reverse_proxy masupport-app:8000 {
+		header_up X-Forwarded-Proto https
+	}
+	log {
+		output stdout
+		format console
+	}
+}

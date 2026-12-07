@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, avatar %}
+{% block titulo %}{{ e.nombre }}{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><div class="migas"><a href="/externas">Subcontratas</a></div><h1>{{ e.nombre }}</h1><div class="sub">{{ "Autónomo" if e.tipo == "autonomo" else "Empresa externa" }}{% if not e.activo %} · de baja{% endif %}</div></div></div>
+<div class="rejilla lateral-der">
+  <form class="tarjeta" method="post" action="/externas/{{ e.id }}"><div class="cab"><h2>Datos</h2></div><div class="cuerpo">
+    <input type="hidden" name="csrf" value="{{ csrf }}">{% include "externos/_campos.html" %}
+    <div class="acciones"><button class="boton primario">Guardar</button></div>
+  </div></form>
+  <div class="col">
+    <section class="tarjeta" id="personas"><div class="cab"><h3>Personas con acceso</h3></div><div class="cuerpo sin">
+      {% if personas %}<ul class="lista-simple">{% for u in personas %}
+        <li>{{ avatar(u.nombre, u) }}<div class="crece"><div class="linea">{{ u.nombre }}{% if not u.activo %} <span class="chip gris">Baja</span>{% elif not u.password_hash %} <span class="chip a-propuesta">Invitado</span>{% endif %}</div>
+          <div class="mudo peq linea">{{ NOMBRES_ROL.get(u.rol) }} · {{ u.email }}</div></div>
+          {% if u.activo and not u.password_hash %}<form method="post" action="/admin/enlace/{{ u.id }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton p">Copiar enlace</button></form>{% endif %}
+          <form method="post" action="/externas/{{ e.id }}/personas/{{ u.id }}/baja"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton p {{ '' if not u.activo else 'peligro' }}">{{ "Reactivar" if not u.activo else "Dar de baja" }}</button></form></li>{% endfor %}</ul>
+      {% else %}<div class="vacio peq">Nadie todavía</div>{% endif %}
+      <form class="cuerpo" method="post" action="/externas/{{ e.id }}/personas">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <div class="campo"><input name="nombre" placeholder="Nombre" required maxlength="120"></div>
+        <div class="campo"><input name="email" type="email" placeholder="Correo" required maxlength="254"></div>
+        {% if e.tipo == "empresa" %}<div class="campo"><select name="rol" aria-label="Rol"><option value="externo_tecnico">Técnico (solo sus asistencias)</option><option value="externo_responsable">Responsable (reparte las de su empresa)</option></select></div>{% endif %}
+        <div class="acciones"><button class="boton primario p">{{ icono("correo", "p") }} Invitar</button></div>
+      </form>
+    </div></section>
+    <section class="tarjeta"><div class="cab"><h3>Últimas asistencias</h3><a class="boton p fantasma" href="/tickets?vista=todos&externa={{ e.id }}">Ver sus tickets</a></div><div class="cuerpo sin">
+      {% if asistencias %}<ul class="lista-simple">{% for a in asistencias %}<li><a class="crece" href="/asistencias/{{ a.numero }}">Asistencia {{ a.numero }}</a><span class="chip a-{{ a.estado }}">{{ a.estado|replace("_", " ")|capitalize }}</span></li>{% endfor %}</ul>
+      {% else %}<div class="vacio peq">Ninguna</div>{% endif %}</div></section>
+  </div>
+</div>
+{% endblock %}

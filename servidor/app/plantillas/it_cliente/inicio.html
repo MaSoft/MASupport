@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, estado, prioridad, vacio %}
+{% block titulo %}Inicio{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina">
+  <div><h1>Hola, {{ sesion.usuario.nombre.split()[0] }}</h1><div class="sub">IT interino de {{ empresa.nombre if empresa else "tu empresa" }} · {{ tenant.nombre }}</div></div>
+</div>
+<div class="alerta info mb">{{ icono("info") }}<div>Ves todos los tickets y el inventario de {{ empresa.nombre if empresa else "tu empresa" }}. Puedes añadir <strong>notas para el equipo de soporte</strong> en cualquier ticket; el resto es solo de consulta.</div></div>
+<div class="kpis">
+  <a class="kpi" href="/it-cliente/tickets?vista=abiertos"><div class="etiqueta">{{ icono("ticket", "p") }} Tickets abiertos</div><div class="valor">{{ abiertos }}</div></a>
+  <a class="kpi" href="/it-cliente/tickets?estado=pendiente"><div class="etiqueta">{{ icono("reloj", "p") }} {{ NOMBRES_ESTADO["pendiente"] }}</div><div class="valor">{{ esperas.get("pendiente", 0) }}</div></a>
+  <a class="kpi" href="/it-cliente/tickets?estado=tercero"><div class="etiqueta">{{ icono("reloj", "p") }} {{ NOMBRES_ESTADO["tercero"] }}</div><div class="valor">{{ esperas.get("tercero", 0) }}</div></a>
+  <a class="kpi" href="/it-cliente/inventario"><div class="etiqueta">{{ icono("monitor", "p") }} Equipos</div><div class="valor">{{ equipos }}</div></a>
+</div>
+<section class="tarjeta">
+  <div class="cab"><h2>Última actividad</h2><a class="peq" href="/it-cliente/tickets?vista=todos">Ver todos</a></div>
+  <div class="cuerpo sin">
+    {% if recientes %}
+    <div class="tabla-contenedor"><table class="tabla">
+      <thead><tr><th class="num">Nº</th><th>Asunto</th><th>Estado</th><th>Prioridad</th><th class="ocultar-movil">Técnico</th><th class="ocultar-movil">Actualizado</th></tr></thead>
+      <tbody>{% for t in recientes %}<tr class="clic" data-href="/it-cliente/tickets/{{ t.numero }}">
+        <td class="num nowrap"><a href="/it-cliente/tickets/{{ t.numero }}">{{ t.codigo }}</a></td><td class="col-asunto"><span class="asunto partir">{{ t.asunto }}</span></td>
+        <td class="col-estado">{{ estado(t.estado) }}</td><td>{{ prioridad(t.prioridad) }}</td>
+        <td class="ocultar-movil partir">{{ nombres.get(t.asignado_id, "Sin asignar") }}</td>
+        <td class="ocultar-movil nowrap">{{ t.actualizado|fecha(request) }}<div class="mudo peq">{{ t.actualizado|hora(request) }}</div></td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}{{ vacio("Tu empresa no tiene tickets todavía", "ticket") }}{% endif %}
+  </div>
+</section>
+{% endblock %}

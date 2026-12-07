@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono %}
+{% block titulo %}Control horario{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina">
+  <div><h1>Control horario</h1><div class="sub">Tu registro diario de jornada · las pausas no cuentan como trabajo</div></div>
+  <div class="fila">
+    {% if gestiona_jornada(sesion.rol) %}<a class="boton" href="/control-horario/equipo">{{ icono("usuarios", "p") }} Equipo</a>{% endif %}
+    {% if aplica %}<a class="boton" href="/control-horario/mes.pdf?mes={{ mes }}">{{ icono("descargar", "p") }} Resumen del mes (PDF)</a>{% endif %}
+  </div>
+</div>
+
+{% if not aplica %}
+<div class="alerta info">{{ icono("info") }}<div>No registras jornada{% if gestiona_jornada(sesion.rol) %}: puedes ver la del equipo en «Equipo»{% endif %}. Si crees que deberías, habla con el administrador.</div></div>
+{% else %}
+<section class="tarjeta"><div class="cuerpo estado-fichaje">
+  <div>
+    <span class="chip f-{{ estado_f.estado }}">{{ estado_f.nombre }}</span>
+    <div class="grande mt-p">Hoy {{ hm(estado_f.hoy_min, true) }} h</div>
+    {% if estado_f.entrada %}<div class="mudo peq">Entrada a las {{ estado_f.entrada|hora(request) }}</div>{% endif %}
+  </div>
+  <div class="fila">
+    {% if estado_f.estado == "fuera" %}
+      <form method="post" action="/fichaje/entrada"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton primario">{{ icono("play", "p") }} Fichar entrada</button></form>
+    {% else %}
+      {% if estado_f.estado == "trabajando" %}
+      <form method="post" action="/fichaje/pausa" class="fila nowrap"><input type="hidden" name="csrf" value="{{ csrf }}"><input name="motivo" maxlength="120" placeholder="Motivo (opcional): comida…" aria-label="Motivo de la pausa"><button class="boton">{{ icono("pausa", "p") }} Pausar fichaje</button></form>
+      {% else %}
+      <form method="post" action="/fichaje/reanudar"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton primario">{{ icono("play", "p") }} Reanudar</button></form>
+      {% endif %}
+      <form method="post" action="/fichaje/salida" data-confirmar="¿Finalizar la jornada de hoy?" data-boton="Finalizar"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton">{{ icono("stop", "p") }} Finalizar jornada</button></form>
+    {% endif %}
+  </div>
+</div></section>
+{% endif %}
+
+<section class="tarjeta">
+  <div class="cab"><h2>{{ desde.strftime("%m/%Y") }}</h2>
+    <div class="fila nowrap"><a class="boton p" href="/control-horario?mes={{ anterior }}" aria-label="Mes anterior">{{ icono("izquierda", "p") }}</a>
+      <form method="get" action="/control-horario" data-auto><input type="month" name="mes" value="{{ mes }}" aria-label="Mes"></form>
+      <a class="boton p" href="/control-horario?mes={{ siguiente }}" aria-label="Mes siguiente">{{ icono("derecha", "p") }}</a></div></div>
+  <div class="cuerpo fila">
+    <span class="chip gris">{{ r.dias }} días</span><span class="chip gris">Trabajado {{ hm(r.trabajado_min, true) }} h</span>
+    <span class="chip gris">Pausas {{ hm(r.pausa_min, true) }} h</span>
+    {% if r.incidencias %}<span class="chip vencido">{{ r.incidencias }} incidencias</span>{% endif %}
+    {% if integra %}<span class="chip ok" title="Nadie ha modificado tus fichajes">{{ icono("escudo", "p") }} Registro íntegro</span>{% else %}<span class="chip vencido">Registro alterado: avisa al administrador</span>{% endif %}
+  </div>
+  {% include "fichajes/_jornadas.html" %}
+</section>
+
+{% if aplica %}
+<div class="rejilla d2">
+  <section class="tarjeta"><div class="cab"><h3>Pedir una corrección</h3></div>
+    <form class="cuerpo" method="post" action="/control-horario/correcciones">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <p class="mudo peq">Lo registrado no se cambia: la corrección se añade y la aprueba coordinación o Administración. Todo queda a la vista.</p>
+      <div class="campo"><label for="c-acc">Qué pasó</label><select id="c-acc" name="accion"><option value="anadir">Olvidé fichar (añadir un fichaje)</option><option value="anular">Fiché por error (anular un fichaje)</option></select></div>
+      <div class="campos">
+        <div class="campo"><label for="c-tipo">Fichaje que falta</label><select id="c-tipo" name="tipo">{% for k in ["entrada", "pausa", "reanudar", "salida"] %}<option value="{{ k }}" {{ "selected" if k == "salida" }}>{{ TIPOS_FICHAJE[k] }}</option>{% endfor %}</select></div>
+        <div class="campo"><label for="c-fecha">Fecha</label><input id="c-fecha" type="date" name="fecha"></div>
+        <div class="campo"><label for="c-hora">Hora</label><input id="c-hora" type="time" name="hora"></div>
+      </div>
+      <div class="campo"><label for="c-fid">O el fichaje que se anula</label><select id="c-fid" name="fichaje_id"><option value="">—</option>{% for j in js %}{% for e in j.eventos %}<option value="{{ e.id }}">{{ e.momento|fecha(request) }} {{ e.momento|hora(request) }} · {{ TIPOS_FICHAJE.get(e.tipo, e.tipo) }}</option>{% endfor %}{% endfor %}</select></div>
+      <div class="campo"><label for="c-mot">Motivo</label><textarea id="c-mot" name="motivo" rows="2" required minlength="5" maxlength="500" placeholder="p. ej. Salí a las 18:05 y olvidé fichar"></textarea></div>
+      <div class="acciones"><button class="boton primario">Enviar</button></div>
+    </form>
+  </section>
+  <section class="tarjeta"><div class="cab"><h3>Correcciones</h3></div><div class="cuerpo sin">
+    {% if correcciones %}<ul class="lista-simple">{% for c in correcciones %}
+      <li><div class="crece"><div>{{ describir(c) }}</div><div class="mudo peq">{{ c.motivo }}{% if c.respuesta %} · Respuesta: {{ c.respuesta }}{% endif %}</div>
+        {% if puede_resolver(c, sesion.usuario) %}
+        <div class="fila mt-p"><span class="mudo peq">La propone coordinación o Administración:</span>
+          <form method="post" action="/control-horario/correcciones/{{ c.id }}/aprobar"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton p primario">Aceptar</button></form>
+          <form method="post" action="/control-horario/correcciones/{{ c.id }}/rechazar"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton p">Rechazar</button></form></div>
+        {% endif %}</div>
+        <span class="chip {{ 'ok' if c.estado == 'aprobada' else ('vencido' if c.estado == 'rechazada' else 'e-pendiente') }}">{{ c.estado|capitalize }}</span></li>{% endfor %}</ul>
+    {% else %}<div class="vacio peq">Ninguna</div>{% endif %}
+  </div></section>
+</div>
+{% endif %}
+<p class="mudo peq mt">Registro diario de jornada (art. 34.9 del Estatuto de los Trabajadores). Se guarda la hora de cada fichaje, desde dónde se hizo (web o aplicación) y la dirección IP; sin ubicación. Se conserva 4 años y lo pueden consultar tú, la representación legal y la Inspección de Trabajo.</p>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base_simple.html" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block contenido %}
+<h2>{{ titulo }}</h2>
+{% if u %}<p class="mudo">{{ u.nombre }} · {{ u.email }}</p>{% endif %}
+{% if error %}<div class="alerta peligro">{{ error }}</div>{% endif %}
+<form method="post" class="mt">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="campo"><label for="clave">Contraseña nueva</label><input id="clave" name="clave" type="password" autocomplete="new-password" required minlength="12">
+    <span class="ayuda">Al menos 12 caracteres. Mejor una frase que una palabra.</span></div>
+  <div class="campo"><label for="clave2">Repite la contraseña</label><input id="clave2" name="clave2" type="password" autocomplete="new-password" required minlength="12"></div>
+  {% if "Activa" in titulo %}
+  <label class="casilla"><input type="checkbox" name="acepto" value="1" required><span>He leído la <a href="/legal/privacidad" target="_blank" rel="noopener">información sobre protección de datos</a>.</span></label>
+  {% endif %}
+  <button class="boton primario bloque" type="submit">Guardar y entrar</button>
+</form>
+{% endblock %}

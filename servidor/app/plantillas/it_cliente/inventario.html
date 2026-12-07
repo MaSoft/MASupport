@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, paginacion, vacio %}
+{% block titulo %}Inventario{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina">
+  <div><h1>Inventario</h1><div class="sub">{{ total }} {{ "equipo" if total == 1 else "equipos" }} de {{ empresa.nombre if empresa else "tu empresa" }}{% if f.q %} con «{{ f.q }}»{% endif %} · solo consulta</div></div>
+  <div class="fila"><button class="boton boton-filtros-movil" data-alternar="filtros" data-clase="abierto" type="button">{{ icono("filtro", "p") }} Filtros</button></div>
+</div>
+<div class="con-filtros">
+  <form id="filtros" class="filtros" method="get" action="/it-cliente/inventario" data-auto>
+    <div class="cab-filtros"><span>Filtros</span><a class="peq" href="/it-cliente/inventario">Quitar</a></div>
+    <div class="opciones"><input type="search" name="q" value="{{ f.q }}" placeholder="Serie, modelo, persona…" aria-label="Buscar en el inventario" maxlength="80"></div>
+    <details {{ "open" if f.estado }}><summary>Estado</summary><div class="opciones">
+      <label><input type="radio" name="estado" value="" {{ "checked" if not f.estado }}> Todos menos retirados</label>
+      {% for k, v in ESTADOS_EQ.items() %}<label><input type="radio" name="estado" value="{{ k }}" {{ "checked" if f.estado == k }}> {{ v }}<span class="cuenta">{{ cuenta.get(k, 0) }}</span></label>{% endfor %}
+    </div></details>
+    <details {{ "open" if f.tipo }}><summary>Tipo</summary><div class="opciones">
+      <label><input type="radio" name="tipo" value="" {{ "checked" if not f.tipo }}> Todos</label>
+      {% for k, v in TIPOS.items() %}<label><input type="radio" name="tipo" value="{{ k }}" {{ "checked" if f.tipo == k }}> {{ v }}</label>{% endfor %}
+    </div></details>
+  </form>
+  <section class="tarjeta">
+    {% if lista %}
+    <div class="tabla-contenedor"><table class="tabla">
+      <thead><tr><th>Equipo</th><th class="ocultar-movil">Persona</th><th class="ocultar-movil">Garantía</th><th>Estado</th></tr></thead>
+      <tbody>{% for e in lista %}{% set c = contactos.get(e.contacto_id) %}
+        <tr class="clic" data-href="/it-cliente/equipos/{{ e.id }}">
+          <td class="max"><a class="linea" href="/it-cliente/equipos/{{ e.id }}">{{ TIPOS.get(e.tipo, e.tipo) }} {{ e.marca }} {{ e.modelo }}</a>
+            <div class="mudo peq linea">{{ ("S/N " ~ e.numero_serie) if e.numero_serie else "Sin nº de serie" }}{% if e.etiqueta %} · {{ e.etiqueta }}{% endif %}{% if e.nombre %} · {{ e.nombre }}{% endif %}</div></td>
+          <td class="ocultar-movil"><span class="linea">{% if c %}{{ "Contacto suprimido" if c.bloqueado_en else c.nombre }}{% else %}—{% endif %}</span></td>
+          <td class="ocultar-movil nowrap">{{ e.garantia_hasta.strftime("%d/%m/%Y") if e.garantia_hasta else "—" }}</td>
+          <td data-valor="{{ e.estado }}"><span class="chip eq-{{ e.estado }}">{{ ESTADOS_EQ[e.estado] }}</span></td>
+        </tr>{% endfor %}</tbody>
+    </table></div>
+    {{ paginacion(pagina, total, por_pagina, url) }}
+    {% else %}{{ vacio("No hay equipos con estos filtros", "monitor") }}{% endif %}
+  </section>
+</div>
+{% endblock %}

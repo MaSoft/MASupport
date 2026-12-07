@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, avatar, vacio %}
+{% block titulo %}Fotos de perfil{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><h1>Fotos de perfil</h1><div class="sub">Fotos que ha subido el equipo y esperan tu aceptación. Hasta entonces no se ven.</div></div></div>
+{% if lista %}
+<div class="rejilla d2">
+  {% for u in lista %}
+  <section class="tarjeta"><div class="cuerpo fila foto-revision">
+    <img src="/equipo/foto/{{ u.id }}/pendiente?v={{ u.foto_pendiente_ruta[-16:-4] }}" alt="Foto nueva de {{ u.nombre }}" class="foto-grande">
+    <div class="crece">
+      <h3>{{ u.nombre }}</h3>
+      <div class="mudo peq">{{ NOMBRES_ROL.get(u.rol, u.rol) }} · enviada {{ u.foto_pendiente_en|fecha(request) }} {{ u.foto_pendiente_en|hora(request) }}</div>
+      <div class="fila mt-p peq">{% if u.foto_ruta %}Ahora: {{ avatar(u.nombre, u) }}{% else %}<span class="mudo">Sin foto todavía</span>{% endif %}</div>
+      <form method="post" action="/equipo/fotos/{{ u.id }}" class="mt-p"><input type="hidden" name="csrf" value="{{ csrf }}">
+        <input name="motivo" maxlength="300" placeholder="Motivo si la rechazas (opcional)" aria-label="Motivo">
+        <div class="acciones"><button class="boton" name="accion" value="rechazar">{{ icono("x", "p") }} Rechazar</button><button class="boton primario" name="accion" value="aceptar">{{ icono("check", "p") }} Aceptar</button></div>
+      </form>
+    </div>
+  </div></section>
+  {% endfor %}
+</div>
+{% else %}
+<section class="tarjeta">{{ vacio("No hay fotos pendientes.", "contacto") }}</section>
+{% endif %}
+{% endblock %}

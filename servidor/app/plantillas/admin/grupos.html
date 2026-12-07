@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, vacio %}
+{% block titulo %}Grupos{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><h1>Grupos</h1><div class="sub">Departamentos para repartir tickets (p. ej. Sistemas, Redes). Los miembros se eligen en <a href="/admin/usuarios">Equipo</a>.</div></div></div>
+{% include "admin/_nav.html" %}
+<div class="rejilla lateral-der">
+  <section class="tarjeta">
+    {% if lista %}<div class="tabla-contenedor"><table class="tabla">
+      <thead><tr><th>Grupo</th><th>Reparto automático</th><th class="num">Miembros</th><th data-ordenar="no"></th></tr></thead>
+      <tbody>{% for g in lista %}<tr>
+        <td colspan="4"><form method="post" action="/admin/grupos" class="fila">
+          <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="id" value="{{ g.id }}">
+          <input name="nombre" value="{{ g.nombre }}" maxlength="80" class="crece" aria-label="Nombre">
+          <select name="reparto" aria-label="Reparto">{% for k, v in [("manual", "Manual"), ("turnos", "Por turnos"), ("carga", "Al que menos tiene")] %}<option value="{{ k }}" {{ "selected" if g.reparto == k }}>{{ v }}</option>{% endfor %}</select>
+          <span class="mudo peq">{{ miembros.get(g.id, 0) }} miembros</span>
+          <button class="boton p primario">Guardar</button>
+          <button class="boton p peligro" name="borrar" value="1" aria-label="Quitar">{{ icono("x", "p") }}</button>
+        </form></td></tr>{% endfor %}</tbody>
+    </table></div>{% else %}{{ vacio("Sin grupos", "cola") }}{% endif %}
+  </section>
+  <form class="tarjeta" method="post" action="/admin/grupos"><div class="cab"><h3>Nuevo grupo</h3></div><div class="cuerpo">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="campo"><label for="g-n">Nombre</label><input id="g-n" name="nombre" required maxlength="80"></div>
+    <div class="campo"><label for="g-r">Reparto automático</label><select id="g-r" name="reparto"><option value="manual">Manual (lo reparte coordinación)</option><option value="turnos">Por turnos</option><option value="carga">Al que menos tickets abiertos tiene</option></select>
+      <span class="ayuda">Solo entre los miembros marcados como disponibles.</span></div>
+    <div class="acciones"><button class="boton primario">Crear</button></div>
+  </div></form>
+</div>
+{% endblock %}

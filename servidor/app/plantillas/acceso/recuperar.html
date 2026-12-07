@@ -1,0 +1,17 @@
+{% extends "base_simple.html" %}
+{% block titulo %}Recuperar contraseña{% endblock %}
+{% block contenido %}
+<h2>Recuperar contraseña</h2>
+{% if enviado %}
+<div class="alerta ok">Si el correo está dado de alta, recibirás en unos minutos un enlace para poner una contraseña nueva. Caduca en 1 hora.</div>
+<p><a href="/login">Volver a iniciar sesión</a></p>
+{% else %}
+<p class="mudo">Te enviaremos un enlace para poner una contraseña nueva.</p>
+<form method="post" action="/recuperar" class="mt">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="campo"><label for="email">Correo electrónico</label><input id="email" name="email" type="email" required autofocus></div>
+  <button class="boton primario bloque" type="submit">Enviar enlace</button>
+</form>
+<p class="mt peq"><a href="/login">Volver</a></p>
+{% endif %}
+{% endblock %}

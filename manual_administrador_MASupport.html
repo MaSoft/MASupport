@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manual del administrador</title>
+<style>
+:root{--primary:#1a3a5c;--primary-light:#2c5f8a;--accent:#7c3aed;--bg:#f7f9fc;--card-bg:#ffffff;--text:#1a1a2e;--text-light:#555;--border:#dde3ea;--code-bg:#0d1117;--code-text:#e6edf3;--success:#16a34a;--warning:#ca8a04;--danger:#dc2626;--info:#2563eb}
+html{scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+nav{position:fixed;top:0;left:0;width:280px;height:100vh;overflow-y:auto;background:var(--primary);color:#fff;padding:20px 0}
+nav .nav-title{font-size:20px;font-weight:600;padding:0 22px}
+nav .nav-subtitle{font-size:12px;opacity:.7;padding:2px 22px 16px;border-bottom:1px solid rgba(255,255,255,.12)}
+nav ul{list-style:none;margin:0;padding:10px 0}
+nav ul li a{display:block;color:#dbe5f0;text-decoration:none;padding:6px 22px;font-size:14px}
+nav ul li a:hover{background:rgba(255,255,255,.08);color:#fff}
+nav li.section-title{font-size:11px;text-transform:uppercase;letter-spacing:.08em;opacity:.55;padding:14px 22px 4px}
+nav a.sub{padding-left:38px;font-size:13px}
+main{margin-left:280px;padding:0 48px 48px}
+.page-header{background:linear-gradient(135deg,#0f2440 0%,#1a3a5c 55%,#2c5f8a 100%);color:#fff;margin:0 -48px 32px;padding:46px 48px 40px}
+.page-header h1{font-size:36px;font-weight:300;margin:0 0 6px}
+.page-header .version{opacity:.85}
+.page-header .tagline{margin-top:10px;max-width:780px;opacity:.9}
+h2{color:var(--primary);border-bottom:2px solid var(--primary);padding-bottom:6px;margin-top:42px}
+h3{color:var(--primary-light);margin-top:26px}
+.card{background:var(--card-bg);border:1px solid var(--border);border-radius:10px;padding:18px 22px;margin:14px 0}
+.card-header{font-weight:600;color:var(--primary);margin-bottom:8px}
+.module-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.module-card{background:#fff;border:1px solid var(--border);border-top:4px solid var(--accent);border-radius:10px;padding:16px 18px}
+.module-card h4{margin:0 0 6px;color:var(--primary)}
+table{width:100%;border-collapse:collapse;margin:12px 0;background:#fff;font-size:14px}
+th{background:var(--primary);color:#fff;text-align:left;padding:8px 10px;font-weight:600}
+td{padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:nth-child(even) td{background:#f8fafc}
+tr:hover td{background:#eef4fb}
+.param-name{font-family:Consolas,monospace;color:var(--accent);font-weight:600}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:600}
+.badge-required{background:#fdecec;color:var(--danger)}
+.badge-optional{background:#e8effd;color:var(--info)}
+.badge-default{background:#e8f6ed;color:var(--success)}
+pre{background:var(--code-bg);color:var(--code-text);padding:14px 16px;border-radius:8px;overflow-x:auto;font-size:13px}
+pre .cmd{color:#79c0ff}pre .param{color:#ffa657}pre .string{color:#a5d6ff}pre .comment{color:#8b949e}
+code{font-family:Consolas,monospace;background:#eef1f5;padding:1px 5px;border-radius:4px;font-size:13px}
+pre code{background:none;padding:0}
+.alert-info,.alert-warning,.alert-danger,.alert-success{padding:12px 16px;border-radius:8px;margin:14px 0;border-left:4px solid}
+.alert-info{background:#e8effd;border-color:var(--info)}
+.alert-warning{background:#fdf6e3;border-color:var(--warning)}
+.alert-danger{background:#fdecec;border-color:var(--danger)}
+.alert-success{background:#e8f6ed;border-color:var(--success)}
+.flow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.flow-step{background:#fff;border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:14px;position:relative}
+.flow-step:not(:last-child)::after{content:'▶';position:absolute;right:-12px;top:50%;transform:translateY(-50%);color:var(--accent);font-size:10px}
+.dir-tree{font-family:Consolas,monospace;background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:14px 16px;font-size:13px;white-space:pre;overflow-x:auto}
+.dir-tree .folder{color:var(--primary);font-weight:600}.dir-tree .file{color:var(--text-light)}.dir-tree .highlight-file{color:var(--accent);font-weight:600}
+.feature-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.feature-item{display:flex;gap:12px;background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px}
+.feature-icon{font-size:22px;line-height:1}
+.feature-text strong{display:block;color:var(--primary)}
+.feature-text span{font-size:13px;color:var(--text-light)}
+footer{text-align:center;color:var(--text-light);font-size:13px;margin-top:48px;padding-top:16px;border-top:1px solid var(--border)}
+@media (max-width:900px){nav{display:none}main{margin-left:0;padding:0 18px 32px}.page-header{margin:0 -18px 24px;padding:32px 18px}}
+@media print{nav{display:none}main{margin:0;padding:0}body{font-size:10pt;background:#fff}.page-break{page-break-before:always}}
+td,.card,li,p{overflow-wrap:break-word}
+td code{overflow-wrap:anywhere}
+@media (max-width:900px){table{display:block;overflow-x:auto}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-title">MASupport</div>
+  <div class="nav-subtitle">Administrador · soporte multiempresa · 0.25.2</div>
+  <ul>
+    <li class="section-title">Manual</li>
+    <li><a href="#introduccion">1. Introducción y propósito</a></li>
+    <li><a href="#caracteristicas">2. Características principales</a></li>
+    <li><a href="#requisitos">3. Requisitos</a></li>
+    <li><a href="#puesta">4. Puesta en marcha</a></li>
+    <li><a class="sub" href="#invitaciones">4.1 Invitaciones sin correo configurado</a></li>
+    <li><a class="sub" href="#recuperar">4.2 Recuperar el administrador</a></li>
+    <li><a href="#roles">5. Roles y permisos</a></li>
+    <li><a class="sub" href="#solo-admin">5.1 Lo que solo hace el administrador</a></li>
+    <li><a href="#interfaz">6. Pantallas de gestión</a></li>
+    <li><a class="sub" href="#revisar">6.1 Por revisar</a></li>
+    <li><a class="sub" href="#coordinacion">6.2 Coordinación</a></li>
+    <li><a class="sub" href="#escalados">6.2 bis Escalados, destacados y seguimiento</a></li>
+    <li><a class="sub" href="#fusionar">6.2 ter Fusionar y reasignar</a></li>
+    <li><a class="sub" href="#informes">6.2 quater Informes para clientes</a></li>
+    <li><a class="sub" href="#cronos">6.3 Cronómetros y tiempo del equipo</a></li>
+    <li><a class="sub" href="#jornada">6.4 Control horario del equipo</a></li>
+    <li><a class="sub" href="#documentacion">6.5 Documentación al personal</a></li>
+    <li><a class="sub" href="#clientes">6.6 Empresas y contactos</a></li>
+    <li><a class="sub" href="#subcontratas">6.7 Subcontratas</a></li>
+    <li><a class="sub" href="#proyectos">6.8 Proyectos</a></li>
+    <li><a class="sub" href="#conocimiento">6.9 Base de conocimiento</a></li>
+    <li><a class="sub" href="#inventario">6.10 Inventario</a></li>
+    <li><a class="sub" href="#intune">6.10 bis Importar desde Intune</a></li>
+    <li><a class="sub" href="#pedidos">6.11 Pedidos</a></li>
+    <li><a class="sub" href="#estadisticas">6.12 Estadísticas y valoraciones</a></li>
+    <li><a href="#administracion">7. Administración</a></li>
+    <li><a class="sub" href="#equipo">7.1 Equipo</a></li>
+    <li><a class="sub" href="#grupos">7.2 Grupos</a></li>
+    <li><a class="sub" href="#plazos">7.3 Plazos</a></li>
+    <li><a class="sub" href="#correo">7.4 Correo y Microsoft 365</a></li>
+    <li><a class="sub" href="#respuestas">7.6 Respuestas</a></li>
+    <li><a class="sub" href="#ajustes">7.7 Ajustes</a></li>
+    <li><a class="sub" href="#inactividad">7.7 bis Cierre por inactividad</a></li>
+    <li><a class="sub" href="#numeracion">7.7 quater Numeración de los tickets</a></li>
+    <li><a class="sub" href="#doble-factor">7.7 bis Doble factor</a></li>
+    <li><a class="sub" href="#categorias">7.8 Categorías</a></li>
+    <li><a class="sub" href="#ia">7.9 Asistente de IA</a></li>
+    <li><a class="sub" href="#dominios">7.10 Dominios</a></li>
+    <li><a class="sub" href="#legal-datos">7.11 Datos legales</a></li>
+    <li><a class="sub" href="#datos">7.12 Datos: exportar e importar</a></li>
+    <li><a class="sub" href="#auditoria">7.13 Auditoría</a></li>
+    <li><a href="#parametros">8. Referencia de ajustes</a></li>
+    <li><a href="#ejemplos">9. Ejemplos</a></li>
+    <li><a href="#problemas">10. Resolución de problemas</a></li>
+    <li><a href="#legal">11. Aviso legal</a></li>
+  </ul>
+</nav>
+<main>
+<header class="page-header">
+  <h1>Manual del administrador</h1>
+  <div class="version">Soporte multiempresa · versión 0.25.2 · Masoft.es · 20/10/2026</div>
+  <div class="tagline">Poner en marcha y gestionar una empresa de soporte en MASupport: equipo y roles, clientes, subcontratas, correo, plazos, ajustes, IA, control horario, documentación al personal, coordinación, proyectos, inventario, pedidos, estadísticas, datos y auditoría.</div>
+</header>
+
+<section id="introduccion">
+<h2>1. Introducción y propósito</h2>
+<p>Este manual es para el <strong>administrador</strong> de una empresa de soporte que atiende a varias empresas cliente. Explica cómo poner en marcha la empresa, dar acceso al equipo, a las subcontratas y a los clientes, configurar el correo, los plazos, la IA y los ajustes, y todo lo que puede hacer en el día a día: el administrador ve y puede hacer todo lo de su empresa.</p>
+<p>Cada perfil tiene su manual: <strong>Manual del técnico</strong> (atender tickets, cronómetros, jornada, partes y aplicación móvil), <strong>Manual de supervisión y coordinación</strong>, <strong>Manual de Administración</strong> (pedidos, escalados, informes, kilómetros y documentación) y <strong>Manual de usuarios</strong> (el portal de los clientes y el IT interino de un cliente). Este manual remite a ellos para el detalle de cada pantalla de uso diario.</p>
+</section>
+
+<section id="caracteristicas">
+<h2>2. Características principales</h2>
+<div class="feature-list">
+  <div class="feature-item"><div class="feature-icon">&#128101;</div><div class="feature-text"><strong>Equipo y roles</strong><span>Personal propio y de subcontratas desde la misma pantalla; siempre queda un administrador.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#127970;</div><div class="feature-text"><strong>Clientes</strong><span>Empresas con contrato, plazos y bolsa de horas; contactos con nivel usuario, autorizado o directivo.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128233;</div><div class="feature-text"><strong>Correo</strong><span>Buzones IMAP/SMTP o Microsoft 365 que crean tickets y envían respuestas.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#9201;</div><div class="feature-text"><strong>Plazos (SLA)</strong><span>Por prioridad, horario laborable o 24×7, festivos; parados en las esperas.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128336;</div><div class="feature-text"><strong>Control horario</strong><span>Registro diario de jornada inalterable, correcciones, PDF, Excel y enlace para la Inspección.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128196;</div><div class="feature-text"><strong>Documentación</strong><span>Nóminas, vacaciones y avisos al personal con «He leído» y aceptación registrados.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128161;</div><div class="feature-text"><strong>Conocimiento e IA</strong><span>Base de conocimiento propia y asistente de IA con el proveedor que elijas.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128203;</div><div class="feature-text"><strong>Proyectos</strong><span>Tickets agrupados con presupuesto de horas, avisos al 80/100 % e informe al cliente.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128187;</div><div class="feature-text"><strong>Inventario y pedidos</strong><span>Equipos de cada cliente, configuración, cambios de equipo y pedidos sin importes.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128200;</div><div class="feature-text"><strong>Estadísticas y datos</strong><span>Cumplimiento, satisfacción, tiempo facturable, exportar e importar desde otros programas.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128274;</div><div class="feature-text"><strong>Seguridad y auditoría</strong><span>Doble factor que decides cuenta a cuenta, registro de todas las acciones.</span></div></div>
+</div>
+</section>
+
+<section id="requisitos">
+<h2>3. Requisitos</h2>
+<table>
+  <tr><th>Elemento</th><th>Requisito</th><th>Notas</th></tr>
+  <tr><td>Navegador</td><td>Edge, Chrome, Firefox o Safari actuales</td><td>Mejor en el ordenador para la administración.</td></tr>
+  <tr><td>Aplicación de autenticación</td><td>Microsoft Authenticator, Google Authenticator u otra</td><td>No es obligatoria para nadie de partida; tú decides en qué cuentas (apartado 7.7 bis). Muy recomendada para la tuya.</td></tr>
+  <tr><td>Dominio de acceso</td><td>Tu dirección automática <code>tuempresa.masupport.es</code> (funciona siempre) y, si quieres, dominios tuyos verificados</td><td>Para uno tuyo: registros CNAME y TXT en tu DNS (Administración › Dominios). La automática no se quita.</td></tr>
+  <tr><td>Buzón de correo (recomendado)</td><td>IMAP/SMTP o Microsoft 365</td><td>Sin buzón ni correo de la plataforma no salen invitaciones ni avisos por correo.</td></tr>
+  <tr><td>Datos legales</td><td>Razón social, domicilio, correo y NIF</td><td>Obligatorios para el aviso legal del portal (LSSI art. 10.1).</td></tr>
+  <tr><td>Proveedor de IA (opcional)</td><td>Cuenta y clave de API de Anthropic, OpenAI, Azure OpenAI o un servidor compatible</td><td>Lo contratas tú; es subencargado del tratamiento.</td></tr>
+  <tr><td>Aplicación móvil (técnicos)</td><td>Android 8 o superior</td><td>Cada persona la descarga desde su <em>Mi perfil</em>.</td></tr>
+</table>
+</section>
+
+<section id="puesta">
+<h2>4. Puesta en marcha</h2>
+<div class="flow"><div class="flow-step">Activar tu acceso</div><div class="flow-step">Doble factor</div><div class="flow-step">Datos legales</div><div class="flow-step">Correo</div><div class="flow-step">Plazos y grupos</div><div class="flow-step">Equipo</div><div class="flow-step">Clientes y subcontratas</div><div class="flow-step">Ajustes</div></div>
+<ol>
+  <li><strong>Activa tu acceso</strong> con el enlace de invitación y pon tu contraseña. Después activa el <strong>doble factor</strong> desde tu perfil (muy recomendado para el administrador) y guarda los códigos de recuperación.</li>
+  <li><strong>Administración › Datos legales:</strong> sin ellos el Resumen avisa en rojo y el aviso legal del portal queda incompleto.</li>
+  <li><strong>Administración › Correo:</strong> añade el buzón de soporte y pulsa <em>Probar</em>.</li>
+  <li><strong>Plazos</strong> y <strong>Grupos</strong>: los de por defecto valen para empezar.</li>
+  <li><strong>Equipo:</strong> invita a tu personal y al de las subcontratas con su rol.</li>
+  <li><strong>Clientes › Empresas y Contactos</strong>, e invita al portal a quien vaya a usarlo.</li>
+  <li>Revisa <strong>Ajustes</strong> (prioridades, cierre automático, tiempo, control horario, documentación, seguridad, imagen, IA) y <strong>Categorías</strong>.</li>
+  <li>Si vienes de otro programa (Freshdesk, Zendesk…), trae los datos con <strong>Administración › Datos</strong>.</li>
+</ol>
+<h3 id="invitaciones">4.1 Invitaciones sin correo configurado</h3>
+<p>Cada invitación (equipo, subcontratas y clientes) se envía por el buzón de la empresa o, si no hay, por el correo de la plataforma. Si no hay ninguno, el correo no llega: usa <strong>Copiar enlace</strong> junto a la persona invitada en <em>Equipo</em>, en la ficha de la <em>subcontrata</em> o en la del <em>contacto</em>. El enlace caduca en 72 horas y debe recibirlo solo esa persona. Al personal propio solo lo invita el administrador; a clientes y subcontratas, también el coordinador.</p>
+<h3 id="recuperar">4.2 Recuperar el administrador</h3>
+<p>MASupport impide quedarse sin administrador: <strong>nadie puede cambiar su propio rol</strong> (en tu fila de Equipo el rol aparece fijo, con la etiqueta «Tú») y no se puede quitar el rol ni dar de baja al último administrador que puede entrar. Un administrador invitado que aún no ha puesto contraseña no cuenta.</p>
+<p>Si aun así la empresa se queda sin nadie que la administre, hay dos formas de devolver el rol a una persona del equipo:</p>
+<ul>
+  <li><strong>Desde la plataforma</strong> (Masoft): <em>Empresas › Restaurar un administrador</em>, con el correo de la persona.</li>
+  <li><strong>Desde la consola del servidor:</strong> <code>RESTAURAR_ADMIN.bat</code> (pide el correo y la empresa).</li>
+</ul>
+<p>En ambos casos se cierran sus sesiones abiertas y queda en la auditoría. Si esa persona aún no tiene contraseña, se le da un enlace de invitación.</p>
+</section>
+
+<section id="roles">
+<h2>5. Roles y permisos</h2>
+<table>
+  <tr><th>Rol</th><th>Qué ve</th><th>Qué puede hacer</th></tr>
+  <tr><td>Administrador</td><td>Todo lo de su empresa.</td><td>Todo, incluida la Administración, la auditoría, la Documentación, cambiar tiempo confirmado y suprimir datos de contactos.</td></tr>
+  <tr><td>Coordinador</td><td>Todos los tickets, asistencias, clientes, inventario y el equipo.</td><td>Repartir y reasignar, Por revisar, escalados y seguimiento, clientes y subcontratas (y sus invitaciones), validar partes, inventario, proyectos, informes (preparar y aprobar), tiempo y control horario del equipo y estadísticas. Sin la Administración.</td></tr>
+  <tr><td>Supervisor</td><td>Los tickets de los grupos que supervisa y los suyos.</td><td>Repartir los sin asignar de sus grupos, fusionar, Coordinación de sus grupos, agenda del equipo, cronómetros de sus técnicos, pedir asistencias (no validarlas), aceptar fotos de su grupo y publicar conocimiento.</td></tr>
+  <tr><td>Técnico</td><td>Sus tickets asignados (y la cola si se permite).</td><td>Responder, cronometrar, fichar, su agenda y sus asistencias.</td></tr>
+  <tr><td>Administración</td><td>Todos los pedidos, los tickets escalados a administración (mientras lo estén), los informes y los kilómetros.</td><td>Presupuesto, aceptación y pedido al proveedor; atender sus escalados; preparar informes (no aprobarlos); consultar kilómetros; enviar documentación al personal. Ni tickets, ni asistencias, ni agenda, ni inventario, ni aplicación móvil.</td></tr>
+  <tr><td>Responsable externo</td><td>Las asistencias de su subcontrata.</td><td>Aceptar, rechazar, repartir entre sus técnicos y hacer partes.</td></tr>
+  <tr><td>Técnico externo</td><td>Solo sus asistencias.</td><td>Aceptar, llegada y parte con firma; nunca la conversación completa del ticket.</td></tr>
+  <tr><td>IT interino</td><td>Todos los tickets de <strong>una</strong> empresa cliente (conversación pública y notas del IT, nunca las notas internas) y su inventario.</td><td>Solo añadir notas para el equipo (moradas, sin correos). No responde al cliente, no cambia estados, no crea tickets ni toca equipos. Sin agenda, asistencias, control horario ni aplicación móvil.</td></tr>
+  <tr><td>Cliente</td><td>Sus solicitudes (o las de su empresa si se le permite), pedidos y equipos.</td><td>Según su nivel: usuario (solo solicitudes), autorizado o directivo (además pide material y aprueba presupuestos).</td></tr>
+</table><div class="alert-info">El doble factor no se exige a nadie de partida: en Administración › Doble factor se activa o se quita en cada cuenta, también en la del administrador. Recomendado al menos para administradores, coordinadores, Administración e IT interino.</div>
+<h3 id="solo-admin">5.1 Lo que solo hace el administrador</h3>
+<table>
+  <tr><th>Qué</th><th>Dónde</th></tr>
+  <tr><td>Invitar al personal propio y al IT interino de un cliente, cambiar roles, grupos, fichaje y bajas</td><td>Administración › Equipo (apartado 7.1). A clientes y subcontratas también los invita coordinación.</td></tr>
+  <tr><td>Toda la configuración: grupos, plazos, correo y Microsoft 365, respuestas, ajustes, doble factor, categorías, IA, dominios, datos legales, numeración</td><td>Administración (capítulo 7).</td></tr>
+  <tr><td>Exportar e importar todos los datos y consultar la auditoría</td><td>Administración › Datos y Auditoría.</td></tr>
+  <tr><td>Ver las <strong>situaciones de conflicto</strong> y decidir sobre sus capturas</td><td>Coordinación (apartado 6.2).</td></tr>
+  <tr><td><strong>Suprimir los datos</strong> de un contacto</td><td>Ficha del contacto (apartado 6.6).</td></tr>
+  <tr><td>Cambiar tiempo ya <strong>confirmado</strong></td><td>Tiempo del equipo › Mi tiempo de la persona (apartado 6.3).</td></tr>
+  <tr><td>Crear el <strong>enlace para la Inspección de Trabajo</strong></td><td>Control horario del equipo (apartado 6.4).</td></tr>
+  <tr><td>Consultar los <strong>kilómetros</strong> (junto con el rol Administración)</td><td>Asistencias › Kilómetros (apartado 6.11).</td></tr>
+  <tr><td>Registrar presupuestos y pedidos al proveedor si no hay nadie con el rol Administración (los avisos de pedidos te llegan entonces a ti)</td><td>Pedidos (apartado 6.11).</td></tr>
+</table>
+</section>
+
+<section id="interfaz">
+<h2>6. Pantallas de gestión</h2>
+<p>Además de lo del técnico (Inicio, Tickets, Asistencias, Agenda, Control horario, Documentación, Pedidos, Mi tiempo, Cronómetros y Conocimiento), el administrador y el coordinador tienen <strong>Por revisar</strong>, <strong>Coordinación</strong>, el bloque <strong>Clientes</strong> (Empresas, Contactos, Subcontratas e Inventario) y <strong>Gestión</strong> (Proyectos y Estadísticas). Solo el administrador tiene <strong>Administración</strong>. El detalle de estas pantallas, pensado para coordinación, está también en el Manual de supervisión y coordinación.</p>
+<p>En las listas de tickets, el <strong>asunto en rojo</strong> indica que el cliente lo ha reabierto y en <strong>azul</strong> que ha respondido. Las <strong>notas internas</strong> que dejéis administración o coordinación en un ticket asignado a otra persona salen en rojo para el técnico, como «Nota de coordinación».</p>
+
+<h3 id="revisar">6.1 Por revisar</h3>
+<p>Correos de remitentes desconocidos, correos que el servidor marca como <strong>posible suplantación</strong> y <strong>solicitudes de acceso al portal</strong>. Nada entra como cliente sin aprobación. En cada uno: ver el mensaje, elegir o crear la empresa (con opción de asociarle el dominio del remitente), poner el nombre del contacto y aceptar (crea contacto y ticket, o envía la invitación al portal) o <strong>Descartar</strong> (se borra su contenido).</p>
+
+<h3 id="coordinacion">6.2 Coordinación</h3>
+<ul>
+  <li><strong>Cola sin asignar</strong> con prioridad y plazo, y <em>Asignar a</em> en un clic (indica quién está «No disponible»).</li>
+  <li><strong>Carga del equipo:</strong> abiertos, urgentes y fuera de plazo de cada técnico.</li>
+  <li><strong>Valoraciones del equipo</strong> (últimos 30 días): media, número y valoraciones de 1-2 estrellas de cada técnico (peor media primero) y las últimas con su comentario. El supervisor ve las de su grupo. <em>Ver todas</em> lleva a Estadísticas.</li>
+  <li><strong>Situaciones de conflicto</strong> (solo el administrador): cada escalado por «Situación de conflicto» deja un aviso <strong>permanente</strong>, aunque coordinación lo atienda, el ticket se resuelva o se borre. Muestra quién escaló y por qué, el estado del ticket, si está atendido y por quién, y cuántas actuaciones han tenido el técnico y coordinación desde entonces. Al abrirlo ves todo lo hecho en el ticket desde el escalado (también notas internas) o, si el ticket se borró, la <strong>captura</strong> que se guardó en ese momento (conversación completa, escalados y tiempo), que solo se ve ahí. <em>Revisado</em> lo pasa al final de la lista, pero nunca se borra: la aplicación no tiene permiso para borrar estos avisos. Cada consulta queda en la auditoría. Solo los ve el administrador: ni los contactos, ni el IT interino, ni las subcontratas, ni el resto del equipo.</li>
+  <li><strong>Supresión de datos y capturas de conflicto:</strong> si suprimes un contacto que aparece en la captura de un conflicto (o el ticket se borra después de haberlo suprimido), te llega un aviso y el conflicto muestra «Supresión de datos: decide». Elige <em>Anonimizar sus datos</em> (quita sus mensajes y su nombre, correo y teléfono de la captura; no se puede deshacer) o <em>Conservar para reclamaciones</em> (solo si hacen falta para formular, ejercer o defender reclamaciones, RGPD art. 17.3.e). Lo conservado se puede anonimizar más adelante. La decisión queda en la auditoría.</li>
+  <li><strong>Base de conocimiento › Repetido:</strong> errores que se repiten en varias empresas cliente (también llega un aviso semanal).</li>
+  <li><strong>Asistencias</strong> por estado, con las que esperan material.</li>
+  <li><strong>Agenda del equipo</strong> (administrador, coordinador y supervisor): vista <strong>Día</strong> (una columna por técnico; arrastra una cita a otro técnico para pasársela) o <strong>Mes</strong> (todas las citas del mes con el nombre de quién la tiene; arrastra una cita a otro día para moverla; «+N más» y el número del día llevan a ese día). Se puede ver todo el equipo o un técnico; la última vista elegida se recuerda.</li>
+</ul>
+<p><strong>Pedir una asistencia</strong> (en la ficha del ticket): a una subcontrata (con técnico concreto o que la reparta su responsable) o a un técnico propio; modalidad presencial o remota, duración, fecha, dirección, contacto e instrucciones. Al terminar, el parte se <strong>valida</strong> o se <strong>devuelve para corregir</strong>; también se puede <strong>anular</strong>.</p>
+
+<h3 id="escalados">6.2 bis Escalados, destacados y seguimiento</h3>
+<ul>
+  <li><strong>Escalados:</strong> cuando alguien del equipo escala un ticket (apoyo técnico, administración, soporte externo, conflicto u otros, con motivo), os llega un aviso a coordinadores y administradores; los «para administración» también al rol Administración. Están en <strong>Escalados</strong> (menú, con contador) y arriba en <strong>Coordinación</strong>. En la ficha del ticket, el aviso rojo permite <em>Dar por atendido</em> con una respuesta opcional, que le llega a quien lo escaló. El rol Administración ve los suyos en <em>Escalados</em> y abre una vista reducida del ticket (conversación y nota interna) solo mientras siga escalado. Los de <strong>conflicto</strong> salen siempre los primeros y destacados en rojo.</li>
+  <li><strong>Escalados externos:</strong> las reclamaciones del IT interino o de un directivo del cliente cuando el plazo de resolución lleva más de 24 horas laborables vencido (motivo de una lista y explicación obligatoria). Las respondéis coordinación o tú desde <em>Escalados › Escalados externos</em>; el cliente ve la respuesta en su ticket. Solo en empresas multiempresa.</li>
+  <li><strong>Destacados</strong> (todo el equipo) y <strong>Seguimiento</strong> (solo administradores y coordinadores) son personales. En <em>Seguir este ticket</em>, cualquier cambio (mensaje del cliente, respuesta, nota interna de otra persona, estado, prioridad, tipo, categoría, grupo, asignación, escalado, cierre…) crea una novedad en la sección <strong>Seguimiento</strong>, aparte de la campana, con contador de no leídas. Al abrir el ticket sus novedades pasan a leídas; también <em>Marcar todo como leído</em>. Cada marca se puede <em>Archivar</em> (con <em>Ver / Ocultar archivados</em>) o quitar. Cada sección solo sale en el menú si tiene contenido, aunque sea archivado.</li>
+</ul>
+<h3 id="fusionar">6.2 ter Fusionar y reasignar tickets</h3>
+<ul>
+  <li><strong>Al reasignar</strong> (desde la ficha, las propiedades, la lista o Coordinación, también tras un escalado) cada técnico conserva <strong>su</strong> tiempo: si el anterior tenía el cronómetro de ese ticket, se para en ese momento y el tramo queda guardado a su nombre (lo que ya tenía en pausa ya estaba guardado); el nuevo empieza con su propio cronómetro y no hereda tiempo. El anterior recibe el aviso «Te han quitado el ticket» con lo guardado y lo confirma en su <em>Mi tiempo</em>; en el ticket queda anotado.</li>
+  <li><strong>Asignar y reasignar pulsando sobre el nombre</strong>: en la lista de tickets, en la ficha y en Coordinación se pulsa sobre <em>Sin asignar</em> (o sobre el nombre de quien lo tiene) y se abre un menú con las personas agrupadas en Coordinación, Supervisores y Técnicos, según la jerarquía: el <strong>administrador</strong> a cualquiera; el <strong>coordinador</strong> a supervisores, técnicos o a sí mismo; el <strong>supervisor</strong>, en los sin asignar de sus grupos, a sí mismo o a técnicos; el <strong>técnico</strong> solo a sí mismo y solo en los sin asignar. Un ticket ya asignado solo lo <strong>reasignan el administrador y el coordinador</strong> (pulsando sobre el nombre del técnico). A quien se lo quitan le llega un aviso y conserva su tiempo.</li>
+  <li><strong>Fusionar</strong> (administrador, coordinador y el supervisor del grupo): en la ficha, botón <em>Fusionar</em>; escribe los números de los otros tickets (solo del mismo cliente) y elige cuál es el <strong>principal</strong>. Puedes añadir una <strong>nota de la fusión</strong> (opcional; con la IA activa, <em>Preparar la nota con IA</em> la redacta y la revisas). El principal sigue como un ticket normal y muestra al principio «TICKET FUSIONADO CON EL NÚMERO» con el enlace a cada uno; la nota queda como nota interna. Los fusionados se cierran, muestran «Este ticket está fusionado en el #N» y su conversación sigue allí. Quien abrió los fusionados pasa a copia del principal. No se avisa al cliente; en su portal ve «Esta solicitud se ha unido a la #N».</li>
+</ul>
+<h3 id="informes">6.2 quater Informes para clientes (con aprobación)</h3>
+<p>Menú <strong>Informes</strong> (administrador, coordinación y Administración). Tres tipos, en PDF con el logotipo y el color de tu empresa, cifras destacadas, tablas y «Página X de Y»:</p>
+<ul>
+  <li><strong>Mensual</strong> de un cliente o de <em>todos los que tuvieron actividad</em> en el mes: solicitudes recibidas, resueltas y abiertas al cierre, tiempo dedicado (el confirmado), resueltas en plazo, primera respuesta media, valoración, bolsa de horas, reparto por tipo, categoría y prioridad, detalle de cada solicitud, asistencias y proyectos. Sin nombres de técnicos ni notas internas.</li>
+  <li><strong>De un proyecto</strong> (también con <em>Preparar informe para el cliente</em> en su ficha): estado, horas presupuestadas, dedicadas y restantes, tareas, asistencias y material.</li>
+  <li><strong>De una incidencia</strong> (también con el botón <em>Informe</em> de la ficha del ticket): datos, tiempo dedicado, plazo, resolución, la conversación que ya vio el cliente (sin notas internas), asistencias con su trabajo realizado y material.</li>
+</ul>
+<div class="flow"><div class="flow-step">Preparar (borrador)</div><div class="flow-step">Destinatarios y presentación</div><div class="flow-step">Vista previa</div><div class="flow-step">Pedir aprobación</div><div class="flow-step">Aprobar y enviar</div></div>
+<p>Destinatarios: de partida los contactos marcados como <strong>Responsable: recibe los informes</strong> en su ficha (y, en el de una incidencia, quien la abrió); se pueden añadir otros correos (hasta 20). Al <strong>pedir la aprobación</strong> el PDF queda guardado con su huella SHA-256 y ya no se puede cambiar: lo que se aprueba es exactamente lo que se envía. Lo aprueba un <strong>coordinador o administrador</strong> distinto de quien lo preparó (si no hay nadie más, él mismo); también puede <em>Devolver</em> con el motivo, y vuelve a borrador. Al aprobar se envía un correo por destinatario con el PDF adjunto (por el buzón de envío de la empresa, SMTP o Microsoft 365). Un informe enviado no se borra. Todo queda en la auditoría.</p>
+<p>En Ajustes, <em>Preparar el día 1 los informes mensuales del mes anterior</em> deja los borradores hechos y avisa a Administración y al administrador; siguen necesitando aprobación.</p>
+<h3 id="cronos">6.3 Cronómetros y tiempo del equipo</h3>
+<ul>
+  <li><strong>Cronómetros</strong>, por jerarquía: el <strong>administrador</strong> ve los de todo el equipo; el <strong>coordinador</strong>, los suyos y los de supervisores y técnicos; el <strong>supervisor</strong>, los suyos y los de los técnicos de sus grupos. Se ven en vivo (cada 30 segundos) los que están en marcha, en pausa y los detenidos hoy, con lo trabajado hoy en cada ticket y el total del ticket, y con búsqueda y filtros por estado y persona. Pueden <em>Pausar</em> o <em>Detener</em> el de otra persona (pide confirmación); a esa persona le llega un aviso y queda en la auditoría. No pueden ponerlo en marcha por ella.</li>
+  <li><strong>Tiempo del equipo</strong> (administrador y coordinador): por día, semana, mes o fechas, con registrado, sin registrar, tickets, pendiente de confirmar y por revisar de cada persona. Desde ahí se abre <em>Mi tiempo</em> de cualquiera para corregir lo pendiente; el administrador puede cambiar también lo confirmado.</li>
+</ul>
+
+<h3 id="jornada">6.4 Control horario del equipo</h3>
+<p>Si el control horario está activo (Ajustes), <strong>Control horario</strong> muestra al administrador, a los coordinadores y a Administración el registro de todo el equipo (art. 34.9 del Estatuto de los Trabajadores):</p>
+<ul>
+  <li><strong>Ahora:</strong> estado de cada persona (fuera, trabajando o en pausa) y su entrada de hoy.</li>
+  <li><strong>Mes:</strong> jornadas de cada persona, con <em>PDF</em> por persona y <strong>Excel</strong> de todo el equipo.</li>
+  <li><strong>Corrección:</strong> <em>Añadir un fichaje</em> (fecha y hora) o <em>Anular un fichaje</em>, con motivo. La tiene que <strong>aceptar la persona</strong>; lo registrado no cambia: se añade la corrección.</li>
+  <li><strong>Correcciones pendientes</strong> que piden las personas: <em>Aprobar</em> o <em>Rechazar</em>. La tiene que aprobar otra persona de coordinación, nunca quien la pide.</li>
+  <li><strong>Enlace para la Inspección de Trabajo</strong> o la representación legal (el administrador y Administración): fechas desde/hasta y para quién (opcional). Es de solo lectura, vale 30 días, permite descargar el Excel y cada consulta queda registrada.</li>
+  <li>Si alguien alterase el registro, sale el aviso <strong>Registro alterado</strong> (cada fichaje está encadenado al anterior con una huella).</li>
+</ul>
+<div class="alert-info">Se guarda la hora, el origen (web o aplicación) y la IP; sin ubicación. Se conserva 4 años. Sin fichar solo se avisa: no se bloquea el trabajo. En <em>Equipo</em> puedes quitar el fichaje a quien no sea trabajador por cuenta ajena (socios, autónomos) con el botón <em>Ficha jornada / No ficha</em>.</div>
+
+<h3 id="documentacion">6.5 Documentación al personal</h3>
+<p>El administrador y el rol <strong>Administración</strong> envían al personal nóminas, calendarios de vacaciones, avisos e información administrativa. Solo en la web.</p>
+<div class="flow"><div class="flow-step">Nuevo envío</div><div class="flow-step">Tipo, título, texto, archivo</div><div class="flow-step">Destinatarios</div><div class="flow-step">Enviar</div><div class="flow-step">Registro de lectura</div></div>
+<ul>
+  <li><strong>Nuevo envío:</strong>
+    <ul>
+      <li><em>Tipo:</em> Nómina, Vacaciones, Aviso, Información administrativa u Otro.</li>
+      <li><em>Título</em> (obligatorio) y <em>texto</em> (obligatorio si no adjuntas archivo).</li>
+      <li><em>Archivo</em> (opcional): PDF, imagen, Word, Excel, OpenDocument o texto. Se guarda cifrado y solo lo abren los destinatarios y administración.</li>
+      <li><em>Pedir aceptación:</em> además de «He leído», la persona responde «Acepto / Recibí conforme» o «No conforme» con el motivo.</li>
+      <li><em>Destinatarios:</em> grupos enteros (técnicos y supervisores, coordinación, administración, subcontratas) y/o personas concretas. Solo salen los grupos visibles en Ajustes.</li>
+    </ul></li>
+  <li><strong>Nóminas:</strong> una sola persona por envío y nunca a una subcontrata (MASupport lo impide).</li>
+  <li>Cada destinatario recibe un aviso (respetando su horario). Si alguien responde «No conforme», te llega un aviso con su comentario.</li>
+  <li><strong>Enviados:</strong> lista con tipo, quién lo envió, fecha y contadores de leídos y respondidos.</li>
+  <li><strong>Registro</strong> de cada envío: abierto, leído y respuesta de cada persona con fecha y hora. <strong>Registro (CSV)</strong> lo exporta con las IP y la huella SHA-256 del archivo.</li>
+  <li><strong>Retirar:</strong> los destinatarios dejan de poder abrirlo; el registro se conserva. Un envío nunca se borra.</li>
+  <li>A los días que fijes en Ajustes (7 por defecto), quien lo envió y el rol Administración reciben un aviso con quién sigue sin leerlo (una sola vez por envío).</li>
+</ul>
+
+<h3 id="clientes">6.6 Empresas y contactos</h3>
+<table>
+  <tr><th>Campo de la empresa</th><th>Para qué sirve</th></tr>
+  <tr><td>Nombre, NIF, dirección y teléfono</td><td>Datos de la empresa cliente.</td></tr>
+  <tr><td>Dominios de correo</td><td>Un correo de estos dominios se asocia solo a esta empresa.</td></tr>
+  <tr><td>Contrato y Plazos (SLA)</td><td>Los de por defecto o unos propios.</td></tr>
+  <tr><td>Prioridad mínima</td><td>Ningún ticket suyo entra por debajo.</td></tr>
+  <tr><td>Bolsa de horas y periodo</td><td>Horas contratadas; se descuenta el tiempo confirmado con mínimo y redondeo (no el de los proyectos). Aviso al 80 % y al 100 %.</td></tr>
+  <tr><td>Mínimo facturable y redondeo</td><td>0 = los generales de la empresa.</td></tr>
+  <tr><td>Notas internas · Empresa activa</td><td>Solo las ve el equipo.</td></tr>
+</table>
+<p>En la ficha del <strong>contacto</strong>:</p>
+<ul>
+  <li><strong>Datos:</strong> nombre, empresa (o particular), correo, teléfono y cargo.</li>
+  <li><strong>Nivel en el portal:</strong> <em>Usuario</em> (solo abre y sigue solicitudes), <em>Autorizado</em> (además pide material y aprueba presupuestos) o <em>Directivo</em> (como autorizado y sus mensajes se destacan en violeta para el equipo). El informático propio del cliente no es un contacto: se invita en <strong>Equipo</strong> con el rol <em>IT interino</em> (apartado 7.1).</li>
+  <li>Los contactos <em>autorizados</em> y <em>directivos</em> aparecen en <strong>Solicitar autorización</strong>, junto a «Respuesta predefinida» en la ficha del ticket: al elegir uno se pone en copia y se añade al mensaje «Para esta solicitud es necesaria autorización explícita. Pongo a @Nombre en copia para agilizar dicha autorización.».</li>
+  <li>Si en el portal ve <strong>todos</strong> los tickets de su empresa (si no, solo los suyos y aquellos en los que está en copia).</li>
+  <li><strong>Responsable: recibe los informes</strong> (destinatario de partida de los informes en PDF).</li>
+  <li><strong>Acceso al portal:</strong> invitar, reenviar, <em>Copiar enlace</em>, <em>Retirar el acceso</em> y <em>Reiniciar doble factor</em>.</li>
+  <li><strong>Exportar sus datos</strong> y, solo el administrador, <strong>Suprimir datos</strong> (quedan bloqueados y se destruyen al acabar el plazo legal; no se puede deshacer). Si aparece en la captura de una situación de conflicto, decides en ese momento si se anonimiza o se conserva (ver Coordinación).</li>
+</ul>
+<p><strong>Personas en copia:</strong> en cada ticket se pueden poner en copia contactos de la misma empresa (ven el ticket en su portal) o correos externos (solo reciben los correos y pueden contestar por correo).</p>
+
+<h3 id="subcontratas">6.7 Subcontratas</h3>
+<p>Autónomos o empresas con técnicos: NIF, correo de avisos, teléfono, zona y notas (sin tarifas: MASupport no lleva cantidades económicas). Sus personas se invitan en la ficha de la subcontrata o desde <strong>Equipo › Invitar</strong> (apartado 7.1) como <em>Técnico externo</em> (solo sus asistencias) o <em>Responsable externo</em> (reparte las de su empresa; un autónomo siempre es su propio responsable). Desactivar la subcontrata deja sin acceso a todos sus técnicos.</p>
+<div class="alert-warning">Las subcontratas tratan datos por tu cuenta: firma con cada una el acuerdo de encargo del tratamiento (RGPD art. 28) antes de darles acceso. Si el dato es de un cliente para el que tú eres encargado, necesitas además su autorización (art. 28.2 y 28.4).</div>
+
+<h3 id="proyectos">6.8 Proyectos</h3>
+<ul>
+  <li><strong>Nuevo proyecto:</strong> nombre, cliente, estado, horas presupuestadas (solo horas, sin importes: «40», «12,5» o «7:30»), referencia (nº de presupuesto o pedido del cliente), inicio, fin previsto, responsable y descripción (aparece en el informe del cliente).</li>
+  <li><strong>Vincular</strong> tickets (elige varios con Ctrl o Mayús, o escribe sus números separados por comas) y <em>Quitar del proyecto</em>.</li>
+  <li><strong>Horas:</strong> presupuestadas, dedicadas, restantes y sin confirmar, con barra de consumo y desglose por técnico. El tiempo de esos tickets cuenta para el proyecto, no para la bolsa de horas del cliente. Coordinación recibe aviso al 80 % y al 100 %.</li>
+  <li><strong>Informe:</strong> <em>Informe PDF</em> descarga una vista previa; <em>Preparar informe para el cliente</em> lo lleva a <a href="#informes">Informes</a>, donde sale solo con la aprobación de coordinación o de un administrador. Sin notas internas ni nombres de técnicos.</li>
+  <li><strong>Técnicos asignados:</strong> marca quién trabaja en el proyecto (reciben un aviso). Ven la ficha (sin informe ni edición), las notas, los archivos y todos los tickets del proyecto aunque no estén asignados a ellos.</li>
+  <li><strong>Notas para el equipo:</strong> contactos, dónde están los accesos (nunca las claves), decisiones… No salen en el informe del cliente. Las escriben coordinación y el responsable.</li>
+  <li><strong>Archivos:</strong> planos, presupuestos, documentación del cliente (hasta 15 MB cada uno). Los ven coordinación, el responsable y los técnicos asignados; los quita coordinación o quien los subió.</li>
+</ul>
+
+<h3 id="conocimiento">6.9 Base de conocimiento</h3>
+<ul>
+  <li>Una sola lista de artículos (Publicados, Borradores, Archivados y Todos, filtro por categoría y búsqueda; columnas de categoría, usos, acierto, última vez y estado). Cada artículo indica qué soluciones tiene: <span class="badge badge-default">Interna</span> y/o <span class="badge badge-default">A mostrar</span>. Los propuestos por la IA se marcan.</li>
+  <li><strong>Artículo:</strong> título (el problema como lo diría un usuario), síntomas, causa, categoría, a qué afecta, etiquetas y <strong>dos soluciones en el mismo artículo</strong>: la <em>Solución interna</em> (pasos técnicos; la ve siempre el equipo y, si marcas sus niveles, también los contactos Usuario, Autorizado o Directivo, que la ven como «Solución detallada») y la <em>Solución a mostrar</em> (pasos sencillos que el usuario puede seguir él solo; la ven siempre todos los contactos en el portal). Hace falta al menos una de las dos. Un artículo sin solución a mostrar no lo ve ningún contacto salvo los niveles marcados. El IT interino y las subcontratas no ven la base de conocimiento. Sin contraseñas ni datos de clientes.</li>
+  <li>Estados: <em>Borrador</em>, <em>Publicado</em> (sale en los tickets parecidos y en el portal a quien pueda verlo, con el apartado que le corresponde) y <em>Archivado</em> (deja de salir).</li>
+  <li>Los técnicos proponen artículos desde los tickets: llegan como borrador y el menú muestra cuántos hay por revisar.</li>
+  <li>Para cargar la base inicial de artículos de IT en una empresa ya en marcha: <code>CARGAR_CONOCIMIENTO.bat</code>.</li>
+</ul>
+
+<h3 id="inventario">6.10 Inventario, configuración y cambios</h3>
+<ul>
+  <li><strong>Inventario:</strong> equipos de todos los clientes con filtros (cliente, estado, tipo) y búsqueda por serie, modelo o persona; <em>Nuevo equipo</em>. En la ficha: datos, historial, estado con motivo, origen (pedido), tickets y asistencias.</li>
+  <li><strong>Plantillas de configuración:</strong> pasos para cada tipo de equipo (todos los clientes o uno). En la ficha del equipo eliges la plantilla y <em>La hago yo</em> o <em>Asignar a</em> un técnico: le llega un aviso, ve el equipo hasta terminarla y la tiene en su Inicio. Cada paso marcado queda en el historial con quién y cuándo.</li>
+  <li><strong>Cambio de equipo</strong> (<em>Sustituir por</em> en la ficha): 1) copiar datos, 2) entregar el nuevo (se marca al firmar el parte o a mano sin asistencia), 3) <strong>borrar los datos</strong> del que sale con método y justificante en PDF, 4) destino. Sin borrado registrado no se termina.</li>
+</ul>
+
+<h3 id="intune">6.10 bis Importar equipos desde Intune</h3>
+<p>Si un cliente gestiona sus equipos con Microsoft Intune, su inventario se importa desde la ficha de la empresa, apartado <strong>Intune</strong>:</p>
+<ol>
+  <li>En el <strong>Entra ID del cliente</strong> (lo hace su administrador o vosotros con su permiso): <em>Registros de aplicaciones › Nuevo registro</em>; en <em>Permisos de API</em> añade Microsoft Graph › <em>Permisos de aplicación</em> › <strong>DeviceManagementManagedDevices.Read.All</strong> (solo lectura) y pulsa <em>Conceder consentimiento de administrador</em>; en <em>Certificados y secretos</em> crea un secreto.</li>
+  <li>En MASupport escribe el <strong>inquilino</strong> (Directory ID), el <strong>id de la aplicación</strong> y el <strong>secreto</strong> (se guarda cifrado; para cambiar solo el inquilino o la aplicación, deja el secreto vacío) y pulsa <em>Guardar</em>.</li>
+  <li><strong>Importar ahora</strong>: crea los equipos que faltan y actualiza los que ya estaban, sin duplicar (primero por el identificador de Intune y después por número de serie). Vincula cada equipo con el contacto de la empresa cuyo correo coincide con el usuario de Intune. Rellena marca, modelo, nombre y número de serie solo si estaban vacíos; nunca cambia lo escrito a mano.</li>
+</ol>
+<p>En la ficha de cada equipo importado aparece el bloque <strong>Intune</strong>: sistema y versión, cumplimiento (<em>Cumple</em> / <em>No cumple</em>), disco cifrado, propiedad (empresa o personal), usuario y fecha de la última sincronización. Intune no indica si un Windows o macOS es portátil o sobremesa: los nuevos entran como «Portátil» y se corrige el tipo si hace falta. <em>Quitar la conexión</em> borra las credenciales; los equipos importados se quedan.</p>
+<div class="alert-info">Fuente: Microsoft Learn, «List managedDevices» y «managedDevice resource type» (Microsoft Graph v1.0), consultado el 18/10/2026. Requiere licencia de Intune en el inquilino del cliente. Solo se ha probado con un servidor simulado, no con un Intune real.</div>
+<h3 id="pedidos">6.11 Pedidos</h3>
+<div class="flow"><div class="flow-step">Solicitado</div><div class="flow-step">Presupuestado</div><div class="flow-step">Aceptado / Rechazado</div><div class="flow-step">Pedido al proveedor</div><div class="flow-step">Recibido</div></div>
+<p><strong>Kilómetros:</strong> en el parte de cada asistencia presencial el técnico escribe los <em>kilómetros de ida y vuelta</em> desde su punto de partida (entran en el parte, su PDF y su huella). El administrador y Administración los consultan <strong>dentro de Asistencias</strong>, en la pestaña <strong>Kilómetros</strong> (Administración la ve como su entrada «Asistencias»): kilómetros por técnico y periodo (por la fecha del parte firmado), el detalle de cada asistencia y la exportación en CSV, para decidir si se pagan aparte. No hay que activar nada en Ajustes.</p>
+<p>El rol <strong>Administración</strong> (y el administrador) registra el número de presupuesto, quién lo acepta en el cliente y cuándo, o el rechazo con motivo, y el proveedor con su número de pedido y la entrega prevista. Los contactos <em>autorizados</em> y <em>directivos</em> pueden pedir material y aprobar presupuestos desde el portal. El equipo registra la recepción con los números de serie. Los importes se llevan en vuestros programas de administración, no en MASupport.</p>
+<p><strong>Avisos de pedidos:</strong> un pedido nuevo avisa a Administración; el presupuesto, la aceptación, el rechazo, el pedido al proveedor y la recepción avisan a coordinación y a quien lo pidió; desde la 0.25.2 la aceptación o el rechazo del cliente (también desde su portal) y la cancelación avisan además a Administración. Si no hay nadie con el rol Administración, sus avisos te llegan a ti.</p>
+
+<h3 id="estadisticas">6.12 Estadísticas y valoraciones</h3>
+<p>Por periodo: atajos <em>Ayer</em>, <em>Hoy</em>, <em>Esta semana</em>, <em>Este mes</em>, <em>Mes pasado</em>, <em>Últimos 30 días</em> y <em>Este año</em>, o desde/hasta. Tickets nuevos, resueltos y abiertos ahora; respuesta y resolución en plazo; <strong>satisfacción</strong> media (de 1 a 5) con el número de valoraciones; tiempo registrado y facturable (con mínimo y redondeo); asistencias validadas; tablas por empresa cliente, por dónde entran, <strong>por categoría</strong> y por prioridad (lo de cada persona del equipo está en <strong>Equipo</strong>, debajo de Estadísticas: comparativa con la media y con el periodo anterior, evolución por semanas, valoraciones, carga, Excel y PDF; ver el manual de coordinación). Botones <strong>Tiempo facturable (Excel)</strong> y <strong>Asistencias (Excel)</strong> para tu programa de facturación. Los tickets aparcados no cuentan.</p>
+<p>El número de valoraciones del cuadro <em>Satisfacción</em> (y de las fichas de técnico y empresa) abre la <strong>lista de valoraciones</strong> del periodo: fecha, ticket, comentario, cliente, técnico y estrellas, con un resumen por técnico.</p>
+<p>En <strong>Equipo</strong>, <strong>pulsa en una persona</strong> para ver su detalle del mismo periodo (cada técnico y supervisor ve el suyo en <em>Estadísticas</em>), pensado para evaluarlo: tickets asignados, resueltos, abiertos y fuera de plazo; respuesta y resolución en plazo con sus medias; valoraciones (reparto por estrellas y comentarios); tiempo registrado, confirmado, sin confirmar y facturable, por cliente y por día, y frente a su <strong>jornada fichada</strong> (qué parte queda registrada en tickets); asistencias (tiempo y kilómetros); cómo cierra; resueltos por prioridad y categoría; escalados que ha hecho, y la lista de sus tickets con su tiempo y su valoración.</p>
+<p><strong>Pulsa en una empresa</strong> para ver lo mismo que el informe mensual, pero en pantalla y con más detalle: solicitudes recibidas, resueltas y abiertas, plazos, valoraciones con comentarios, tiempo dedicado y bolsa de horas, <strong>técnicos que la han atendido</strong> (tickets, resueltos y tiempo), <strong>quién ha pedido</strong> (solicitudes por persona), qué piden (tipo, categoría, prioridad y por dónde entran), equipos con más incidencias, asistencias, proyectos, pedidos por estado, escalados y todos los tickets del periodo.</p>
+<p>La <strong>valoración de cada ticket</strong> (estrellas y comentario del cliente) se ve en su ficha, junto a <em>Cómo se cerró</em> (encuesta, resumen, aviso o sin notificar, quién, cuándo y con cuánto tiempo).</p>
+</section>
+
+<section id="administracion">
+<h2>7. Administración</h2>
+<p>Pestañas: Resumen, Equipo, Grupos, Plazos, Correo y Microsoft 365, Respuestas, Ajustes, Doble factor, Dominios, Datos legales, Datos y Auditoría. El <strong>Resumen</strong> avisa si faltan datos legales o si un buzón falla, y muestra personas del equipo (con el límite del plan), grupos, buzones, dominios y el acceso a <em>Categorías de ticket</em>.</p>
+<h3 id="equipo">7.1 Equipo</h3>
+<p><strong>Invitar</strong> con nombre, correo y rol. El rol tiene tres apartados:</p>
+<ul>
+  <li><strong>Personal propio:</strong> Administrador, Coordinador, Supervisor, Técnico o Administración.</li>
+  <li><strong>Subcontrata:</strong> Responsable externo o Técnico externo, eligiendo además la <strong>Subcontrata</strong> (obligatoria; solo las activas). Si la subcontrata es un autónomo, siempre queda como responsable. Si aún no hay subcontratas, la pantalla te indica que la crees antes.</li>
+  <li><strong>Cliente › IT interino:</strong> el informático propio de un cliente, eligiendo la <strong>Empresa cliente</strong> (obligatoria; solo las activas). Ve todos los tickets y el inventario de esa empresa y solo añade notas para el equipo. No ficha jornada ni cuenta como técnico del plan.</li>
+</ul>
+<p>Tabla del personal propio: rol (se cambia en el desplegable y se guarda al momento, salvo en tu propia fila), doble factor, último acceso y estado (Invitado, Activo, Baja). Acciones: <em>Grupos</em> (miembro y supervisa), <em>Reenviar</em> y <em>Copiar enlace</em> mientras no haya aceptado, <em>Ficha jornada / No ficha</em>, <em>Reiniciar 2FA</em> (si ha perdido el móvil) y <em>Baja</em>/<em>Reactivar</em>. Debajo, <strong>Personal de subcontratas</strong> con su subcontrata, rol y estado (se gestionan en la ficha de su subcontrata) e <strong>IT interino de clientes</strong> con su empresa, doble factor, último acceso y estado; sus acciones son <em>Reenviar</em>/<em>Copiar enlace</em>, <em>Reiniciar 2FA</em> y <em>Baja</em>/<em>Reactivar</em> (su rol y su empresa no se cambian: se da de baja y se invita de nuevo).</p>
+<h3 id="grupos">7.2 Grupos</h3>
+<p>Departamentos (Sistemas, Redes…) con reparto automático: <em>Manual</em> (lo reparte coordinación), <em>Por turnos</em> o <em>Al que menos tickets abiertos tiene</em>, solo entre los miembros disponibles.</p>
+<h3 id="plazos">7.3 Plazos (SLA)</h3>
+<p>Horas de primera respuesta y de resolución por prioridad, horario laborable (desde/hasta) o servicio 24×7, festivos (DD/MM/AAAA, uno por línea) y cuál se usa por defecto para las empresas sin plazos propios. En «Esperando al cliente», «Esperando a un tercero» y «Aparcado» el plazo se para y al salir se alarga lo que estuvo parado.</p>
+<h3 id="correo">7.4 Correo y Microsoft 365</h3>
+<p>Una sola pestaña. Arriba, la <strong>Cuenta de Microsoft 365 de la empresa</strong> (inquilino, id de la aplicación y secreto cifrado, con la URI de redirección y los pasos de Entra ID): sirve para <em>Entrar con Microsoft</em> (casilla «Mostrar Entrar con Microsoft») y para los buzones de Microsoft 365, sin escribirla dos veces. Debajo, los <strong>buzones</strong>: al crear uno eliges el tipo <em>Microsoft 365 / Exchange Online</em> (con «Usar la cuenta de Microsoft 365 de la empresa» u «Otra cuenta») o <em>IMAP y SMTP</em>, y solo se muestran los campos de ese tipo.</p>
+<p>El correo de soporte de la empresa (el que reciben y al que escriben los clientes) puede ser de <strong>Microsoft 365 / Exchange Online</strong> o de cualquier proveedor con IMAP y SMTP. Cada buzón puede <em>leer</em> (crea tickets o los añade al suyo) y <em>enviar</em> (respuestas, invitaciones y avisos). Tipos: <strong>IMAP y SMTP</strong> (servidor, puertos, carpeta, usuario y contraseña, mejor de aplicación) o <strong>Microsoft 365</strong> (inquilino, aplicación y secreto). Grupo para los tickets nuevos. Botón <strong>Probar</strong>; el estado muestra Activo, Parado o Error.</p>
+<div class="alert-warning">Microsoft 365: no concedas permisos de correo en Entra ID (valdrían para todos los buzones). Asigna «Application Mail.ReadWrite» y «Application Mail.Send» solo para el buzón de soporte con RBAC para aplicaciones de Exchange Online.</div>
+<pre><span class="cmd">Connect-ExchangeOnline</span>
+<span class="cmd">New-ServicePrincipal</span> <span class="param">-AppId</span> <span class="string">&lt;id-aplicación&gt;</span> <span class="param">-ObjectId</span> <span class="string">&lt;id-objeto&gt;</span> <span class="param">-DisplayName</span> <span class="string">"MASupport"</span>
+<span class="cmd">New-ManagementScope</span> <span class="param">-Name</span> <span class="string">"Buzón de soporte"</span> <span class="param">-RecipientRestrictionFilter</span> <span class="string">"PrimarySmtpAddress -eq 'soporte@tuempresa.es'"</span>
+<span class="cmd">New-ManagementRoleAssignment</span> <span class="param">-App</span> <span class="string">&lt;id-objeto&gt;</span> <span class="param">-Role</span> <span class="string">"Application Mail.ReadWrite"</span> <span class="param">-CustomResourceScope</span> <span class="string">"Buzón de soporte"</span>
+<span class="cmd">New-ManagementRoleAssignment</span> <span class="param">-App</span> <span class="string">&lt;id-objeto&gt;</span> <span class="param">-Role</span> <span class="string">"Application Mail.Send"</span> <span class="param">-CustomResourceScope</span> <span class="string">"Buzón de soporte"</span>
+<span class="cmd">Test-ServicePrincipalAuthorization</span> <span class="param">-Identity</span> <span class="string">&lt;id-objeto&gt;</span> <span class="param">-Resource</span> <span class="string">soporte@tuempresa.es</span></pre>
+<p>Los cambios en Exchange Online pueden tardar hasta 2 horas en aplicarse. Exchange local (Exchange Server en vuestros servidores, sin Microsoft 365) no se conecta por Graph: úsalo por IMAP y SMTP si lo tiene activado.</p>
+<p><strong>Entrar con Microsoft:</strong> tu personal entra con su cuenta; clientes y externos deben vincularla antes en su perfil. El doble factor de MASupport se sigue pidiendo si está activado.</p>
+<h3 id="respuestas">7.6 Respuestas</h3>
+<p>Textos predefinidos (título y texto) que el equipo inserta al responder.</p>
+<h3 id="fotos">7.7 ter Fotos de perfil</h3>
+<p>Cada persona del equipo (no los clientes) puede subir su foto en <em>Mi perfil</em>. No se ve hasta que la acepta un <strong>administrador</strong>, un <strong>coordinador</strong> o el <strong>supervisor</strong> de uno de sus grupos; nadie acepta la suya. A quien puede aceptarla le llega un aviso y le sale <strong>Fotos de perfil</strong> en el menú con las que esperan: <em>Aceptar</em> o <em>Rechazar</em> (con motivo opcional, que le llega a la persona). Si no hay nadie más que pueda aceptarla (por ejemplo, el único administrador), se pone directamente. Todo queda en la auditoría.</p>
+<h3 id="doble-factor">7.7 bis Doble factor obligatorio</h3>
+<p>En <strong>Administración › Doble factor</strong> decides qué cuentas tienen que activar el doble factor para entrar: equipo, personal de subcontratas y clientes con acceso al portal (botones <em>Todos</em> y <em>Ninguno</em> por sección). De partida <strong>no está marcada ninguna</strong>: se marca o se quita en cualquier cuenta, también en la del administrador (recomendado al menos para administradores, coordinadores e IT interino). Quien quede marcado y no lo tenga activo tendrá que activarlo al entrar (en la web; la aplicación móvil le pide que lo active antes). Quitar la marca no desactiva el doble factor de nadie: cada persona decide desde su perfil. Cada cambio queda en la auditoría.</p>
+<div class="alert-warning"><strong>Desmarcar no es desactivar:</strong> quitar la marca «Obligatorio» solo deja de exigirlo. Si la persona ya había configurado el doble factor, se le sigue pidiendo el código (en la web y al vincular la aplicación móvil). Para quitárselo pulsa <strong>Quitar</strong> junto a «Sí» en la columna <em>Activado</em>: se borra su configuración y se cierran sus sesiones (si lo tiene obligatorio, lo activará de nuevo al entrar). Vale para cualquier cuenta: equipo, subcontratas, IT interino y clientes.</div>
+<h3 id="ajustes">7.7 Ajustes</h3>
+<p>Bloques de la pantalla (referencia completa en el apartado 8):</p>
+<ul>
+  <li><strong>Prioridad según la entrada</strong> (portal, correo y teléfono).</li>
+  <li><strong>Tickets y portal:</strong> cierre automático de resueltos, técnicos que ven la cola, solicitudes de acceso al portal y encuesta de satisfacción.</li>
+  <li><strong>Tiempo:</strong> mínimo facturable, redondeo, aviso y parada del cronómetro olvidado.</li>
+  <li><strong>Control horario:</strong> activarlo y a las cuántas horas se avisa de una jornada abierta.</li>
+  <li><strong>Horario del equipo</strong> (días, entrada y salida).</li>
+  <li><strong>Documentación al personal:</strong> activar la sección, qué grupos la reciben (desmarca para ocultársela: técnicos y supervisores, coordinación, administración, subcontratas) y a los cuántos días se avisa de lo no leído.</li>
+  <li><strong>Seguridad:</strong> días de «Confiar en este dispositivo» y <strong>cierre de sesión por inactividad</strong> (apartado 7.7 bis).</li>
+  <li><strong>Imagen:</strong> color de la marca, zona horaria (Península y Baleares o Canarias) y logotipo.</li>
+  <li><strong>Avisos al móvil (NTFY):</strong> servidor, token y <em>Quitar el token</em>.</li>
+  <li><strong>Protección de datos:</strong> años de bloqueo de un contacto suprimido y borrado de tickets antiguos.</li>
+  <li><strong>Asistente de IA</strong> (apartado 7.9), con quién puede usarlo y el botón <em>Probar la conexión con la IA</em> dentro del mismo cuadro.</li>
+  <li><strong>Numeración de los tickets</strong> (tarjeta aparte, una sola vez): apartado 7.7 quater.</li>
+</ul>
+<p>El botón <strong>Guardar los ajustes</strong> va en una barra fija abajo, siempre a la vista: los cambios de todos los cuadros se aplican al pulsarlo.</p>
+<h3 id="inactividad">7.7 bis Cierre de sesión por inactividad</h3>
+<p>En <em>Ajustes › Seguridad</em>. Si no se toca la página (clics, teclado, mover el ratón, desplazarse o tocar la pantalla) durante el tiempo fijado, la sesión se cierra sola y la pantalla de acceso lo explica. Antes sale el aviso <em>«¿Sigues ahí?»</em> con <em>Seguir conectado</em> (cualquier interacción también lo quita) y <em>Cerrar sesión</em>.</p>
+<table>
+  <tr><th>Opción</th><th>Por defecto</th><th>Uso</th></tr>
+  <tr><td><span class="param-name">Personal: cerrar tras (min)</span></td><td><span class="badge badge-default">30</span></td><td>Equipo, administración y subcontratas. 0 = no se cierra.</td></tr>
+  <tr><td><span class="param-name">Avisar antes (min)</span></td><td><span class="badge badge-default">1</span></td><td>De 0 a 10 (como mucho, la mitad del tiempo de cierre).</td></tr>
+  <tr><td><span class="param-name">Clientes en el portal: cerrar tras (min)</span></td><td><span class="badge badge-default">30</span></td><td>Contactos de los clientes y el IT interino de un cliente, aparte del personal.</td></tr>
+  <tr><td><span class="param-name">Avisar antes (min)</span></td><td><span class="badge badge-default">1</span></td><td>Igual que el del personal.</td></tr>
+</table>
+<ul>
+  <li>La actividad en una pestaña mantiene abiertas las demás del mismo navegador.</li>
+  <li>Escribir un texto largo sin cambiar de página cuenta como actividad: la página se lo comunica al servidor.</li>
+  <li>El servidor también lo comprueba (con dos minutos de margen): aunque el ordenador se suspenda con la pestaña abierta, la sesión caduca.</li>
+  <li>Los refrescos automáticos de algunas pantallas (Cronómetros, importaciones) no cuentan como actividad.</li>
+  <li>No afecta a la aplicación móvil, que va con su propia vinculación.</li>
+</ul>
+<h3 id="numeracion">7.7 quater Numeración de los tickets</h3>
+<p>En <em>Administración › Ajustes</em>, tarjeta <strong>Numeración de los tickets</strong> (solo el administrador). De partida los tickets se numeran «#1, #2…». Puedes elegir:</p>
+<table>
+  <tr><th>Opción</th><th>Uso</th><th>Ejemplo</th></tr>
+  <tr><td><span class="param-name">Prefijo</span> <span class="badge badge-optional">opcional</span></td><td>Hasta 10 letras, números o guiones; empieza por letra y no acaba en número. Sin prefijo se usa «#».</td><td>INC-</td></tr>
+  <tr><td><span class="param-name">Dígitos</span> <span class="badge badge-default">6</span></td><td>De 1 a 8; se rellena con ceros a la izquierda.</td><td>001000</td></tr>
+  <tr><td><span class="param-name">Comienzo</span> <span class="badge badge-required">obligatorio</span></td><td>Mayor que el número más alto usado hasta ahora.</td><td>1000</td></tr>
+</table>
+<p>La tarjeta enseña cómo quedarán el primero, el último y el siguiente ticket nuevo. Al aplicar (con la casilla de confirmación), los tickets existentes se renumeran en su orden desde el comienzo y los nuevos siguen después.</p>
+<div class="alert-warning"><strong>Solo se puede elegir una vez.</strong> Después la tarjeta muestra el formato, quién lo eligió y cuándo, y queda en la Auditoría.</div>
+<ul>
+  <li>El código nuevo sale en las pantallas, el asunto de los correos (<code>[INC-001000]</code>), los avisos, la aplicación móvil (desde la 0.8.0) y los informes nuevos. Se puede buscar por él.</li>
+  <li><strong>Los números antiguos siguen funcionando:</strong> un enlace <code>/tickets/12</code> lleva a su ticket y la respuesta a un correo antiguo con <code>[#12]</code> entra en su ticket. Por eso el comienzo tiene que ser mayor que cualquier número usado: un número antiguo nunca puede pasar a ser otro ticket (ni de otro cliente).</li>
+  <li>No cambian los informes PDF ya aprobados (son el documento enviado) ni los textos antiguos del historial.</li>
+</ul>
+
+<h3 id="categorias">7.8 Categorías</h3>
+<p>De qué trata cada ticket (correo y Microsoft 365, servidores, hardware, software, redes y wifi, impresoras, telefonía, usuarios y accesos, seguridad, copias de seguridad, aplicaciones de gestión, otros): sirven para filtrar, para las estadísticas y para que la IA las sugiera. Se llega desde <em>Ajustes › Categorías de ticket</em> o desde el Resumen. Por cada una: orden, nombre, número de tickets y estado (<em>Activa</em> o <em>Desactivada</em>), con <em>Guardar</em>; abajo, <em>Añadir</em>. Desactivar una categoría la quita de los desplegables; los tickets que ya la tienen la conservan.</p>
+<h3 id="ia">7.9 Asistente de IA</h3>
+<ul>
+  <li><strong>Activar el asistente</strong> (análisis, borradores, resumen, clasificación, resumen al resolver y artículos).</li>
+  <li><strong>Proveedor:</strong> Claude (Anthropic), ChatGPT (OpenAI), Microsoft Azure OpenAI (la vía de Microsoft / Copilot: Microsoft no ofrece una API de «Copilot») o un servidor compatible con OpenAI (por ejemplo Ollama propio).</li>
+  <li><strong>Modelo</strong>, <strong>Dirección</strong> (para Azure o compatible) y <strong>Clave de API</strong> (se guarda cifrada).</li>
+  <li><strong>Límite de usos al mes</strong> (500 por defecto; 0 = sin límite).</li>
+  <li><strong>Sugerir la clasificación de cada ticket nuevo</strong> (tipo, prioridad, grupo y categoría; el equipo aplica o descarta).</li>
+  <li><strong>Quitar correos, teléfonos y nombres antes de enviar</strong> (recomendado, activado por defecto).</li>
+  <li><strong>Quién puede usarlo:</strong> casillas por rol (Administrador, Coordinador, Supervisor, Técnico; de partida, todos). Administración, subcontratas y clientes no lo usan nunca.</li>
+  <li><strong>Excepciones por persona</strong> en <em>Administración › Equipo</em>, columna <strong>IA</strong>: <em>Según su rol</em> (entre paréntesis, si su rol puede), <em>Permitir siempre</em> o <em>Denegar siempre</em>. Ejemplo: los técnicos la tienen, pero a uno en prácticas se le pone «Denegar siempre». El cambio queda en la auditoría.</li>
+  <li><strong>Probar la conexión con la IA</strong>: prueba la configuración guardada (guarda antes los cambios). El administrador puede probarla aunque él no la tenga permitida.</li>
+</ul>
+<p>A quien no tiene permiso le desaparecen los botones de IA de la ficha del ticket, de Resolver y de Fusionar, y el servidor también se lo niega. La clasificación automática de los tickets nuevos sigue funcionando (no la pide ninguna persona).</p>
+<div class="alert-warning">El proveedor de IA trata el texto de los tickets por cuenta de tu empresa: es un <strong>subencargado</strong> (RGPD art. 28.2 y 28.4). Indícalo en tus contratos y en la información de privacidad, y elige un servicio con tratamiento en la UE si puedes. Todo lo que propone la IA se marca como sugerencia y nada se envía al cliente sin revisarlo.</div>
+<h3 id="dominios">7.10 Dominios</h3>
+<p>Para un dominio propio crea en tu DNS un <strong>CNAME</strong> del dominio hacia el dominio de la plataforma y un <strong>TXT</strong> <code>_masupport.tudominio</code> con el valor <code>masupport-verificacion=…</code> que muestra la pantalla (si tu proveedor, por ejemplo Arsys, no deja crear ese nombre, crea el mismo TXT en <code>masupport-tudominio</code>, p. ej. <code>masupport-tecnicos.masoft.es</code>: vale cualquiera de los dos); luego pulsa <strong>Comprobar</strong>. Solo los dominios verificados obtienen certificado HTTPS. Si otra empresa ha añadido tu dominio sin verificarlo, no te bloquea: se lo queda quien lo <strong>verifique primero</strong> (con el DNS, que solo controla su dueño) y la solicitud de la otra desaparece. Puedes elegir el <strong>principal</strong> (el de los enlaces de los correos al equipo) y quitar los que sobren (siempre queda uno de soporte).</p>
+<p>Cada dominio tiene un <strong>tipo</strong>:</p>
+<ul>
+  <li><strong>Soporte:</strong> por donde entra el equipo (y los clientes, si no hay otro).</li>
+  <li><strong>Usuarios</strong> (opcional, uno): portada propia para tus contactos, sin nada del equipo técnico, para que abran y sigan sus incidencias sin ver el dominio de soporte. Con él verificado:
+    <ul>
+      <li>Si alguien del <strong>personal</strong> entra por él, se le lleva al de soporte y la pantalla le indica cuál es su dirección.</li>
+      <li>Si un <strong>cliente</strong> entra por el de soporte, se le lleva al de usuarios con el mismo aviso.</li>
+      <li>El <strong>IT interino</strong> entra por los dos.</li>
+      <li>Los correos a los clientes (invitaciones, respuestas, resueltos, encuesta, copias y recuperar la contraseña) llevan el dominio de usuarios; los del equipo, el de soporte.</li>
+    </ul></li>
+</ul>
+<p>Debajo, <strong>Portada del dominio de usuarios</strong>: título y texto de bienvenida (vacío = el de serie). Si usas «Entrar con Microsoft», añade también en Entra ID la URI de vuelta del dominio de usuarios (aparece en Correo y Microsoft 365).</p>
+<h3 id="legal-datos">7.11 Datos legales</h3>
+<p>Nombre o razón social, domicilio, correo, NIF y datos registrales (LSSI art. 10.1) y el texto adicional de privacidad. Con ellos se generan el aviso legal y la información de privacidad del portal (RGPD arts. 13 y 14; LOPDGDD art. 11). Tu empresa es la responsable de los datos de tus clientes y Masoft el encargado.</p>
+<h3 id="datos">7.12 Datos: exportar e importar</h3>
+<ul>
+  <li><strong>Exportar:</strong> qué (todo, tickets con sus mensajes, base de conocimiento, empresas o contactos), formato (Excel: una hoja por tipo; CSV: un archivo por tipo en un ZIP; JSON: para otro programa) e <em>Incluir las notas internas</em>. Los contactos suprimidos no se exportan. La descarga queda en la auditoría.</li>
+  <li><strong>Importar archivo:</strong> CSV, Excel, JSON o ZIP (hasta 50 MB) de Freshdesk, Freshservice, Zendesk, Jira Service Management, GLPI, osTicket, Zoho Desk, HubSpot o MASupport (o <em>Reconocerlo solo</em>). Antes de importar ves qué ha reconocido en cada columna y puedes corregirlo.</li>
+  <li><strong>Conexión directa con Freshdesk o Zendesk:</strong> dirección, correo del agente y clave de API, y qué traer (empresas, contactos, tickets con sus conversaciones completas, conocimiento). Va en segundo plano y se puede retomar; la clave se guarda cifrada solo mientras dura.</li>
+  <li>Nada se duplica si repites la importación, no se envía ningún correo ni aviso, los contactos importados no tienen acceso al portal y los artículos no se publican en el portal hasta que lo decidas. La tabla inferior muestra cada importación con su fecha, origen, estado y resultado.</li>
+</ul>
+<h3 id="auditoria">7.13 Auditoría</h3>
+<p>Registro de acciones (accesos, permisos, cambios de rol, restauraciones de administrador, exportaciones, descargas, documentación enviada, leída y aceptada, supresiones, invitaciones…) con fecha, hora, persona, acción, referencia, IP y detalle. Periodos de un clic: <strong>Ayer, Hoy, Últimos 3 días, Última semana y Último mes</strong> (y <em>Todo</em> para quitarlo); además, filtro por texto y fechas y <strong>Exportar CSV</strong> (exporta lo filtrado). Solo se añaden registros: nadie puede cambiarlos.</p>
+</section>
+
+<section id="parametros">
+<h2>8. Referencia de ajustes</h2>
+<table>
+  <tr><th>Ajuste</th><th>Por defecto</th><th>Descripción</th></tr>
+  <tr><td><span class="param-name">Prioridad del portal / correo / teléfono</span></td><td><span class="badge badge-default">media / baja / media</span></td><td>Prioridad inicial según la entrada. En el portal, «me limita» = alta y «no puedo trabajar» = urgente.</td></tr>
+  <tr><td><span class="param-name">Cerrar los resueltos a los (días)</span></td><td><span class="badge badge-default">3</span></td><td>0 = nunca. Si el cliente responde antes, se reabre.</td></tr>
+  <tr><td><span class="param-name">Los técnicos ven la cola</span></td><td><span class="badge badge-default">no</span></td><td>Pueden cogerse tickets sin asignar.</td></tr>
+  <tr><td><span class="param-name">Permitir solicitar acceso al portal</span></td><td><span class="badge badge-default">no</span></td><td>La solicitud va a Por revisar.</td></tr>
+  <tr><td><span class="param-name">Encuesta de satisfacción</span></td><td><span class="badge badge-default">sí</span></td><td>Enlace de 1 a 5 estrellas al resolver con la opción «encuesta».</td></tr>
+  <tr><td><span class="param-name">Mínimo facturable / redondeo (min)</span></td><td><span class="badge badge-default">15 / 15</span></td><td>Cada empresa cliente puede tener los suyos.</td></tr>
+  <tr><td><span class="param-name">Aviso / parada del cronómetro (h)</span></td><td><span class="badge badge-default">2 / 10</span></td><td>Cronómetro olvidado.</td></tr>
+  <tr><td><span class="param-name">Control horario</span></td><td><span class="badge badge-default">sí</span></td><td>Registro diario de jornada del personal.</td></tr>
+  <tr><td><span class="param-name">Avisar de jornada abierta tras (h)</span></td><td><span class="badge badge-default">10</span></td><td>De 6 a 16. Nunca se cierra sola.</td></tr>
+  <tr><td><span class="param-name">Horario del equipo</span></td><td><span class="badge badge-default">L-V 08:00-17:00</span></td><td>Fuera de él no se envían avisos (art. 88 LOPDGDD). Cada persona puede tener el suyo.</td></tr>
+  <tr><td><span class="param-name">Sección Documentación</span></td><td><span class="badge badge-default">sí</span></td><td>Envíos de administración al personal.</td></tr>
+  <tr><td><span class="param-name">La reciben</span></td><td><span class="badge badge-default">todos los grupos</span></td><td>Técnicos y supervisores, coordinación, administración y subcontratas (estas, sin nóminas).</td></tr>
+  <tr><td><span class="param-name">Avisar de lo no leído a los (días)</span></td><td><span class="badge badge-default">7</span></td><td>De 1 a 60.</td></tr>
+  <tr><td><span class="param-name">Confiar en el dispositivo durante (días)</span></td><td><span class="badge badge-default">30</span></td><td>De 0 a 90; 0 = se pide el código siempre.</td></tr>
+  <tr><td><span class="param-name">Servidor NTFY</span></td><td><span class="badge badge-default">https://ntfy.sh</span></td><td>Avisos al móvil; token opcional, guardado cifrado.</td></tr>
+  <tr><td><span class="param-name">Años de bloqueo de un contacto suprimido</span></td><td><span class="badge badge-default">5</span></td><td>Mientras puedan exigirse responsabilidades (art. 32 LOPDGDD). Consúltalo con tu asesor.</td></tr>
+  <tr><td><span class="param-name">Borrar tickets cerrados con más de (años)</span></td><td><span class="badge badge-default">0</span></td><td>0 = no se borran solos.</td></tr>
+  <tr><td><span class="param-name">Numeración de los tickets</span></td><td><span class="badge badge-default">«#1, #2…»</span></td><td>Prefijo opcional, dígitos (1-8) y comienzo mayor que el número más alto usado. Una sola vez; renumera los existentes (apartado 7.7 quater).</td></tr>
+  <tr><td><span class="param-name">Asistente de IA</span></td><td><span class="badge badge-default">desactivado</span></td><td>Proveedor Claude por defecto; límite 500 usos al mes; clasificación automática y anonimizado activados.</td></tr>
+  <tr><td><span class="param-name">Quién puede usar la IA</span></td><td><span class="badge badge-default">todos los roles de tickets</span></td><td>Por rol, con excepciones por persona en Equipo (apartado 7.9).</td></tr>
+  <tr><td><span class="param-name">Cierre por inactividad (personal / clientes)</span></td><td><span class="badge badge-default">30 min, aviso 1 min</span></td><td>0 = no se cierra (apartado 7.7 bis).</td></tr>
+</table>
+</section>
+
+<section id="ejemplos">
+<h2>9. Ejemplos</h2>
+<h3>Invitar a un técnico de una subcontrata desde Equipo</h3>
+<pre><span class="cmd">Administración › Equipo › Invitar</span>
+<span class="cmd">Nombre</span>        <span class="string">Sergio Gil</span>
+<span class="cmd">Correo</span>        <span class="string">sergio@tecnocanarias.es</span>
+<span class="cmd">Rol</span>           <span class="param">Subcontrata › Técnico externo</span>
+<span class="cmd">Subcontrata</span>   <span class="param">TecnoCanarias</span>
+<span class="comment"># Le llega la invitación; ve solo sus asistencias</span></pre>
+<h3>Dar acceso al informático propio de un cliente</h3>
+<pre><span class="cmd">Administración › Equipo › Invitar</span>
+<span class="cmd">Nombre</span>           <span class="string">Pablo Ruiz</span>
+<span class="cmd">Correo</span>           <span class="string">pablo@clientealfa.es</span>
+<span class="cmd">Rol</span>              <span class="param">Cliente › IT interino</span>
+<span class="cmd">Empresa cliente</span>  <span class="param">Cliente Alfa SL</span>
+<span class="comment"># Ve los tickets y el inventario de Cliente Alfa y solo añade notas para el equipo</span></pre>
+<h3>Enviar la nómina de una persona</h3>
+<pre><span class="cmd">Documentación › Nuevo envío</span>
+<span class="cmd">Tipo</span>               <span class="param">Nómina</span>
+<span class="cmd">Título</span>             <span class="string">Nómina de octubre de 2026</span>
+<span class="cmd">Archivo</span>            <span class="string">nomina_octubre_ana.pdf</span>
+<span class="cmd">Pedir aceptación</span>   <span class="param">sí</span>
+<span class="cmd">Destinatarios</span>      <span class="param">Ana Rodríguez</span>   <span class="comment"># una sola persona</span>
+<span class="comment"># En el Registro verás cuándo la abrió, la leyó y la aceptó</span></pre>
+<h3>Enlace para la Inspección de Trabajo</h3>
+<pre><span class="cmd">Control horario › Enlace</span>   <span class="param">Desde</span> <span class="string">01/09/2026</span>  <span class="param">Hasta</span> <span class="string">30/09/2026</span>  <span class="param">Para</span> <span class="string">Inspección de Trabajo de Santa Cruz</span>
+<span class="comment"># Solo lectura, 30 días, cada consulta queda registrada</span></pre>
+<h3>Dominio propio para el portal</h3>
+<pre><span class="comment"># Ya entras por tuempresa.masupport.es; esto añade un dominio tuyo. En el DNS de tuempresa.es:</span>
+<span class="cmd">soporte.tuempresa.es</span>               <span class="param">CNAME</span>  <span class="string">masupport.es</span>
+<span class="cmd">_masupport.soporte.tuempresa.es</span>    <span class="param">TXT</span>    <span class="string">"masupport-verificacion=(valor de la pantalla Dominios)"</span>
+<span class="comment"># Si el panel no admite el guion bajo: el mismo TXT en masupport-soporte.tuempresa.es</span>
+<span class="comment"># Administración › Dominios › Comprobar</span>
+<span class="comment"># Opcional: un dominio para tus usuarios, con su propia portada</span>
+<span class="cmd">ayuda.tuempresa.es</span>                 <span class="param">CNAME</span>  <span class="string">masupport.es</span>
+<span class="cmd">Administración › Dominios › Añadir</span>  <span class="param">Tipo: Usuarios</span></pre>
+<h3>Traer los tickets de Freshdesk</h3>
+<pre><span class="cmd">Administración › Datos › Conexión directa</span>
+<span class="cmd">Programa</span>      <span class="param">Freshdesk</span>
+<span class="cmd">Dirección</span>     <span class="string">https://tuempresa.freshdesk.com</span>
+<span class="cmd">Clave de API</span>  <span class="string">(la de tu perfil de Freshdesk)</span>
+<span class="cmd">Qué traer</span>     <span class="param">empresas, contactos, tickets</span>
+<span class="comment"># En segundo plano; sin correos a nadie y sin duplicar si se repite</span></pre>
+</section>
+
+<section id="problemas">
+<h2>10. Resolución de problemas</h2>
+<table>
+  <tr><th>Problema</th><th>Causa</th><th>Solución</th></tr>
+  <tr><td>«El comienzo tiene que ser N o más»</td><td>Ya se han usado números hasta N−1 (también de tickets borrados).</td><td>Elige N o un número mayor; así ningún número antiguo pasa a otro ticket.</td></tr>
+  <tr><td>Quiero cambiar la numeración ya elegida</td><td>Solo se puede elegir una vez.</td><td>No se puede cambiar desde la aplicación; los números antiguos siguen funcionando.</td></tr>
+  <tr><td>Las invitaciones no llegan</td><td>Sin buzón de envío ni correo de la plataforma, o credenciales mal.</td><td>Configura el buzón y pulsa Probar; mientras tanto, <strong>Copiar enlace</strong>.</td></tr>
+  <tr><td>«No puedes cambiar tu propio rol»</td><td>Protección contra quedarse sin administrador.</td><td>Que lo haga otro administrador.</td></tr>
+  <tr><td>«Tiene que quedar al menos un administrador»</td><td>Intentas quitar el último que puede entrar (los invitados sin contraseña no cuentan).</td><td>Nombra antes a otro administrador y que active su acceso.</td></tr>
+  <tr><td>La empresa se ha quedado sin administrador</td><td>Nadie con ese rol puede entrar.</td><td>Plataforma › Restaurar un administrador, o <code>RESTAURAR_ADMIN.bat</code> en el servidor.</td></tr>
+  <tr><td>«Elige la subcontrata de esa persona»</td><td>Rol de subcontrata sin subcontrata.</td><td>Elígela en el formulario; si no existe, créala en Subcontratas.</td></tr>
+  <tr><td>«Una nómina es personal: envíala a una sola persona»</td><td>Varios destinatarios en una nómina.</td><td>Haz un envío por persona.</td></tr>
+  <tr><td>«Las nóminas solo son para el personal propio»</td><td>Destinatario de una subcontrata.</td><td>Envíale un aviso o información, no una nómina.</td></tr>
+  <tr><td>No sale nadie en los destinatarios</td><td>Todos los grupos están ocultos en Ajustes.</td><td>Ajustes › Documentación al personal › La reciben.</td></tr>
+  <tr><td>Una persona no ve Documentación</td><td>Su grupo está oculto o la sección desactivada.</td><td>Revisa Ajustes › Documentación al personal.</td></tr>
+  <tr><td>«Registro alterado» en el control horario</td><td>Un fichaje se cambió fuera de MASupport.</td><td>Revisa la auditoría y avisa a Masoft.</td></tr>
+  <tr><td>La IA no responde</td><td>Clave, modelo o dirección mal, o límite mensual alcanzado.</td><td>Ajustes › Probar la conexión con la IA; revisa el límite.</td></tr>
+  <tr><td>La importación no reconoce columnas</td><td>Cabeceras con nombres no habituales.</td><td>Corrige la asignación de cada columna antes de importar.</td></tr>
+  <tr><td>«Se ha llegado al número de técnicos del plan»</td><td>Límite del plan.</td><td>Da de baja a alguien o pide a Masoft ampliar el plan.</td></tr>
+  <tr><td>«Se ha llegado al espacio de archivos del plan»</td><td>Adjuntos y fotos superan el límite.</td><td>Pide a Masoft ampliarlo.</td></tr>
+  <tr><td>El buzón aparece en Error</td><td>Contraseña, servidor o permisos.</td><td>Cambiar › revisa los datos › Probar. Microsoft 365: revisa la asignación de RBAC (hasta 2 horas).</td></tr>
+  <tr><td>Los correos no crean tickets</td><td>Remitente desconocido o posible suplantación.</td><td>Revisa la bandeja Por revisar.</td></tr>
+  <tr><td>La aplicación móvil pide el código del doble factor aunque no está marcado como obligatorio</td><td>Esa cuenta tiene el doble factor configurado (lo activó la persona o se marcó antes).</td><td>Administración › Doble factor › <strong>Quitar</strong> en su fila, o la persona desde Perfil › Doble factor.</td></tr>
+  <tr><td>Al comprobar: «Otra empresa verificó este dominio antes»</td><td>El dominio ya pertenece a otra empresa de la plataforma.</td><td>Quítalo de tu lista; si es tuyo, habla con Masoft (la otra empresa controla su DNS).</td></tr>
+  <tr><td>Un dominio sigue «Pendiente»</td><td>Los registros DNS no existen o aún no se han propagado.</td><td>Revisa CNAME y TXT y vuelve a Comprobar.</td></tr>
+  <tr><td>Una persona ha perdido el móvil del doble factor</td><td>Sin aplicación no hay código.</td><td>Personal propio: Equipo › Reiniciar 2FA. Cliente: ficha del contacto › Reiniciar doble factor. Al volver a entrar lo configura de nuevo.</td></tr>
+  <tr><td>Aviso de datos legales en el Resumen</td><td>Faltan razón social, domicilio, correo o NIF.</td><td>Completa Datos legales.</td></tr>
+  <tr><td>El panel de DNS no deja crear el TXT <code>_masupport.…</code></td><td>No admite el guion bajo o registros por debajo de un nombre con CNAME (pasa en Arsys).</td><td>Crea el mismo TXT en <code>masupport-tudominio</code> (p. ej. <code>masupport-tecnicos.masoft.es</code>) y pulsa Comprobar.</td></tr>
+  <tr><td>Un conflicto dice «Supresión de datos: decide»</td><td>Se suprimió un contacto que aparece en su captura.</td><td>Ábrelo y elige Anonimizar sus datos o Conservar para reclamaciones.</td></tr>
+  <tr><td>Administración no se entera de que el cliente aprobó un presupuesto</td><td>Versiones anteriores a la 0.25.2 solo avisaban a coordinación.</td><td>Actualiza a la 0.25.2; mientras, el contador de Pedidos de Administración incluye los aceptados.</td></tr>
+  <tr><td>Una asistencia dice «Alterado»</td><td>El parte cambió después de firmarse.</td><td>Revisa la auditoría y devuélvelo para volver a firmar.</td></tr>
+</table>
+</section>
+
+<section id="legal">
+<h2>11. Aviso legal</h2>
+<div class="alert-warning"><strong>Responsabilidad.</strong> Tu empresa es la responsable del tratamiento de los datos de sus clientes y de su personal; Masoft es el encargado y las subcontratas y el proveedor de IA, subencargados. Firma los contratos de encargo, informa a tu equipo del control del trabajo (Estatuto de los Trabajadores, art. 20.3) y revisa con tu asesor los textos legales que genera MASupport.</div>
+<div class="card">
+  <div class="card-header">Limitaciones</div>
+  <ul>
+    <li>El control horario sigue el art. 34.9 del Estatuto de los Trabajadores (registro diario, conservación 4 años, acceso de la plantilla, su representación y la Inspección). Su organización concreta debe acordarse según la negociación colectiva.</li>
+    <li><strong>Documentación:</strong> la entrega de nóminas (Estatuto de los Trabajadores, art. 29.1: recibo individual de salarios) queda acreditada con fecha, hora e IP de lectura y aceptación. MASupport no ha verificado si la entrega electrónica con acuse sustituye a la entrega del recibo en tu caso ni el plazo de conservación: consúltalo con tu asesoría laboral. No hay borrado automático de documentos.</li>
+    <li>La firma en pantalla del parte y el «Acepto» de la documentación son firma electrónica simple, no cualificada.</li>
+  <li>En el parte firma en pantalla quien recibe el trabajo (el cliente o quien esté); el técnico no firma: su recuadro dice que el parte lo registró con su usuario de MASupport (o el responsable de su empresa externa, con su nombre).</li>
+    <li>La facturación y los importes de los pedidos se llevan fuera de MASupport; solo se exportan los datos.</li>
+    <li>Las sugerencias de la IA pueden equivocarse y siempre las revisa una persona.</li>
+    <li>Los enlaces de invitación dan acceso a la cuenta: envíalos solo a su destinatario.</li>
+  </ul>
+</div>
+</section>
+
+<footer>MASupport · Manual del administrador (soporte multiempresa) · versión 0.25.2 · actualizado el 20/10/2026 · Desarrollado por <a href="https://masoft.es">Masoft.es</a></footer>
+</main>
+</body>
+</html>

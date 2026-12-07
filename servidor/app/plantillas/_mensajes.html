@@ -1,0 +1,4 @@
+{#- Mensajes de lo que se acaba de hacer (fichar, guardar, pausar…). Los de «hecho» y aviso se van solos a los 15 s; los de
+    error se quedan hasta pulsar la X (petición del usuario, 21/10/2026). masupport.js: data-se-va y data-cerrar-alerta. #}
+{% from "_macros.html" import icono %}
+{% for tipo, texto in avisos_pagina %}{% if tipo == "peligro" %}<div class="alerta peligro alerta-fija" role="alert">{{ icono("info") }}<div class="crece">{{ texto }}</div><button type="button" class="cerrar-alerta" data-cerrar-alerta aria-label="Cerrar el mensaje" title="Cerrar">{{ icono("x") }}</button></div>{% else %}<div class="alerta {{ tipo }}" role="status" data-se-va="15">{{ icono("info") }}<div>{{ texto }}</div></div>{% endif %}{% endfor %}

@@ -1,0 +1,43 @@
+{% set b = b_actual %}{% set cb = c_buzon %}{% set sfx = b.id if b else "nuevo" %}
+{% set es_m365 = b and b.tipo == "m365" %}{% set propia = es_m365 and not cb.get("usar_cuenta_empresa") %}
+<form method="post" action="/admin/correo" class="mt-p">
+  <input type="hidden" name="csrf" value="{{ csrf }}">{% if b %}<input type="hidden" name="id" value="{{ b.id }}">{% endif %}
+  <div class="campos d2">
+    <div class="campo"><label for="bn-{{ sfx }}">Nombre</label><input id="bn-{{ sfx }}" name="nombre" value="{{ b.nombre if b else '' }}" maxlength="80" placeholder="Soporte"></div>
+    <div class="campo"><label for="bd-{{ sfx }}">Dirección</label><input id="bd-{{ sfx }}" name="direccion" type="email" value="{{ b.direccion if b else '' }}" required maxlength="254" placeholder="soporte@tuempresa.es"></div>
+  </div>
+  <div class="campo"><span class="etiqueta-campo">Tipo</span>
+    <div class="opciones-cierre">
+      <label class="opcion-cierre"><input type="radio" name="tipo" value="m365" {{ "checked" if es_m365 or (not b and c and c.client_id) }} data-muestra="m365-{{ sfx }}" data-esconde="imap-{{ sfx }}">
+        <span><strong>Microsoft 365 / Exchange Online</strong><span class="mudo peq">Por Microsoft Graph, limitado a este buzón</span></span></label>
+      <label class="opcion-cierre"><input type="radio" name="tipo" value="imap" {{ "checked" if (b and not es_m365) or (not b and not (c and c.client_id)) }} data-muestra="imap-{{ sfx }}" data-esconde="m365-{{ sfx }}">
+        <span><strong>IMAP y SMTP</strong><span class="mudo peq">Gmail, IONOS, Arsys, Exchange local u otros</span></span></label>
+    </div></div>
+  <div id="m365-{{ sfx }}" class="{{ '' if es_m365 or (not b and c and c.client_id) else 'oculto' }}">
+    <label class="casilla"><input type="radio" name="cuenta" value="empresa" {{ "checked" if not propia }} data-esconde="m365p-{{ sfx }}"><span>Usar la cuenta de Microsoft 365 de la empresa (arriba)</span></label>
+    <label class="casilla"><input type="radio" name="cuenta" value="propia" {{ "checked" if propia }} data-muestra="m365p-{{ sfx }}"><span>Otra cuenta de Microsoft 365</span></label>
+    <div id="m365p-{{ sfx }}" class="campos d2 {{ '' if propia else 'oculto' }}">
+      <div class="campo"><label for="bt-{{ sfx }}">Id. del inquilino</label><input id="bt-{{ sfx }}" name="entra_tenant_id" value="{{ cb.get('entra_tenant_id', '') }}" autocomplete="off"></div>
+      <div class="campo"><label for="bc-{{ sfx }}">Id. de la aplicación</label><input id="bc-{{ sfx }}" name="client_id" value="{{ cb.get('client_id', '') }}" autocomplete="off"></div>
+      <div class="campo"><label for="bs-{{ sfx }}">Secreto</label><input id="bs-{{ sfx }}" name="client_secret" type="password" autocomplete="new-password" placeholder="{{ 'Sin cambios' if propia else '' }}"></div>
+    </div>
+  </div>
+  <div id="imap-{{ sfx }}" class="{{ 'oculto' if es_m365 or (not b and c and c.client_id) else '' }}">
+    <div class="campos d3">
+      <div class="campo"><label for="ih-{{ sfx }}">Servidor IMAP</label><input id="ih-{{ sfx }}" name="imap_host" value="{{ cb.get('imap_host', '') }}" placeholder="imap.servidor.es"></div>
+      <div class="campo"><label for="ip-{{ sfx }}">Puerto IMAP (SSL)</label><input id="ip-{{ sfx }}" name="imap_puerto" type="number" value="{{ cb.get('imap_puerto', 993) }}"></div>
+      <div class="campo"><label for="iu-{{ sfx }}">Usuario</label><input id="iu-{{ sfx }}" name="usuario" value="{{ cb.get('usuario', '') }}" autocomplete="off" placeholder="La dirección del buzón"></div>
+      <div class="campo"><label for="ik-{{ sfx }}">Contraseña</label><input id="ik-{{ sfx }}" name="clave" type="password" autocomplete="new-password" placeholder="{{ 'Sin cambios' if b and not es_m365 else '' }}"><span class="ayuda">Cifrada. Mejor una contraseña de aplicación.</span></div>
+      <div class="campo"><label for="if-{{ sfx }}">Carpeta</label><input id="if-{{ sfx }}" name="carpeta" value="{{ cb.get('carpeta', 'INBOX') }}"></div>
+      <div class="campo"><label for="sh-{{ sfx }}">Servidor SMTP</label><input id="sh-{{ sfx }}" name="smtp_host" value="{{ cb.get('smtp_host', '') }}" placeholder="smtp.servidor.es"></div>
+      <div class="campo"><label for="sp-{{ sfx }}">Puerto SMTP</label><input id="sp-{{ sfx }}" name="smtp_puerto" type="number" value="{{ cb.get('smtp_puerto', 587) }}"></div>
+      <div class="campo"><label for="ss-{{ sfx }}">Seguridad SMTP</label><select id="ss-{{ sfx }}" name="smtp_seguridad">{% for k, v in [("starttls", "STARTTLS (587)"), ("ssl", "SSL (465)")] %}<option value="{{ k }}" {{ "selected" if cb.get('smtp_seguridad', 'starttls') == k }}>{{ v }}</option>{% endfor %}</select></div>
+    </div>
+  </div>
+  <div class="campos d2 mt-p">
+    <div class="campo"><label for="bg-{{ sfx }}">Grupo de los tickets nuevos</label><select id="bg-{{ sfx }}" name="grupo_id"><option value="">— Ninguno —</option>{% for g in grupos %}<option value="{{ g.id }}" {{ "selected" if b and b.grupo_id == g.id }}>{{ g.nombre }}</option>{% endfor %}</select></div>
+  </div>
+  <label class="casilla"><input type="checkbox" name="activo" value="1" {{ "checked" if not b or b.activo }}><span>Leer este buzón (los correos crean tickets)</span></label>
+  <label class="casilla"><input type="checkbox" name="para_envio" value="1" {{ "checked" if not b or b.para_envio }}><span>Enviar desde este buzón (respuestas, invitaciones y avisos)</span></label>
+  <div class="acciones">{% if b %}<button class="boton peligro p" name="borrar" value="1" type="submit" data-confirmar="Se quitará el buzón «{{ b.nombre }}»." data-boton="Quitar">Quitar</button>{% endif %}<button class="boton primario">Guardar</button></div>
+</form>

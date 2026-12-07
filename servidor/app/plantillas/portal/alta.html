@@ -1,0 +1,23 @@
+{% extends "base_simple.html" %}
+{% block titulo %}Solicitar acceso{% endblock %}
+{% block contenido %}
+<h2>Solicitar acceso</h2>
+{% if enviado %}
+<div class="alerta ok">Solicitud recibida. Cuando la aprobemos te llegará un correo para activar tu acceso.</div>
+<p><a href="/login">Volver</a></p>
+{% else %}
+<p class="mudo">Rellena tus datos y revisaremos la solicitud.</p>
+{% if error %}<div class="alerta peligro">{{ error }}</div>{% endif %}
+<form method="post" action="/portal/alta" class="mt">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="oculto" aria-hidden="true"><label>No rellenar<input name="web" tabindex="-1" autocomplete="off"></label></div>
+  <div class="campo"><label for="a-n">Nombre y apellidos</label><input id="a-n" name="nombre" required maxlength="160"></div>
+  <div class="campo"><label for="a-e">Correo</label><input id="a-e" name="email" type="email" required maxlength="254"></div>
+  <div class="campo"><label for="a-em">{{ V.empresa }}</label><input id="a-em" name="empresa" maxlength="160"></div>
+  <div class="campo"><label for="a-t">Teléfono</label><input id="a-t" name="telefono" type="tel" maxlength="40"></div>
+  <div class="campo"><label for="a-c">Comentario</label><textarea id="a-c" name="comentario" rows="3" maxlength="2000"></textarea></div>
+  <label class="casilla"><input type="checkbox" name="acepto" value="1" required><span>He leído la <a href="/legal/privacidad" target="_blank" rel="noopener">información sobre protección de datos</a>.</span></label>
+  <button class="boton primario bloque">Enviar solicitud</button>
+</form>
+{% endif %}
+{% endblock %}

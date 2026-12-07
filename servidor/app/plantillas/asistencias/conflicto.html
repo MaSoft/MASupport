@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, estado, avatar %}
+{% block titulo %}Conflicto · {{ a.ticket_codigo }}{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina">
+  <div class="crece"><div class="migas"><a href="/coordinacion#conflictos">Coordinación</a> · Situación de conflicto</div>
+    <h1>{{ a.ticket_codigo }} {{ a.ticket_asunto }}</h1>
+    <div class="sub">{{ a.empresa_nombre or V.sin_empresa }} · escalado por {{ a.por_nombre or "—" }} el {{ a.creado|fecha(request) }} {{ a.creado|hora(request) }}{% if a.tecnico_nombre %} · técnico entonces: {{ a.tecnico_nombre }}{% endif %}</div></div>
+  <div class="fila">
+    {% if t %}<a class="boton" href="/tickets/{{ t.numero }}">{{ icono("ticket", "p") }} Abrir el ticket</a>{% endif %}
+    <form method="post" action="/coordinacion/conflictos/{{ a.id }}/revisado"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton {{ '' if a.revisado_en else 'primario' }}">{{ "Volver a pendiente" if a.revisado_en else "Marcar como revisado" }}</button></form>
+  </div>
+</div>
+<div class="alerta peligro mb">{{ icono("aviso") }}<div><strong>Motivo:</strong> {{ a.motivo }}{% if a.revisado_en %}<div class="mudo peq">Revisado por {{ a.revisado_por_nombre }} el {{ a.revisado_en|fecha(request) }}</div>{% endif %}</div></div>
+{% for x in a.rgpd or [] %}
+{% if not x.decision %}
+<div class="alerta aviso mb" id="rgpd">{{ icono("aviso") }}<div class="crece"><strong>{{ x.nombre }} ha pedido la supresión de sus datos</strong> y aparece en esta captura.
+  <div class="mudo peq">Anonimizar quita sus mensajes y su nombre, correo y teléfono de la captura, y no se puede deshacer. Conservar solo procede si los datos hacen falta para formular, ejercer o defender reclamaciones (RGPD art. 17.3.e).</div>
+  <div class="fila mt-p">
+    <form method="post" action="/coordinacion/conflictos/{{ a.id }}/rgpd"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="contacto" value="{{ x.contacto_id }}"><input type="hidden" name="decision" value="anonimizar"><button class="boton primario">Anonimizar sus datos</button></form>
+    <form method="post" action="/coordinacion/conflictos/{{ a.id }}/rgpd"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="contacto" value="{{ x.contacto_id }}"><input type="hidden" name="decision" value="conservar"><button class="boton">Conservar para reclamaciones</button></form>
+  </div></div></div>
+{% elif x.decision == "conservar" %}
+<div class="alerta info mb">{{ icono("info") }}<div class="crece">Datos de <strong>{{ x.nombre }}</strong> conservados para posibles reclamaciones (RGPD art. 17.3.e) · {{ x.por }} el {{ x.en|fecha_hora_iso(request) }}
+  <form method="post" action="/coordinacion/conflictos/{{ a.id }}/rgpd" class="fila mt-p"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="contacto" value="{{ x.contacto_id }}"><input type="hidden" name="decision" value="anonimizar"><button class="boton p">Anonimizarlos ahora</button></form></div></div>
+{% else %}
+<div class="alerta info mb">{{ icono("info") }}<div>Datos de un contacto suprimido anonimizados en la captura · {{ x.por }} el {{ x.en|fecha_hora_iso(request) }}</div></div>
+{% endif %}
+{% endfor %}
+
+{% if t %}
+<div class="rejilla lateral-der">
+  <section class="tarjeta"><div class="cab"><h2>Lo hecho desde el escalado</h2><span class="mudo peq">Técnico del ticket, coordinación, {{ V.cliente_m }} y sistema</span></div><div class="cuerpo">
+    {% for x in acciones %}{% set m = x.m %}
+    <article class="mensaje {{ 'interno' if m.tipo == 'interno' else ('it' if m.tipo == 'it' else ('cliente' if x.papel == 'Cliente' else 'agente')) }} mb">
+      <div class="cab-msg">{{ avatar(m.autor_nombre or "Sistema") }}<span class="quien">{{ m.autor_nombre or "Sistema" }}</span>
+        <span class="chip {{ 'vencido' if x.papel == 'Coordinación' else ('ok' if x.papel == 'Técnico' else 'gris') }}">{{ x.papel }}</span>
+        {% if m.tipo == "interno" %}<span class="chip gris">Nota interna</span>{% endif %}
+        <span class="crece"></span><span class="mudo peq">{{ m.creado|fecha(request) }} {{ m.creado|hora(request) }}</span></div>
+      <div class="cuerpo-msg">{{ m.cuerpo }}</div>
+    </article>
+    {% else %}<div class="vacio peq">Nadie ha hecho nada en el ticket desde el escalado</div>{% endfor %}
+  </div></section>
+  <aside class="col">
+    <section class="tarjeta"><div class="cab"><h3>Estado</h3></div><div class="cuerpo"><dl class="dl">
+      <dt>Ticket</dt><dd>{{ estado(t.estado) }}</dd>
+      <dt>Técnico ahora</dt><dd>{{ personas[t.asignado_id].nombre if t.asignado_id in personas else "Sin asignar" }}</dd>
+      <dt>Escalado</dt><dd>{% if e and e.atendido_en %}Atendido por {{ personas[e.atendido_por_id].nombre if e.atendido_por_id in personas else "—" }} el {{ e.atendido_en|fecha(request) }} {{ e.atendido_en|hora(request) }}{% elif e %}<span class="chip porvencer">Sin atender</span>{% else %}—{% endif %}</dd>
+      {% if e and e.respuesta %}<dt>Respuesta</dt><dd class="texto-largo">{{ e.respuesta }}</dd>{% endif %}
+    </dl></div></section>
+  </aside>
+</div>
+{% elif a.captura %}{% set c = a.captura %}
+<div class="alerta info mb">{{ icono("info") }}<div>El ticket se borró el {{ a.capturado_en|fecha(request) }} {{ a.capturado_en|hora(request) }}. Esta es la <strong>captura</strong> que se guardó en ese momento; solo la ves aquí.</div></div>
+<div class="rejilla lateral-der">
+  <section class="tarjeta"><div class="cab"><h2>Conversación completa</h2><span class="mudo peq">También las notas internas</span></div><div class="cuerpo">
+    {% for m in c.mensajes %}
+    <article class="mensaje {{ 'interno' if m.tipo == 'interno' else ('it' if m.tipo == 'it' else 'agente') }} mb">
+      <div class="cab-msg"><span class="quien">{{ m.autor or "Sistema" }}</span>{% if m.tipo != "publico" %}<span class="chip gris">{{ {"interno": "Nota interna", "sistema": "Sistema", "it": "IT del cliente"}.get(m.tipo, m.tipo) }}</span>{% endif %}
+        <span class="crece"></span><span class="mudo peq">{{ m.creado|fecha_hora_iso(request) }}</span></div>
+      <div class="cuerpo-msg">{{ m.cuerpo }}</div>
+    </article>
+    {% else %}<div class="vacio peq">Sin mensajes</div>{% endfor %}
+  </div></section>
+  <aside class="col">
+    {% set k = c.ticket %}
+    <section class="tarjeta"><div class="cab"><h3>Ticket al borrarse</h3></div><div class="cuerpo"><dl class="dl">
+      <dt>Estado</dt><dd>{{ NOMBRES_ESTADO.get(k.estado, k.estado) }}</dd>
+      <dt>Prioridad</dt><dd>{{ NOMBRES_PRIORIDAD.get(k.prioridad, k.prioridad) }}</dd>
+      <dt>{{ V.empresa }}</dt><dd>{{ k.empresa or "—" }}</dd>
+      <dt>Técnico</dt><dd>{{ k.tecnico or "Sin asignar" }}</dd>
+      <dt>Creado</dt><dd>{{ k.creado|fecha_hora_iso(request) }}</dd>
+      {% if k.satisfaccion %}<dt>Valoración</dt><dd>{{ "★" * k.satisfaccion }}{% if k.satisfaccion_comentario %} · «{{ k.satisfaccion_comentario }}»{% endif %}</dd>{% endif %}
+    </dl></div></section>
+    <section class="tarjeta"><div class="cab"><h3>Escalados</h3></div><div class="cuerpo sin"><ul class="lista-simple">
+      {% for x in c.escalados %}<li><div class="crece"><div>{{ TIPOS_ESCALADO.get(x.tipo, x.tipo) }} · {{ x.por }}</div><div class="mudo peq">{{ x.motivo }}</div>
+        <div class="mudo peq">{% if x.atendido_en %}Atendido por {{ x.atendido_por }}{% if x.respuesta %}: {{ x.respuesta }}{% endif %}{% else %}Sin atender{% endif %}</div></div></li>{% endfor %}</ul></div></section>
+    <section class="tarjeta"><div class="cab"><h3>Tiempo registrado</h3></div><div class="cuerpo sin"><ul class="lista-simple">
+      {% for r in c.tiempo %}<li><div class="crece">{{ r.persona }} · <strong>{{ r.minutos|duracion }}</strong><div class="mudo peq">{{ r.inicio|fecha_hora_iso(request) }}{% if r.nota %} · {{ r.nota }}{% endif %}</div></div></li>{% else %}<li class="mudo peq">Ninguno</li>{% endfor %}</ul></div></section>
+  </aside>
+</div>
+{% else %}
+<div class="alerta aviso">{{ icono("aviso") }}<div>El ticket ya no existe y no se pudo guardar una captura (se borró fuera de la aplicación). Quedan los datos de arriba.</div></div>
+{% endif %}
+{% endblock %}

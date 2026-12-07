@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, estado %}
+{% block titulo %}{{ c.nombre }}{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina">
+  <div><div class="migas"><a href="/contactos">{{ V.contactos }}</a></div><h1>{{ c.nombre }}</h1><div class="sub">{{ c.email or "Sin correo" }}</div></div>
+  <div class="fila">
+    <a class="boton" href="/contactos/{{ c.id }}/exportar">{{ icono("descargar", "p") }} Exportar sus datos</a>
+    {% if sesion.rol == "admin" %}
+    <form method="post" action="/contactos/{{ c.id }}/suprimir" data-confirmar="Se suprimirán los datos de {{ c.nombre }}: quedan bloqueados (nadie los verá) y se destruirán al acabar el plazo legal. Pierde el acceso al portal. Esto no se puede deshacer." data-boton="Suprimir datos">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton peligro">{{ icono("x", "p") }} Suprimir datos</button></form>
+    {% endif %}
+  </div>
+</div>
+<div class="rejilla lateral-der">
+  <form class="tarjeta" method="post" action="/contactos/{{ c.id }}"><div class="cab"><h2>Datos</h2></div><div class="cuerpo">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="campo"><label for="c-n">Nombre</label><input id="c-n" name="nombre" value="{{ c.nombre }}" required maxlength="120"></div>
+    <div class="campo"><label for="c-e">{{ V.empresa }}</label><select id="c-e" name="empresa_id"><option value="">{{ V.particular }}</option>{% for e in todas %}<option value="{{ e.id }}" {{ "selected" if c.empresa_id == e.id }}>{{ e.nombre }}</option>{% endfor %}</select></div>
+    <div class="campos d2">
+      <div class="campo"><label for="c-m">Correo</label><input id="c-m" name="email" type="email" value="{{ c.email }}" maxlength="254"></div>
+      <div class="campo"><label for="c-t">Teléfono</label><input id="c-t" name="telefono" type="tel" value="{{ c.telefono }}" maxlength="40"></div>
+    </div>
+    <div class="campo"><label for="c-c">Cargo</label><input id="c-c" name="cargo" value="{{ c.cargo }}" maxlength="80"></div>
+    <div class="campo"><label for="c-nivel">Nivel en el portal</label><select id="c-nivel" name="nivel">
+      <option value="usuario" {{ "selected" if c.nivel == "usuario" }}>{{ NIVELES_V.usuario }}: solo abre y sigue solicitudes</option>
+      <option value="autorizado" {{ "selected" if c.nivel == "autorizado" }}>{{ NIVELES_V.autorizado }}: además pide material y {{ "aprueba compras de su departamento" if es_it else "aprueba presupuestos" }}</option>
+      <option value="directivo" {{ "selected" if c.nivel == "directivo" }}>{{ NIVELES_V.directivo }}: como {{ NIVELES_V.autorizado|lower }} y sus mensajes se destacan</option></select>
+      {% if not es_it %}<span class="ayuda">El IT propio de la empresa no es un contacto: se da de alta en Administración › Equipo con el rol «IT interino».</span>{% endif %}</div>
+    <label class="casilla"><input type="checkbox" name="ve_tickets_empresa" value="1" {{ "checked" if c.ve_tickets_empresa }}><span>En el portal ve <strong>todos</strong> los tickets de {{ V.su_empresa }} (si no, solo los suyos)</span></label>
+    <label class="casilla"><input type="checkbox" name="recibe_informes" value="1" {{ "checked" if c.recibe_informes }}><span>{{ "Recibe los informes internos (mensual, de proyectos y de incidencias)" if es_it else "Responsable: recibe los informes (mensual, de proyectos y de incidencias)" }}</span></label>
+    <div class="acciones"><button class="boton primario">Guardar</button></div>
+  </div></form>
+  <div class="col">
+    <section class="tarjeta"><div class="cab"><h3>Acceso al portal</h3></div><div class="cuerpo">
+      {% if usuario and usuario.activo and usuario.password_hash %}
+        <p><span class="chip ok">Con acceso</span> <span class="mudo peq">{% if usuario.ultimo_acceso %}último acceso {{ usuario.ultimo_acceso|hace }}{% else %}aún no ha entrado{% endif %}</span></p>
+        <form method="post" action="/contactos/{{ c.id }}/quitar-portal" data-confirmar="{{ c.nombre }} dejará de poder entrar en el portal." data-boton="Retirar"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton p peligro">Retirar el acceso</button></form>
+        {% if usuario.totp_activo %}<form method="post" action="/contactos/{{ c.id }}/reiniciar-2fa" data-confirmar="{{ c.nombre }} podrá entrar solo con la contraseña y volver a activar el doble factor (por ejemplo, si ha perdido el móvil)." data-boton="Reiniciar"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton p">Reiniciar doble factor</button></form>{% endif %}
+      {% elif usuario and usuario.activo %}
+        <p class="mudo">Invitación enviada; aún no la ha aceptado.</p>
+        <form method="post" action="/contactos/{{ c.id }}/portal"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton p">Reenviar la invitación</button></form>
+        <form method="post" action="/admin/enlace/{{ usuario.id }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton p">Copiar enlace</button></form>
+      {% else %}
+        <p class="mudo">Podrá abrir incidencias y seguirlas. Sus tickets entran con más prioridad que los del correo.</p>
+        <form method="post" action="/contactos/{{ c.id }}/portal"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton primario p">{{ icono("correo", "p") }} Invitar al portal</button></form>
+      {% endif %}
+    </div></section>
+    {% if es_it %}
+    <section class="tarjeta"><div class="cab"><h3>{{ icono("monitor", "p") }} Sus equipos</h3><a class="boton p fantasma" href="/inventario/nuevo?empresa={{ c.empresa_id or '' }}">{{ icono("mas", "p") }} Alta</a></div><div class="cuerpo sin">
+      {% if equipos %}<ul class="lista-simple">{% for e in equipos %}<li><a class="crece partir" href="/equipos/{{ e.id }}">{{ TIPOS_EQ.get(e.tipo, e.tipo) }} {{ e.marca }} {{ e.modelo }}{% if e.etiqueta %} <span class="mudo peq">· {{ e.etiqueta }}</span>{% endif %}</a><span class="chip eq-{{ e.estado }}">{{ ESTADOS_EQ[e.estado] }}</span>
+        {% if boveda %}<a class="boton-icono" href="/boveda?equipo={{ e.id }}{{ '' if e.id in eq_con_clave else '&nueva=1' }}" title="{{ 'Ver sus accesos en la bóveda' if e.id in eq_con_clave else 'Guardar sus accesos en la bóveda' }}" aria-label="Accesos del equipo">{{ icono("llave" if e.id in eq_con_clave else "candado", "p") }}</a>{% endif %}</li>{% endfor %}</ul>
+      {% else %}<div class="vacio peq">Ninguno</div>{% endif %}</div></section>
+    <section class="tarjeta"><div class="cab"><h3>{{ icono("usuarios", "p") }} Sus cuentas</h3><a class="boton p fantasma" href="/cuentas?q={{ c.nombre|urlencode }}">Ver en Cuentas</a></div><div class="cuerpo sin">
+      {% if cuentas %}<ul class="lista-simple">{% for x in cuentas %}<li><div class="crece"><div class="partir">{{ x.servicio }}{% if x.mfa == "no" and x.estado == "activa" %} <span class="chip vencido" title="Sin doble factor">Sin 2FA</span>{% endif %}</div><div class="mudo peq partir">{{ x.usuario or x.correo }}{% if x.licencias %} · {{ x.licencias }}{% endif %}</div></div>
+        {% if x.estado != "activa" %}<span class="chip gris">{{ ESTADOS_CU[x.estado] }}</span>{% endif %}
+        {% if boveda %}<a class="boton-icono" href="/boveda?cuenta={{ x.id }}" title="{{ 'Ver su contraseña en la bóveda' if x.id in con_clave else 'Guardar su contraseña en la bóveda' }}" aria-label="Bóveda">{{ icono("llave" if x.id in con_clave else "candado", "p") }}</a>{% endif %}</li>{% endfor %}</ul>
+      {% else %}<div class="vacio peq">Ninguna</div>{% endif %}</div></section>
+    {% endif %}
+    <section class="tarjeta"><div class="cab"><h3>Sus tickets</h3><a class="boton p fantasma" href="/tickets/nuevo">{{ icono("mas", "p") }} Nuevo</a></div><div class="cuerpo sin">
+      {% if tickets %}<ul class="lista-simple">{% for t in tickets %}<li><a class="crece linea" href="/tickets/{{ t.numero }}">{{ t.codigo }} {{ t.asunto }}</a>{{ estado(t.estado) }}</li>{% endfor %}</ul>
+      {% else %}<div class="vacio peq">Ninguno</div>{% endif %}</div></section>
+  </div>
+</div>
+{% endblock %}

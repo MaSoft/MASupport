@@ -1,0 +1,9 @@
+# Lo que NO entra en la imagen (docker build servidor, p. ej. al regenerar el paquete INSTALL). SUBIR_AL_SERVIDOR.bat ya
+# excluye lo mismo con robocopy; esto cubre la construcción directa. Sin ello, los .bak de estaticos/ se servirían.
+**/*.bak
+**/__pycache__
+.pytest_cache
+.ruff_cache
+tests
+almacen
+.env

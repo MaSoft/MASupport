@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manual de Administración</title>
+<style>
+:root{--primary:#1a3a5c;--primary-light:#2c5f8a;--accent:#7c3aed;--bg:#f7f9fc;--card-bg:#ffffff;--text:#1a1a2e;--text-light:#555;--border:#dde3ea;--code-bg:#0d1117;--code-text:#e6edf3;--success:#16a34a;--warning:#ca8a04;--danger:#dc2626;--info:#2563eb}
+html{scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+nav{position:fixed;top:0;left:0;width:280px;height:100vh;overflow-y:auto;background:var(--primary);color:#fff;padding:20px 0}
+nav .nav-title{font-size:20px;font-weight:600;padding:0 22px}
+nav .nav-subtitle{font-size:12px;opacity:.7;padding:2px 22px 16px;border-bottom:1px solid rgba(255,255,255,.12)}
+nav ul{list-style:none;margin:0;padding:10px 0}
+nav ul li a{display:block;color:#dbe5f0;text-decoration:none;padding:6px 22px;font-size:14px}
+nav ul li a:hover{background:rgba(255,255,255,.08);color:#fff}
+nav li.section-title{font-size:11px;text-transform:uppercase;letter-spacing:.08em;opacity:.55;padding:14px 22px 4px}
+nav a.sub{padding-left:38px;font-size:13px}
+main{margin-left:280px;padding:0 48px 48px}
+.page-header{background:linear-gradient(135deg,#0f2440 0%,#1a3a5c 55%,#2c5f8a 100%);color:#fff;margin:0 -48px 32px;padding:46px 48px 40px}
+.page-header h1{font-size:36px;font-weight:300;margin:0 0 6px}
+.page-header .version{opacity:.85}
+.page-header .tagline{margin-top:10px;max-width:780px;opacity:.9}
+h2{color:var(--primary);border-bottom:2px solid var(--primary);padding-bottom:6px;margin-top:42px}
+h3{color:var(--primary-light);margin-top:26px}
+.card{background:var(--card-bg);border:1px solid var(--border);border-radius:10px;padding:18px 22px;margin:14px 0}
+.card-header{font-weight:600;color:var(--primary);margin-bottom:8px}
+.module-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.module-card{background:#fff;border:1px solid var(--border);border-top:4px solid var(--accent);border-radius:10px;padding:16px 18px}
+.module-card h4{margin:0 0 6px;color:var(--primary)}
+table{width:100%;border-collapse:collapse;margin:12px 0;background:#fff;font-size:14px}
+th{background:var(--primary);color:#fff;text-align:left;padding:8px 10px;font-weight:600}
+td{padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:nth-child(even) td{background:#f8fafc}
+tr:hover td{background:#eef4fb}
+.param-name{font-family:Consolas,monospace;color:var(--accent);font-weight:600}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:600}
+.badge-required{background:#fdecec;color:var(--danger)}
+.badge-optional{background:#e8effd;color:var(--info)}
+.badge-default{background:#e8f6ed;color:var(--success)}
+pre{background:var(--code-bg);color:var(--code-text);padding:14px 16px;border-radius:8px;overflow-x:auto;font-size:13px}
+pre .cmd{color:#79c0ff}pre .param{color:#ffa657}pre .string{color:#a5d6ff}pre .comment{color:#8b949e}
+code{font-family:Consolas,monospace;background:#eef1f5;padding:1px 5px;border-radius:4px;font-size:13px}
+pre code{background:none;padding:0}
+.alert-info,.alert-warning,.alert-danger,.alert-success{padding:12px 16px;border-radius:8px;margin:14px 0;border-left:4px solid}
+.alert-info{background:#e8effd;border-color:var(--info)}
+.alert-warning{background:#fdf6e3;border-color:var(--warning)}
+.alert-danger{background:#fdecec;border-color:var(--danger)}
+.alert-success{background:#e8f6ed;border-color:var(--success)}
+.flow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.flow-step{background:#fff;border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:14px;position:relative}
+.flow-step:not(:last-child)::after{content:'▶';position:absolute;right:-12px;top:50%;transform:translateY(-50%);color:var(--accent);font-size:10px}
+.dir-tree{font-family:Consolas,monospace;background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:14px 16px;font-size:13px;white-space:pre;overflow-x:auto}
+.dir-tree .folder{color:var(--primary);font-weight:600}.dir-tree .file{color:var(--text-light)}.dir-tree .highlight-file{color:var(--accent);font-weight:600}
+.feature-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.feature-item{display:flex;gap:12px;background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px}
+.feature-icon{font-size:22px;line-height:1}
+.feature-text strong{display:block;color:var(--primary)}
+.feature-text span{font-size:13px;color:var(--text-light)}
+footer{text-align:center;color:var(--text-light);font-size:13px;margin-top:48px;padding-top:16px;border-top:1px solid var(--border)}
+@media (max-width:900px){nav{display:none}main{margin-left:0;padding:0 18px 32px}.page-header{margin:0 -18px 24px;padding:32px 18px}}
+@media print{nav{display:none}main{margin:0;padding:0}body{font-size:10pt;background:#fff}.page-break{page-break-before:always}}
+td,.card,li,p{overflow-wrap:break-word}
+td code{overflow-wrap:anywhere}
+@media (max-width:900px){table{display:block;overflow-x:auto}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-title">MASupport</div>
+  <div class="nav-subtitle">Administración · soporte multiempresa · 0.25.2</div>
+  <ul>
+    <li class="section-title">Manual</li>
+    <li><a href="#introduccion">1. Introducción y propósito</a></li>
+    <li><a href="#caracteristicas">2. Qué puedes hacer</a></li>
+    <li><a href="#requisitos">3. Requisitos</a></li>
+    <li><a href="#acceso">4. Acceso y menú</a></li>
+    <li><a href="#interfaz">5. Uso diario</a></li>
+    <li><a class="sub" href="#pedidos">5.1 Pedidos: la bandeja</a></li>
+    <li><a class="sub" href="#pedido">5.2 Un pedido por dentro</a></li>
+    <li><a class="sub" href="#escalados">5.3 Escalados para administración</a></li>
+    <li><a class="sub" href="#informes">5.4 Informes para clientes</a></li>
+    <li><a class="sub" href="#kilometros">5.5 Kilómetros de las asistencias</a></li>
+    <li><a class="sub" href="#documentacion">5.6 Documentación al personal</a></li>
+    <li><a class="sub" href="#jornada">5.7 Tu control horario</a></li>
+    <li><a class="sub" href="#perfil">5.8 Mi perfil y avisos</a></li>
+    <li><a href="#parametros">6. Referencia de campos</a></li>
+    <li><a href="#ejemplos">7. Ejemplos</a></li>
+    <li><a href="#problemas">8. Resolución de problemas</a></li>
+    <li><a href="#legal">9. Aviso legal</a></li>
+  </ul>
+</nav>
+<main>
+<header class="page-header">
+  <h1>Manual de Administración</h1>
+  <div class="version">Soporte multiempresa · versión 0.25.2 · Masoft.es · 20/10/2026</div>
+  <div class="tagline">El rol Administración: presupuestos, aceptación del cliente y pedidos al proveedor; tickets escalados a administración; informes para los clientes; kilómetros de las asistencias y documentación al personal (nóminas, vacaciones y avisos).</div>
+</header>
+
+<section id="introduccion">
+<h2>1. Introducción y propósito</h2>
+<p>Este manual es para el personal de <strong>administración</strong> de una empresa de soporte que atiende a varias empresas cliente, con el rol <em>Administración</em> en MASupport. Es un rol pensado para la parte administrativa: no atiende tickets ni hace asistencias, pero recibe todo lo que necesita del equipo técnico para presupuestar, pedir material, informar a los clientes y gestionar la documentación del personal.</p>
+<div class="card">
+  <div class="card-header">Qué ves y qué no</div>
+  <table>
+    <tr><th>Sí</th><th>No</th></tr>
+    <tr><td>Todos los <strong>pedidos</strong> de material, con lo que piden los técnicos.<br>Los tickets <strong>escalados a administración</strong>, mientras sigan escalados.<br><strong>Informes</strong> para los clientes (prepararlos).<br><strong>Kilómetros</strong> de las asistencias.<br><strong>Documentación</strong> al personal (enviar y recibir).<br>Tu <strong>control horario</strong>, si fichas.</td>
+      <td>La lista de tickets, la agenda, las asistencias, los cronómetros y el inventario.<br>Aprobar informes (lo hace coordinación o un administrador).<br>La aplicación móvil.<br>La Administración de la empresa (equipo, ajustes…).</td></tr>
+  </table>
+</div>
+<p>Los importes (presupuestos, facturas, precios) <strong>no están en MASupport</strong>: se llevan en vuestros programas de administración. Aquí solo quedan los números de referencia, las fechas y quién decidió.</p>
+</section>
+
+<section id="caracteristicas">
+<h2>2. Qué puedes hacer</h2>
+<div class="feature-list">
+  <div class="feature-item"><div class="feature-icon">&#128230;</div><div class="feature-text"><strong>Pedidos</strong><span>Registrar el presupuesto, la aceptación o el rechazo del cliente y el pedido al proveedor.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128680;</div><div class="feature-text"><strong>Escalados</strong><span>Tickets que el equipo te pasa (facturas, contratos, altas…): nota interna y «atendido».</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128196;</div><div class="feature-text"><strong>Informes</strong><span>Mensual, de proyecto o de incidencia en PDF; los aprueba coordinación antes de salir.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128663;</div><div class="feature-text"><strong>Kilómetros</strong><span>Por técnico y periodo, con el detalle de cada asistencia y CSV.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128233;</div><div class="feature-text"><strong>Documentación</strong><span>Nóminas, vacaciones y avisos con registro de lectura y aceptación.</span></div></div>
+  <div class="feature-item"><div class="feature-icon">&#128336;</div><div class="feature-text"><strong>Control horario</strong><span>Fichar tu jornada y gestionar la de todo el equipo: correcciones, Excel para la gestoría y enlace para la Inspección.</span></div></div>
+</div>
+</section>
+
+<section id="requisitos">
+<h2>3. Requisitos</h2>
+<table>
+  <tr><th>Elemento</th><th>Requisito</th><th>Notas</th></tr>
+  <tr><td>Navegador</td><td>Edge, Chrome, Firefox o Safari actuales</td><td>Mejor en el ordenador. El rol Administración no usa la aplicación móvil.</td></tr>
+  <tr><td>Invitación</td><td>Enlace de activación que te envía el administrador</td><td>Caduca en 72 horas.</td></tr>
+  <tr><td>Aplicación de autenticación</td><td>Microsoft Authenticator, Google Authenticator u otra</td><td>Muy recomendada: manejas nóminas y datos de clientes. Obligatoria solo si el administrador la marca para tu cuenta.</td></tr>
+  <tr><td>Correo de la empresa configurado</td><td>Lo configura el administrador</td><td>Para que los informes salgan por correo.</td></tr>
+</table>
+</section>
+
+<section id="acceso">
+<h2>4. Acceso y menú</h2>
+<div class="flow"><div class="flow-step">Enlace de invitación</div><div class="flow-step">Contraseña (12+ caracteres)</div><div class="flow-step">Aceptar la privacidad</div><div class="flow-step">Guardar y entrar</div><div class="flow-step">Pedidos</div></div>
+<ul>
+  <li>Entras por la dirección de tu empresa de soporte con tu correo y tu contraseña (o <em>Entrar con Microsoft</em>, si tu empresa lo ha configurado). Si tienes el doble factor, te pide el código de 6 cifras y puedes marcar <em>Confiar en este dispositivo</em>.</li>
+  <li>Tras 5 contraseñas erróneas la cuenta se bloquea 15 minutos. <em>¿Has olvidado la contraseña?</em> envía un enlace que caduca en 1 hora.</li>
+  <li>Si no tocas la página durante el tiempo que fije tu empresa (30 minutos de partida), la sesión se cierra sola; antes sale «¿Sigues ahí?».</li>
+  <li>Al entrar (y al pulsar <strong>Inicio</strong>) vas directo a <strong>Pedidos</strong>.</li>
+</ul>
+<table>
+  <tr><th>Menú</th><th>Cuándo sale</th><th>Contador</th></tr>
+  <tr><td>Inicio</td><td>Siempre (lleva a Pedidos)</td><td>—</td></tr>
+  <tr><td>Control horario</td><td>Si tu empresa lo usa y tú fichas</td><td>El de todo el equipo, siempre que esté activo</td></tr>
+  <tr><td>Escalados</td><td>Si hay alguno para administración sin atender</td><td>En rojo, los pendientes</td></tr>
+  <tr><td>Informes</td><td>Siempre</td><td>—</td></tr>
+  <tr><td>Asistencias</td><td>Siempre (abre los Kilómetros)</td><td>—</td></tr>
+  <tr><td>Documentación</td><td>Si tu empresa la usa</td><td>En rojo, lo que te falta leer o aceptar</td></tr>
+  <tr><td>Pedidos</td><td>Siempre</td><td>Los que esperan presupuesto o pedido al proveedor</td></tr>
+</table>
+<p>Arriba: la <strong>jornada</strong> (si fichas), la <strong>campana</strong> de avisos, tu nombre (<em>Mi perfil</em>), el tema claro u oscuro y <em>Salir</em>.</p>
+</section>
+
+<section id="interfaz">
+<h2>5. Uso diario</h2>
+
+<h3 id="pedidos">5.1 Pedidos: la bandeja</h3>
+<div class="flow"><div class="flow-step">En administración</div><div class="flow-step">Pendiente del cliente</div><div class="flow-step">Aceptado / Rechazado</div><div class="flow-step">Pedido al proveedor</div><div class="flow-step">Recibido en parte / Recibido</div></div>
+<p>Un técnico, coordinación o un contacto autorizado del cliente pide material; te llega el aviso «Pedido N para presupuestar» y aparece en tu bandeja.</p>
+<ul>
+  <li><strong>Pestañas:</strong> <em>En marcha</em> (de partida: lo que aún no ha terminado), una por estado con su número y <em>Todos</em>.</li>
+  <li><strong>Columnas:</strong> número, artículos (cantidad × descripción; al pasar el ratón se ven todos), motivo y proveedor, cliente, estado, número de presupuesto y fecha de la última novedad. Pulsa una fila para abrirlo.</li>
+  <li>El contador del menú suma los pedidos <em>En administración</em> (por presupuestar) y <em>Aceptado</em> (por pedir al proveedor).</li>
+</ul>
+<table>
+  <tr><th>Estado</th><th>Qué significa</th><th>Qué haces</th></tr>
+  <tr><td>En administración</td><td>Recién pedido.</td><td>Preparar el presupuesto en vuestro programa y registrar su número.</td></tr>
+  <tr><td>Pendiente del cliente</td><td>Presupuesto enviado.</td><td>Esperar su respuesta o registrarla si te llega por otra vía.</td></tr>
+  <tr><td>Aceptado</td><td>El cliente lo acepta.</td><td>Pedirlo al proveedor y registrarlo.</td></tr>
+  <tr><td>Rechazado</td><td>El cliente no lo acepta.</td><td>Nada: queda con su motivo.</td></tr>
+  <tr><td>Pedido al proveedor</td><td>Pedido hecho.</td><td>Actualizar la entrega prevista si cambia.</td></tr>
+  <tr><td>Recibido en parte / Recibido</td><td>El equipo técnico registra lo que llega.</td><td>Nada.</td></tr>
+  <tr><td>Cancelado</td><td>Ya no se pide.</td><td>Nada.</td></tr>
+</table>
+
+<h3 id="pedido">5.2 Un pedido por dentro</h3>
+<p>A la izquierda, <strong>Qué hace falta</strong>: cada línea con su cantidad, descripción, si entra en el inventario y cuántas unidades se han recibido, y la <em>explicación para administración</em> que escribió el técnico. A la derecha, la tarjeta <strong>Administración</strong> con lo que toca en cada momento:</p>
+<table>
+  <tr><th>Paso</th><th>Campos</th><th>Cuándo</th></tr>
+  <tr><td><span class="param-name">Presupuesto enviado al cliente</span></td><td>Nº de presupuesto y <em>Guardar</em>. Pasa a «Pendiente del cliente» y se avisa a coordinación y a quien lo pidió.</td><td>En administración o pendiente del cliente (para corregir el número).</td></tr>
+  <tr><td><span class="param-name">El cliente lo acepta</span></td><td>Quién lo acepta en el cliente (obligatorio), fecha y, si aún no lo hay, nº de presupuesto. <em>Registrar la aceptación</em>.</td><td>Si te lo confirma por teléfono o correo. Si el cliente lo aprueba en su portal, se registra solo con su nombre y «(portal)», y te llega el aviso.</td></tr>
+  <tr><td><span class="param-name">El cliente lo rechaza</span></td><td>Motivo (obligatorio). <em>Registrar el rechazo</em>. Avisa con urgencia a coordinación y a quien lo pidió, y a los técnicos de las asistencias que lo esperaban.</td><td>En administración o pendiente del cliente.</td></tr>
+  <tr><td><span class="param-name">Pedido al proveedor</span></td><td>Proveedor (obligatorio), nº de pedido al proveedor y entrega prevista.</td><td>Aceptado. Ya pedido, el botón es <em>Guardar</em> para actualizar los datos.</td></tr>
+  <tr><td><span class="param-name">Cancelar el pedido</span></td><td>Motivo (obligatorio).</td><td>Mientras no se haya recibido nada.</td></tr>
+</table>
+<p>La tarjeta <strong>Datos</strong> resume: cliente, para quién es, presupuesto con su fecha, quién lo aceptó y cuándo, proveedor, entrega prevista y fecha de recepción. Cada paso queda escrito en el ticket del que salió el pedido (si lo hay) y en la auditoría.</p>
+<div class="alert-info">Si una asistencia espera ese material, queda «Esperando presupuesto» o «Esperando material» y el técnico no la puede empezar hasta que llegue: registrar a tiempo cada paso evita esperas.</div>
+<div class="alert-warning">No escribas importes, precios ni datos bancarios en MASupport: solo el número del presupuesto y del pedido. Los importes van en vuestros programas.</div>
+
+<h3 id="escalados">5.3 Escalados para administración</h3>
+<p>Cuando alguien del equipo escala un ticket con el tipo <em>Ticket para administración</em> (una factura, un contrato, un alta…), te llega el aviso «Escalado CÓDIGO: Ticket para administración» y aparece <strong>Escalados</strong> en el menú.</p>
+<ul>
+  <li><strong>Lista:</strong> <em>Pendientes</em> (ticket, tipo, motivo, quién lo escaló y cuándo) y <em>Atendidos recientemente</em> (quién lo atendió, su respuesta y cuándo).</li>
+  <li><strong>Ficha reducida</strong> del ticket, solo mientras siga escalado: el motivo del escalado, la conversación con el cliente y las notas internas del equipo.</li>
+  <li><strong>Nota interna:</strong> escribe lo que necesites decir al equipo (la ve el equipo, nunca el cliente) y <em>Añadir la nota</em>.</li>
+  <li><strong>Dar por atendido</strong>, con una respuesta opcional («Factura rectificada enviada»): le llega a quien lo escaló y el ticket deja de estar en tu lista.</li>
+</ul>
+<p>Los demás escalados (apoyo técnico, conflictos…) son de coordinación y no los ves.</p>
+
+<h3 id="informes">5.4 Informes para clientes</h3>
+<p>Preparas los informes en PDF que reciben los clientes; ninguno sale sin la aprobación de un coordinador o de un administrador.</p>
+<div class="flow"><div class="flow-step">Nuevo informe</div><div class="flow-step">Preparar</div><div class="flow-step">Destinatarios y presentación</div><div class="flow-step">Vista previa</div><div class="flow-step">Pedir aprobación</div><div class="flow-step">Enviado</div></div>
+<ul>
+  <li><strong>Mensual:</strong> un cliente o <em>Todos los que tuvieron actividad</em>, y el mes. Solicitudes recibidas, resueltas y abiertas, tiempo dedicado (el confirmado), resueltas en plazo, primera respuesta media, valoración, bolsa de horas, reparto por tipo, categoría y prioridad, detalle de cada solicitud, asistencias y proyectos.</li>
+  <li><strong>De un proyecto:</strong> elige el proyecto. Estado, horas presupuestadas, dedicadas y restantes, tareas, asistencias y material.</li>
+  <li><strong>De una incidencia:</strong> el número del ticket. Datos, tiempo, plazo, resolución, la conversación que ya vio el cliente y sus asistencias.</li>
+  <li><strong>Destinatarios:</strong> de partida los contactos del cliente marcados «Recibe los informes» (y, en el de incidencia, quien la abrió); puedes desmarcar y añadir otros correos (hasta 20).</li>
+  <li><strong>Presentación:</strong> texto opcional al principio del informe y en el correo. <em>Guardar</em>; <em>Vista previa</em> abre el PDF.</li>
+  <li><strong>Pedir aprobación:</strong> el PDF queda fijado con su huella: lo que se aprueba es lo que se envía. La pantalla dice quién lo puede aprobar. Si lo devuelven, verás el motivo y vuelve a borrador.</li>
+  <li><strong>Borrar</strong> un informe que no vaya a salir, mientras no esté enviado. Un informe enviado no se borra.</li>
+  <li>Si el administrador lo activa, el día 1 se preparan solos los mensuales del mes anterior y te llega el aviso para revisarlos.</li>
+</ul>
+<p>Los informes nunca llevan notas internas ni nombres de técnicos. Estados: <em>Borrador</em>, <em>Pendiente de aprobación</em> y <em>Enviado</em>.</p>
+
+<h3 id="kilometros">5.5 Kilómetros de las asistencias</h3>
+<p>Menú <strong>Asistencias</strong>. En cada asistencia presencial el técnico escribe en el parte los kilómetros de ida y vuelta desde su punto de partida (entran en el parte firmado y su huella). Aquí los consultas para decidir si se pagan aparte:</p>
+<ul>
+  <li><strong>Desde</strong> y <strong>Hasta</strong> (por la fecha del parte firmado) y <em>Ver</em>.</li>
+  <li><strong>Asistencias:</strong> fecha, técnico, número de asistencia, cliente, kilómetros y estado.</li>
+  <li><strong>Por técnico:</strong> número de asistencias y kilómetros de cada uno, con el total.</li>
+  <li><strong>CSV</strong> para vuestro programa de nóminas o gastos.</li>
+</ul>
+
+<h3 id="documentacion">5.6 Documentación al personal</h3>
+<p>Si tu empresa la tiene activa (Ajustes), envías al personal nóminas, calendarios de vacaciones, avisos e información administrativa, y ves quién lo ha leído y aceptado. Solo en la web.</p>
+<div class="flow"><div class="flow-step">Nuevo envío</div><div class="flow-step">Tipo, título, texto, archivo</div><div class="flow-step">Destinatarios</div><div class="flow-step">Enviar</div><div class="flow-step">Registro</div></div>
+<ul>
+  <li><strong>Nuevo envío:</strong>
+    <ul>
+      <li><em>Tipo:</em> Nómina, Vacaciones, Aviso, Información administrativa u Otro.</li>
+      <li><em>Título</em> (obligatorio) y <em>texto</em> (opcional si adjuntas un archivo).</li>
+      <li><em>Archivo</em> (opcional): PDF, PNG, JPG, WEBP, Word, Excel, OpenDocument o TXT. Se guarda cifrado y solo lo abren los destinatarios y administración.</li>
+      <li><em>Pedir aceptación:</em> además de «He leído», la persona responde «Acepto / Recibí conforme» o «No conforme» con el motivo.</li>
+      <li><em>Destinatarios:</em> grupos enteros (Técnicos y supervisores, Coordinación, Administración, Subcontratas) y/o personas concretas. Solo salen los grupos que el administrador deja visibles en Ajustes.</li>
+    </ul></li>
+  <li><strong>Nóminas:</strong> una sola persona por envío y nunca a una subcontrata (MASupport lo impide).</li>
+  <li>Cada destinatario recibe un aviso (respetando su horario). Si alguien responde «No conforme», te llega su comentario.</li>
+  <li><strong>Enviados:</strong> documento, tipo, quién lo envió, fecha, leídos y respondidos (por ejemplo «3 / 5»). <strong>Recibidos:</strong> lo que te envían a ti, con su estado.</li>
+  <li><strong>Registro</strong> de cada envío: cada persona con su rol, cuándo lo abrió, cuándo lo leyó y su respuesta, y la huella del archivo. <strong>Registro (CSV)</strong> lo exporta con las IP.</li>
+  <li><strong>Retirar:</strong> los destinatarios dejan de poder abrirlo; el registro se conserva. Un envío nunca se borra.</li>
+  <li>A los días que fije el administrador (7 de partida), quien lo envió y el rol Administración reciben un aviso con quién sigue sin leerlo (una vez por envío).</li>
+</ul>
+
+<h3 id="jornada">5.7 Tu control horario</h3>
+<p>Si tu empresa usa control horario y tú fichas, tienes en la barra superior el botón <strong>Fichar</strong> y después pausar, reanudar y finalizar. En <strong>Control horario</strong> ves tu registro del mes, descargas el <em>Resumen del mes (PDF)</em> y pides correcciones (<em>Olvidé fichar</em> o <em>Fiché por error</em>, con motivo), que aprueba otra persona (coordinación o el administrador), nunca tú. Se guarda la hora, el origen y la IP, sin ubicación, y se conserva 4 años (art. 34.9 del Estatuto de los Trabajadores).</p>
+<h4>El control horario de todo el equipo</h4>
+<p>Administración lo gestiona igual que el administrador y coordinación. En <strong>Control horario › Equipo</strong>:</p>
+<ul>
+  <li><strong>Ahora:</strong> quién está trabajando, en pausa o sin fichar, con su entrada y las horas de hoy.</li>
+  <li><strong>Registro de cada persona</strong> por meses, con su <strong>PDF</strong> y su <strong>Excel</strong>; y el <strong>Excel del mes</strong> de todos, para la gestoría.</li>
+  <li><strong>Correcciones pendientes:</strong> las apruebas o rechazas (con comentario opcional). También puedes proponer una corrección a otra persona: la tiene que aceptar ella.</li>
+  <li><strong>Acceso para la Inspección:</strong> enlace de solo lectura de 30 días para la Inspección de Trabajo o la representación legal; cada consulta queda registrada.</li>
+</ul>
+<div class="alert-info">Te llegan los avisos de las correcciones que piden las personas y de las jornadas que llevan demasiadas horas abiertas (posible salida sin fichar). Lo registrado no se cambia nunca: una corrección se añade y queda a la vista.</div>
+
+<h3 id="perfil">5.8 Mi perfil y avisos</h3>
+<ul>
+  <li><strong>Mis datos:</strong> nombre y teléfono, y <strong>Descargar mis datos</strong>.</li>
+  <li><strong>Foto de perfil:</strong> JPG, PNG o WEBP de hasta 5 MB; se ve cuando la acepta coordinación o un administrador.</li>
+  <li><strong>Seguridad:</strong> doble factor (activar, códigos de recuperación, desactivar si no es obligatorio para ti), cambiar la contraseña, cuenta de Microsoft y cerrar todas tus sesiones.</li>
+  <li><strong>Avisos y horario:</strong> recibirlos también por correo, tema de NTFY para el móvil, lo urgente fuera de horario y horario propio. Fuera de tu horario los avisos se guardan y salen al empezar tu jornada.</li>
+</ul>
+</section>
+
+<section id="parametros">
+<h2>6. Referencia de campos</h2>
+<table>
+  <tr><th>Campo</th><th>Tipo</th><th>Descripción</th></tr>
+  <tr><td><span class="param-name">Nº de presupuesto</span></td><td><span class="badge badge-required">obligatorio</span></td><td>Hasta 60 caracteres. La referencia de vuestro programa.</td></tr>
+  <tr><td><span class="param-name">Quién lo acepta en el cliente</span></td><td><span class="badge badge-required">obligatorio</span></td><td>Hasta 160 caracteres: nombre y, si quieres, cargo.</td></tr>
+  <tr><td><span class="param-name">Fecha (aceptación)</span></td><td><span class="badge badge-optional">opcional</span></td><td>Vacía = hoy.</td></tr>
+  <tr><td><span class="param-name">Motivo (rechazo o cancelación)</span></td><td><span class="badge badge-required">obligatorio</span></td><td>Hasta 500 caracteres.</td></tr>
+  <tr><td><span class="param-name">Proveedor</span></td><td><span class="badge badge-required">obligatorio</span></td><td>Hasta 160 caracteres.</td></tr>
+  <tr><td><span class="param-name">Nº de pedido al proveedor</span></td><td><span class="badge badge-optional">opcional</span></td><td>Hasta 60 caracteres.</td></tr>
+  <tr><td><span class="param-name">Entrega prevista</span></td><td><span class="badge badge-optional">opcional</span></td><td>Fecha; la ve el cliente en su portal.</td></tr>
+  <tr><td><span class="param-name">Respuesta del escalado</span></td><td><span class="badge badge-optional">opcional</span></td><td>Hasta 2.000 caracteres; le llega a quien lo escaló.</td></tr>
+  <tr><td><span class="param-name">Destinatarios del informe</span></td><td><span class="badge badge-default">responsables</span></td><td>Contactos con «Recibe los informes» y hasta 20 correos más.</td></tr>
+  <tr><td><span class="param-name">Tipo de documento</span></td><td><span class="badge badge-required">obligatorio</span></td><td>Nómina · Vacaciones · Aviso · Información administrativa · Otro.</td></tr>
+  <tr><td><span class="param-name">Pedir aceptación</span></td><td><span class="badge badge-optional">opcional</span></td><td>Añade «Acepto / Recibí conforme» o «No conforme» con motivo.</td></tr>
+</table>
+</section>
+
+<section id="ejemplos">
+<h2>7. Ejemplos</h2>
+<h3>Un pedido de principio a fin</h3>
+<pre><span class="comment"># Aviso: «Pedido 31 para presupuestar» · Cliente Alfa SL · 1 × Portátil 14", 1 × Base USB-C</span>
+<span class="cmd">Presupuesto enviado al cliente</span>   <span class="string">P-2026-118</span>          <span class="comment"># pasa a «Pendiente del cliente»</span>
+<span class="comment"># El cliente lo aprueba en su portal: «Berta López (portal)» y te llega el aviso</span>
+<span class="cmd">Pedido al proveedor</span>
+<span class="cmd">  Proveedor</span>        <span class="string">Distribuciones Canarias</span>
+<span class="cmd">  Nº de pedido</span>     <span class="string">DC-5521</span>
+<span class="cmd">  Entrega prevista</span> <span class="string">27/10/2026</span>
+<span class="comment"># El técnico registra la recepción con el número de serie y el equipo entra en el inventario</span></pre>
+<h3>Aceptación por teléfono</h3>
+<pre><span class="cmd">El cliente lo acepta</span>
+<span class="cmd">  Quién lo acepta en el cliente</span>   <span class="string">Luis García, gerente</span>
+<span class="cmd">  Fecha</span>                           <span class="string">20/10/2026</span>
+<span class="cmd">Registrar la aceptación</span></pre>
+<h3>Atender un escalado</h3>
+<pre><span class="cmd">Escalados › #245 Factura duplicada de septiembre</span>
+<span class="cmd">Nota interna</span>       <span class="string">Anulada la factura 2026/0912; la correcta es la 2026/0913.</span>
+<span class="cmd">Dar por atendido</span>   <span class="string">Factura rectificada enviada al cliente.</span></pre>
+<h3>Enviar las nóminas del mes</h3>
+<pre><span class="cmd">Documentación › Nuevo envío</span>
+<span class="cmd">Tipo</span>               <span class="param">Nómina</span>
+<span class="cmd">Título</span>             <span class="string">Nómina de octubre de 2026</span>
+<span class="cmd">Archivo</span>            <span class="string">nomina_octubre_ana.pdf</span>
+<span class="cmd">Pedir aceptación</span>   <span class="param">sí</span>
+<span class="cmd">Destinatarios</span>      <span class="param">Ana Rodríguez</span>   <span class="comment"># una persona por nómina</span></pre>
+</section>
+
+<section id="problemas">
+<h2>8. Resolución de problemas</h2>
+<table>
+  <tr><th>Problema</th><th>Causa</th><th>Solución</th></tr>
+  <tr><td>«El pedido está "…": no se puede hacer eso ahora»</td><td>El paso no corresponde al estado (por ejemplo, pedir al proveedor sin aceptación).</td><td>Sigue el orden: presupuesto, aceptación, pedido al proveedor.</td></tr>
+  <tr><td>«Indica quién lo aceptó en el cliente»</td><td>Campo obligatorio vacío.</td><td>Escribe el nombre de quien lo aceptó.</td></tr>
+  <tr><td>No sale «Nuevo pedido»</td><td>Los pedidos los crean el equipo técnico y los clientes autorizados.</td><td>Pídeselo a coordinación o al técnico del ticket.</td></tr>
+  <tr><td>No puedo registrar la recepción</td><td>La registra el equipo técnico con los números de serie.</td><td>Avisa a coordinación cuando llegue el material.</td></tr>
+  <tr><td>Ya no puedo abrir un ticket escalado</td><td>Lo dieron por atendido: solo lo ves mientras está escalado.</td><td>Si necesitas algo más, pide a coordinación que lo vuelva a escalar.</td></tr>
+  <tr><td>No puedo aprobar un informe</td><td>Lo aprueban coordinación o un administrador.</td><td>Pide la aprobación; la pantalla dice quién puede darla.</td></tr>
+  <tr><td>Un informe no ha llegado al cliente</td><td>Sigue «Pendiente de aprobación» o no hay buzón de envío.</td><td>Mira su estado; si está enviado y no llega, avisa al administrador para revisar el correo.</td></tr>
+  <tr><td>«Una nómina es personal: envíala a una sola persona»</td><td>Varios destinatarios en una nómina.</td><td>Haz un envío por persona.</td></tr>
+  <tr><td>«Las nóminas solo son para el personal propio»</td><td>Destinatario de una subcontrata.</td><td>Envíale un aviso o información, no una nómina.</td></tr>
+  <tr><td>No sale nadie en los destinatarios</td><td>Todos los grupos están ocultos en Ajustes.</td><td>Pide al administrador que revise Documentación al personal.</td></tr>
+  <tr><td>No aparece Documentación</td><td>La sección está desactivada.</td><td>La activa el administrador en Ajustes.</td></tr>
+  <tr><td>No aparecen kilómetros</td><td>No hay partes firmados en ese periodo o eran remotos.</td><td>Amplía las fechas.</td></tr>
+  <tr><td>No puedo instalar la aplicación móvil</td><td>El rol Administración no la usa.</td><td>Usa la web desde el navegador del móvil.</td></tr>
+</table>
+</section>
+
+<section id="legal">
+<h2>9. Aviso legal</h2>
+<div class="alert-warning"><strong>Datos del personal y de los clientes.</strong> Las nóminas y la documentación laboral son datos personales del trabajador: envíalas solo a su destinatario y no las saques de MASupport salvo por los cauces de tu empresa. La entrega electrónica de la nómina con acuse (Estatuto de los Trabajadores, art. 29.1) queda acreditada con fecha, hora e IP; confirma con tu asesoría laboral si sustituye en tu caso a la entrega del recibo y cuánto tiempo hay que conservarla.</div>
+<div class="card">
+  <div class="card-header">Limitaciones</div>
+  <ul>
+    <li>MASupport no lleva importes, facturas ni precios: solo referencias, fechas y decisiones.</li>
+    <li>El «Acepto» de la documentación es firma electrónica simple, no cualificada.</li>
+    <li>Los informes enviados son el documento aprobado y no se pueden cambiar.</li>
+    <li>No hay borrado automático de documentos enviados.</li>
+  </ul>
+</div>
+</section>
+
+<footer>MASupport · Manual de Administración (soporte multiempresa) · versión 0.25.2 · actualizado el 20/10/2026 · Desarrollado por <a href="https://masoft.es">Masoft.es</a></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, estado, prioridad, plazo, avatar, vacio, asignador %}
+{% block titulo %}Coordinación{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina">
+  <div><h1>Coordinación</h1><div class="sub">Reparto de tickets, carga del equipo y asistencias</div></div>
+  <div class="fila"><a class="boton" href="/agenda/equipo">{{ icono("calendario", "p") }} Agenda del equipo</a>{% if es_gestion(sesion.rol) %}<a class="boton" href="/tiempo/equipo">{{ icono("reloj", "p") }} Tiempo del equipo</a>{% endif %}</div>
+</div>
+{% if conflictos %}{% set pendientes = conflictos|rejectattr("a.revisado_en")|list %}
+<section class="tarjeta mb aviso-conflicto" id="conflictos"><div class="cab"><h2>{{ icono("aviso", "p") }} Situaciones de conflicto{% if pendientes %} · {{ pendientes|length }} sin revisar{% endif %}</h2>
+  <span class="mudo peq">Solo el administrador. No se borran aunque se atiendan, se resuelvan o se borre el ticket.</span></div><div class="cuerpo sin">
+  <ul class="lista-simple">{% for x in conflictos %}{% set a = x.a %}
+    <li><div class="crece">
+      <a class="linea" href="/coordinacion/conflictos/{{ a.id }}"><strong>{{ a.ticket_codigo }} {{ a.ticket_asunto }}</strong></a>
+      <div class="mudo peq">{{ a.empresa_nombre or V.sin_empresa }} · escalado por {{ a.por_nombre or "—" }} {{ a.creado|hace }} · «{{ a.motivo[:160] }}»</div>
+      <div class="fila mt-p peq">
+        {% if not x.t %}<span class="chip vencido">Ticket borrado{% if a.capturado_en %} el {{ a.capturado_en|fecha(request) }} · hay captura{% endif %}</span>
+        {% else %}{{ estado(x.t.estado) }}
+          {% if x.e and x.e.atendido_en %}<span class="chip ok">Atendido por {{ x.atendido_por.nombre if x.atendido_por else "—" }} {{ x.e.atendido_en|hace }}</span>{% elif x.e %}<span class="chip porvencer">Sin atender</span>{% endif %}
+          <span class="chip gris">Técnico: {{ x.acciones|selectattr("papel", "equalto", "Técnico")|list|length }} · Coordinación: {{ x.acciones|selectattr("papel", "equalto", "Coordinación")|list|length }}</span>{% endif %}
+        {% if a.revisado_en %}<span class="chip gris">Revisado por {{ a.revisado_por_nombre }}</span>{% endif %}
+        {% if (a.rgpd or [])|rejectattr("decision")|list %}<span class="chip vencido">Supresión de datos: decide</span>{% endif %}</div></div>
+      <form method="post" action="/coordinacion/conflictos/{{ a.id }}/revisado"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton p">{{ "Pendiente" if a.revisado_en else "Revisado" }}</button></form></li>{% endfor %}</ul>
+</div></section>
+{% endif %}
+{% if escalados %}
+<section class="tarjeta mb" id="escalados"><div class="cab"><h2>{{ icono("aviso", "p") }} Escalados · {{ escalados|length }}</h2>
+  <a class="boton p fantasma" href="/escalados">Ver todos</a></div><div class="cuerpo sin">
+  {#- Las situaciones de conflicto, siempre las primeras y destacadas (petición del usuario, 21/10/2026). #}
+  <ul class="lista-simple">{% for e, t in (escalados|selectattr("0.tipo", "equalto", "conflicto")|list) + (escalados|rejectattr("0.tipo", "equalto", "conflicto")|list) %}
+    <li class="{{ 'fila-conflicto' if e.tipo in ('conflicto', 'reclamacion') }}"><div class="crece"><a class="linea" href="{{ '/escalados#externos' if e.tipo == 'reclamacion' else '/tickets/' ~ t.numero }}"><strong>{{ t.codigo }} {{ t.asunto }}</strong></a>
+      <div class="mudo peq">{% if e.tipo in ("conflicto", "reclamacion") %}<span class="chip conflicto">{{ icono("aviso", "p") }} {{ NOMBRES_ESCALADO[e.tipo] }}</span>{% else %}{{ NOMBRES_ESCALADO[e.tipo] }}{% endif %} · {{ e.motivo }} · {{ e.creado|hace }}</div>
+      {% if e.tipo == "conflicto" %}<div class="peq mt-p">{{ "Tiene aviso permanente arriba, en Situaciones de conflicto." if sesion.rol == "admin" else "El administrador tiene un aviso permanente de esta situación." }}</div>{% endif %}</div></li>{% endfor %}</ul>
+</div></section>
+{% endif %}
+<div class="rejilla lateral-der">
+  <section class="tarjeta">
+    <div class="cab"><h2>Cola sin asignar · {{ cola|length }}</h2></div>
+    <div class="cuerpo sin">
+      {% if cola %}
+      <div class="tabla-contenedor"><table class="tabla">
+        <thead><tr><th class="num">Nº</th><th>Ticket</th><th>Prioridad y plazo</th><th data-ordenar="no">Asignar a</th></tr></thead>
+        <tbody>{% for t in cola %}<tr>
+          <td class="num nowrap"><a href="/tickets/{{ t.numero }}">{{ t.codigo }}</a></td>
+          <td class="max"><a class="asunto partir{{ ' t-' ~ t.atencion if t.atencion }}" href="/tickets/{{ t.numero }}"{% if t.atencion %} title="{{ V.reabierto if t.atencion == 'reabierto' else V.respondido }}"{% endif %}>{{ t.asunto }}</a>
+            <div class="mudo peq partir">{{ empresas[t.empresa_id].nombre if t.empresa_id in empresas else V.sin_empresa }} · {{ NOMBRES_ORIGEN.get(t.origen) }} · {{ t.creado|hace }}</div></td>
+          <td><div class="col-apilada">{{ prioridad(t.prioridad) }}{{ plazo(t, request) }}</div></td>
+          <td>{{ asignador("Sin asignar", asignables, "/coordinacion/asignar", csrf, None, sesion.uid, {"ticket": t.numero}, carga_total, fuera=fuera_sede.get(t.sede_id, [])) }}</td>
+        </tr>{% endfor %}</tbody>
+      </table></div>
+      {% else %}{{ vacio("No hay tickets sin asignar", "check") }}{% endif %}
+    </div>
+  </section>
+  <section class="tarjeta"><div class="cab"><h3>Carga del equipo</h3></div><div class="cuerpo sin">
+    <ul class="lista-simple">{% for u in tecnicos %}{% set c = carga.get(u.id, {"total": 0, "urgentes": 0, "vencidos": 0}) %}
+      <li>{{ avatar(u.nombre, u) }}<div class="crece"><div class="linea">{{ u.nombre }}{% if not u.disponible %} <span class="chip gris">No disponible</span>{% endif %}</div>
+        <div class="mudo peq">{{ c.total }} abiertos{% if c.urgentes %} · <span class="chip p-urgente">{{ c.urgentes }} urgentes</span>{% endif %}{% if c.vencidos %} · <span class="chip vencido">{{ c.vencidos }} fuera de plazo</span>{% endif %}</div></div>
+        <a class="boton p fantasma" href="/tickets?vista=todos&asignado={{ u.id }}&estado=nuevo&estado=abierto&estado=pendiente" aria-label="Ver sus tickets">{{ icono("derecha", "p") }}</a></li>{% endfor %}</ul>
+  </div></section>
+</div>
+<section class="tarjeta mt" id="valoraciones"><div class="cab"><h2>{{ icono("estrella", "p") }} Valoraciones del equipo · últimos 30 días</h2>
+  {% if es_gestion(sesion.rol) %}<a class="boton p fantasma" href="/estadisticas/valoraciones?desde={{ val_desde }}">Ver todas</a>{% endif %}</div>
+  {% if val_total %}<div class="rejilla d2">
+    <div class="cuerpo sin"><div class="tabla-contenedor"><table class="tabla"><thead><tr><th>Técnico</th><th class="num">Media</th><th class="num">Valoraciones</th><th class="num">1-2 ★</th></tr></thead>
+      <tbody>{% for uid, nombre, media, n, malas in val_por_tecnico %}<tr><td>{% if es_gestion(sesion.rol) and uid %}<a href="/estadisticas/tecnico/{{ uid }}">{{ nombre }}</a>{% else %}{{ nombre }}{% endif %}</td>
+        <td class="num">{{ media }}</td><td class="num">{{ n }}</td><td class="num">{% if malas %}<span class="chip vencido">{{ malas }}</span>{% else %}0{% endif %}</td></tr>{% endfor %}</tbody></table></div></div>
+    <div class="cuerpo sin"><ul class="lista-simple">{% for t in valoraciones %}<li><div class="crece"><a class="linea" href="/tickets/{{ t.numero }}">{{ t.codigo }} · {{ t.asunto }}</a>
+      {% if t.satisfaccion_comentario %}<div class="mudo peq texto-largo">«{{ t.satisfaccion_comentario }}»</div>{% endif %}</div><span class="nowrap {{ 'texto-peligro' if t.satisfaccion <= 2 }}">{{ "★" * t.satisfaccion }}</span></li>{% endfor %}</ul></div>
+  </div>{% else %}<div class="cuerpo"><div class="vacio peq">Sin valoraciones en los últimos 30 días</div></div>{% endif %}
+</section>
+{% if recurrentes %}
+<section class="tarjeta mt" id="recurrentes"><div class="cab"><h2>{{ icono("aviso", "p") }} Errores que se repiten · últimos 7 días</h2>
+  <a class="boton p fantasma" href="/conocimiento">Base de conocimiento</a></div><div class="cuerpo sin">
+  <ul class="lista-simple">{% for r in recurrentes %}
+    <li><div class="crece"><a class="linea" href="/conocimiento/{{ r.articulo.id }}"><strong>{{ r.articulo.titulo }}</strong></a>
+      <div class="mudo peq">{{ r.tickets }} tickets de {{ r.empresas }} {{ V.empresa_m if r.empresas == 1 else V.empresas_m }}{% if r.empresas > 1 %} · ¿incidencia general?{% endif %} ·
+        {% for n, asunto, emp in r.lista[:5] %}<a href="/tickets/{{ n }}">#{{ n }}</a>{% if emp %} ({{ emp }}){% endif %}{% if not loop.last %}, {% endif %}{% endfor %}</div></div>
+      {% if r.empresas > 1 %}<span class="chip porvencer">Repetido</span>{% endif %}</li>{% endfor %}</ul>
+</div></section>
+{% endif %}
+
+<h2 class="mt">Asistencias</h2>
+<div class="tablero">
+  {% for titulo, lista in columnas.items() %}
+  <section class="tarjeta"><div class="cab"><h3>{{ titulo }} · {{ lista|length }}</h3></div><div class="cuerpo sin">
+    {% if lista %}<ul class="lista-simple">{% for a in lista %}{% set t = tickets.get(a.ticket_id) %}
+      <li><a class="crece" href="/asistencias/{{ a.numero }}"><div class="linea"><strong>{{ a.numero }}</strong> {{ t.asunto if t else "" }}</div>
+        <div class="mudo peq linea">{{ externas[a.externa_id].nombre if a.externa_id in externas else "Propio" }}{% if a.fecha_prevista %} · {{ a.fecha_prevista|fecha(request) }} {{ a.fecha_prevista|hora(request) }}{% endif %}</div>
+        {% if esperas.get(a.id) %}<span class="chip espera mt-p">{{ esperas[a.id] }}</span>{% endif %}</a></li>{% endfor %}</ul>
+    {% else %}<div class="vacio peq">—</div>{% endif %}
+  </div></section>
+  {% endfor %}
+</div>
+{% endblock %}

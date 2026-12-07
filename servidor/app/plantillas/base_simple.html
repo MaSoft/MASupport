@@ -1,0 +1,58 @@
+{% from "_macros.html" import icono %}<!DOCTYPE html>
+<html lang="es" data-tema="{{ 'oscuro' if request and request.cookies.get('mas_tema') == 'oscuro' else 'claro' }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf" content="{{ csrf }}">
+{% if inactividad and inactividad[0] %}<meta name="inactividad" content="{{ inactividad[0] }},{{ inactividad[1] }}">{% endif %}
+<meta name="htmx-config" content='{"includeIndicatorStyles": false, "allowEval": false, "allowScriptTags": false}'>
+<title>{% block titulo %}Acceso{% endblock %} · {{ tenant.nombre if tenant else "MASupport" }}</title>
+<link rel="icon" href="{{ estatico('favicon.svg') }}" type="image/svg+xml">
+<link rel="stylesheet" href="{{ estatico('masupport.css') }}">
+{% if tenant %}<link rel="stylesheet" href="/marca.css?v={{ tenant.color|replace('#', '') }}">{% endif %}
+<script src="{{ estatico('masupport.js') }}" defer></script>
+</head>
+<body>
+<div class="acceso">
+  <section class="lado-marca">
+    <div>
+      <div class="marca-acceso">{% if tenant and tenant.logo_ruta %}<img src="/marca/logo" alt="">{% endif %}<strong>{{ tenant.nombre if tenant else "MASupport" }}</strong></div>
+      <div class="espacio-grande"></div>
+      {% if dominio_usuarios %}{% set pu = (tenant.ajustes or {}) if tenant else {} %}
+      {# Portada del dominio de usuarios: solo lo que necesita un contacto, nada del equipo técnico. #}
+      <h1>{{ pu.get("portada_titulo") or "Atención al usuario" }}</h1>
+      <p class="texto-largo">{{ pu.get("portada_texto") or "Abra sus incidencias, añada información o capturas y siga en todo momento en qué punto están." }}</p>
+      <ul class="funciones-acceso">
+        <li>{{ icono("mas") }}<div><strong>Abrir una incidencia</strong><span>En un minuto, con capturas</span></div></li>
+        <li>{{ icono("ticket") }}<div><strong>Seguimiento</strong><span>Estado y número de cada una</span></div></li>
+        <li>{{ icono("correo") }}<div><strong>Respuestas por correo</strong><span>Y también aquí</span></div></li>
+        <li>{{ icono("escudo") }}<div><strong>Acceso seguro</strong><span>Solo ves lo tuyo</span></div></li>
+      </ul>
+      {% else %}
+      <h1>{% block lema %}Centro de soporte{% endblock %}</h1>
+      <p>{% block lema2 %}Abra y siga sus incidencias, hable con el equipo técnico y consulte el estado de cada solicitud.{% endblock %}</p>
+      <ul class="funciones-acceso">
+        <li>{{ icono("ticket") }}<div><strong>Incidencias</strong><span>Número y seguimiento</span></div></li>
+        <li>{{ icono("reloj") }}<div><strong>Plazos a la vista</strong><span>Respuesta y resolución</span></div></li>
+        <li>{{ icono("firma") }}<div><strong>Asistencia in situ</strong><span>Parte de trabajo firmado</span></div></li>
+        <li>{{ icono("monitor") }}<div><strong>Equipos</strong><span>Inventario e historial</span></div></li>
+        <li>{{ icono("caja") }}<div><strong>Pedidos de material</strong><span>Presupuesto y aceptación</span></div></li>
+        <li>{{ icono("libro") }}<div><strong>Soluciones</strong><span>Base de conocimiento</span></div></li>
+        <li>{{ icono("movil") }}<div><strong>Aplicación móvil</strong><span>Para el equipo técnico</span></div></li>
+        <li>{{ icono("escudo") }}<div><strong>Acceso seguro</strong><span>Con doble factor</span></div></li>
+      </ul>
+      {% endif %}
+    </div>
+    <div class="peq">Desarrollado por <a href="https://masoft.es" target="_blank" rel="noopener" class="enlace-blanco">Masoft.es</a> · <a href="/legal/aviso" class="enlace-blanco">Aviso legal</a> · <a href="/legal/privacidad" class="enlace-blanco">Privacidad</a></div>
+  </section>
+  <section class="lado-form">
+    <div class="caja">
+      {% if dominio_usuarios %}<div class="solo-movil mb"><strong>{{ tenant.nombre if tenant else "" }}</strong>
+        <div class="mudo">{{ ((tenant.ajustes or {}).get("portada_titulo") if tenant else "") or "Atención al usuario" }}</div></div>{% endif %}
+      {% include "_mensajes.html" %}
+      {% block contenido %}{% endblock %}
+    </div>
+  </section>
+</div>
+</body>
+</html>

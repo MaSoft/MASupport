@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block titulo %}Enlace de invitación{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><h1>Enlace de invitación</h1><div class="sub">{{ u.nombre }} · {{ u.email }} · caduca en 72 horas · pásaselo solo a esa persona</div></div>
+  <a class="boton" href="{{ volver }}">Volver</a></div>
+<section class="tarjeta"><div class="cuerpo">
+  <div class="campo"><input id="enlace" value="{{ enlace }}" readonly aria-label="Enlace de invitación"></div>
+  <div class="acciones"><button type="button" class="boton primario" data-copiar="enlace">Copiar</button></div>
+</div></section>
+{% endblock %}

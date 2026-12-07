@@ -1,0 +1,79 @@
+{% macro icono(nombre, clase="") -%}
+<svg class="icono {{ clase }}" aria-hidden="true"><use href="{{ estatico('iconos.svg') }}#{{ nombre }}"></use></svg>
+{%- endmacro %}
+
+{% macro estado(e) -%}<span class="chip e-{{ e }}">{{ NOMBRES_ESTADO.get(e, e) }}</span>{%- endmacro %}
+{% macro prioridad(p) -%}<span class="chip punto p-{{ p }}">{{ NOMBRES_PRIORIDAD.get(p, p) }}</span>{%- endmacro %}
+
+{% macro plazo(t, request) -%}
+{%- if t.estado in ("resuelto", "cerrado") -%}
+  {%- if t.vence_resolucion and t.resuelto_en and t.resuelto_en > t.vence_resolucion %}<span class="chip vencido">Fuera de plazo</span>
+  {%- elif t.vence_resolucion %}<span class="chip ok">En plazo</span>{% endif -%}
+{%- elif t.estado in ("pendiente", "tercero") -%}<span class="chip gris" title="El plazo está parado mientras espera {{ TEXTOS['al_cliente'] if t.estado == 'pendiente' else 'a un tercero' }}{{ ': ' ~ t.motivo_espera if t.motivo_espera }}">Parado</span>
+{%- elif t.estado == "aparcado" -%}<span class="chip gris" title="Aparcado: no cuenta para plazos ni estadísticas">Aparcado</span>
+{%- else -%}
+  {%- set limite = t.vence_respuesta if not t.primera_respuesta_en else t.vence_resolucion -%}
+  {%- if limite -%}
+    {%- set queda = (limite - ahora()).total_seconds() -%}
+    {#- Dos trozos que no se parten por dentro: en una columna estrecha ocupa como mucho dos líneas. #}
+    {%- if queda < 0 %}<span class="chip vencido plazo-2l" title="Vencía el {{ limite|fecha(request) }} a las {{ limite|hora(request) }}"><span>Vencido</span> <span>{{ limite|hace }}</span></span>
+    {%- elif queda < 7200 %}<span class="chip porvencer plazo-2l" title="Vence el {{ limite|fecha(request) }} a las {{ limite|hora(request) }}"><span>Vence</span> <span>{{ limite|hace }}</span></span>
+    {%- else %}<span class="mudo peq" title="{{ 'Primera respuesta' if not t.primera_respuesta_en else 'Resolución' }}">{{ limite|fecha(request) }} {{ limite|hora(request) }}</span>{% endif -%}
+  {%- endif -%}
+{%- endif -%}
+{%- endmacro %}
+
+{% macro avatar(nombre, u=None) -%}
+{%- if u and u.foto_ruta -%}<img class="avatar" src="/equipo/foto/{{ u.id }}?v={{ u.foto_ruta[-16:-4] }}" alt="">
+{%- else -%}<span class="avatar" aria-hidden="true">{{ (nombre or "?").split()|map("first")|list|join("")|upper|truncate(2, True, "") }}</span>{%- endif -%}
+{%- endmacro %}
+
+{# Tiempo de un cronómetro: en marcha cuenta en vivo (masupport.js), pausado se queda fijo. #}
+{% macro reloj(c, seg) -%}
+{%- if c.estado == "en_marcha" -%}<span data-desde="{{ c.inicio.timestamp()|int }}" data-base="{{ c.acumulado_seg or 0 }}">0:00</span>
+{%- else -%}<span>{{ (seg // 3600) ~ ":" ~ "%02d"|format(seg % 3600 // 60) if seg >= 3600 else (seg // 60) }}:{{ "%02d"|format(seg % 60) }}</span>{%- endif -%}
+{%- endmacro %}
+
+{% macro csrf_campo() -%}<input type="hidden" name="csrf" value="{{ csrf }}">{%- endmacro %}
+
+{% macro vacio(texto, ico="bandeja") -%}
+<div class="vacio">{{ icono(ico) }}<div>{{ texto }}</div></div>
+{%- endmacro %}
+
+{% macro adjuntos_lista(lista) -%}
+{% for a in lista %}
+  {% if a.tipo_mime.startswith("image/") %}
+  <a href="/adjuntos/{{ a.id }}" target="_blank" rel="noopener" title="{{ a.nombre }}"><img class="miniatura" src="/adjuntos/{{ a.id }}?ver=1" alt="{{ a.nombre }}" loading="lazy"></a>
+  {% else %}
+  <a class="adjunto" href="/adjuntos/{{ a.id }}">{{ icono("clip", "p") }}<span>{{ a.nombre }}</span><small class="mudo">{{ (a.tamano / 1024)|round|int }} KB</small></a>
+  {% endif %}
+{% endfor %}
+{%- endmacro %}
+
+{% macro paginacion(pagina, total, por_pagina, url) -%}
+{% set paginas = ((total + por_pagina - 1) // por_pagina) %}
+{% if paginas > 1 %}
+<div class="paginas">
+  <span>{{ total }} en total · página {{ pagina }} de {{ paginas }}</span>
+  {% if pagina > 1 %}<a class="boton p" href="{{ url }}pagina={{ pagina - 1 }}">{{ icono("izquierda", "p") }} Anterior</a>{% endif %}
+  {% if pagina < paginas %}<a class="boton p" href="{{ url }}pagina={{ pagina + 1 }}">Siguiente {{ icono("derecha", "p") }}</a>{% endif %}
+</div>
+{% endif %}
+{%- endmacro %}
+
+{# Asignar o reasignar pulsando sobre «Sin asignar» o sobre el nombre (orden del usuario, 18/10/2026). Menú con las personas
+   agrupadas por rol según la jerarquía (permisos.ASIGNA_A); «personas» vacío = solo se muestra el nombre. «accion»: la ruta que
+   recibe «usuario»; «extra»: campos ocultos más (p. ej. el ticket en Coordinación); «carga»: tickets abiertos de cada uno. #}
+{% macro asignador(nombre, personas, accion, csrf, actual=None, uid=None, extra={}, carga={}, clase="", fuera=[]) -%}
+{%- if personas -%}
+<details class="asignador {{ clase }}"><summary class="asignador-nombre{{ ' sin' if not actual }}" title="{{ 'Reasignar' if actual else 'Asignar' }}">{{ nombre }}<span class="flecha" aria-hidden="true">▾</span></summary>
+  <form method="post" action="{{ accion }}" class="asignador-menu"><input type="hidden" name="csrf" value="{{ csrf }}">{% for k, v in extra.items() %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+  {%- for rol, titulo in (("admin", "Administración"), ("coordinador", "Coordinación"), ("supervisor", "Supervisores"), ("tecnico", "Técnicos")) %}
+    {%- set grupo = personas|selectattr("rol", "equalto", rol)|rejectattr("id", "equalto", actual)|list %}
+    {#- IT interno con sedes: primero quien atiende la sede del ticket; los de otra sede, al final y marcados. #}
+    {%- if grupo %}<div class="asignador-grupo">{{ titulo }}</div>{% for u in grupo|rejectattr("id", "in", fuera) %}<button name="usuario" value="{{ u.id }}" class="asignador-opcion">{{ "Yo" if u.id == uid else u.nombre }}{% if carga.get(u.id) is not none %}<span class="mudo"> · {{ carga.get(u.id) }}</span>{% endif %}{% if u.disponible is defined and not u.disponible %}<span class="mudo"> · no disp.</span>{% endif %}</button>{% endfor %}
+    {%- for u in grupo|selectattr("id", "in", fuera) %}<button name="usuario" value="{{ u.id }}" class="asignador-opcion" title="No atiende la sede de este ticket: al asignárselo lo verá igualmente">{{ "Yo" if u.id == uid else u.nombre }}<span class="mudo"> · otra sede</span>{% if carga.get(u.id) is not none %}<span class="mudo"> · {{ carga.get(u.id) }}</span>{% endif %}</button>{% endfor %}{% endif %}
+  {%- endfor %}
+  </form></details>
+{%- else -%}<span class="{{ 'mudo' if not actual }}">{{ nombre }}</span>{%- endif -%}
+{%- endmacro %}

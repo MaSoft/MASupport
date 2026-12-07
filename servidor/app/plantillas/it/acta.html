@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono %}
+{% block titulo %}{{ TIPOS_ACTA[tipo] }}{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><div class="migas"><a href="/inventario">Inventario</a> · <a href="/equipos/{{ e.id }}">{{ TIPOS.get(e.tipo, e.tipo) }} {{ e.marca }} {{ e.modelo }}</a></div>
+  <h1>{{ TIPOS_ACTA[tipo] }}</h1><div class="sub">{% if e.numero_serie %}S/N {{ e.numero_serie }}{% endif %}{% if e.etiqueta %} · {{ e.etiqueta }}{% endif %}</div></div>
+  <div class="fila">{% for k, v in TIPOS_ACTA.items() %}{% if k != tipo %}<a class="boton" href="/equipos/{{ e.id }}/acta?tipo={{ k }}">{{ v }}</a>{% endif %}{% endfor %}</div></div>
+<form class="tarjeta" method="post" action="/equipos/{{ e.id }}/acta"><div class="cuerpo">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="tipo" value="{{ tipo }}">
+  <div class="campo"><label for="ac-persona">{{ "Se entrega a" if tipo == "entrega" else "Lo devuelve" }}</label>
+    <select id="ac-persona" name="contacto_id" required><option value="">— Elige —</option>
+      {% for dep, gente in por_dep %}<optgroup label="{{ dep }}">{% for c in gente %}<option value="{{ c.id }}" {{ "selected" if persona and persona.id == c.id }}>{{ c.nombre }}</option>{% endfor %}</optgroup>{% endfor %}</select>
+    {% if tipo == "entrega" %}<span class="ayuda">Al guardar, el equipo pasa a ser suyo (y de su {{ V.empresa_m }}).</span>{% else %}<span class="ayuda">Al guardar, el equipo queda sin persona asignada.</span>{% endif %}</div>
+  <div class="campo"><label for="ac-acc">Accesorios</label><input id="ac-acc" name="accesorios" maxlength="500" placeholder="Cargador, funda, ratón…"></div>
+  <div class="campo"><label for="ac-est">Estado del equipo</label><input id="ac-est" name="estado_equipo" maxlength="300" placeholder="Nuevo, buen estado, arañazo en la tapa…"></div>
+  <div class="campo"><label for="ac-obs">Observaciones</label><textarea id="ac-obs" name="observaciones" rows="3" maxlength="4000"></textarea></div>
+  <div class="campo"><label for="lienzo">Firma de {{ "quien lo recibe" if tipo == "entrega" else "quien lo devuelve" }}</label>
+    <canvas class="firma" id="lienzo" data-campo="firma-dato" aria-label="Firma"></canvas>
+    <input type="hidden" name="firma" id="firma-dato">
+    <div class="fila entre mt-p"><button class="enlace-boton peq" data-borrar-firma="lienzo" type="button">Borrar la firma</button><span class="mudo peq">Firma con el dedo o el ratón</span></div></div>
+  <div class="campo"><label for="ac-nom">Nombre de quien firma</label><input id="ac-nom" name="firmante" maxlength="160" value="{{ persona.nombre if persona else '' }}" placeholder="Si se deja vacío, el de la persona elegida"></div>
+  <details><summary class="enlace-boton peq">No puede firmar ahora</summary>
+    <input class="mt-p" name="motivo_sin_firma" maxlength="300" placeholder="Motivo (queda escrito en el acta)" aria-label="Motivo de que no firme"></details>
+  <div class="acciones"><a class="boton" href="/equipos/{{ e.id }}">Cancelar</a><button class="boton primario">{{ icono("firma", "p") }} Guardar el acta</button></div>
+</div></form>
+{% endblock %}

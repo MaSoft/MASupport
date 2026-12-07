@@ -1,0 +1,16 @@
+{# Campos comunes del alta y de la ficha del equipo. Necesita: e (o None), contactos. #}
+<div class="campos">
+  <div class="campo"><label for="eq-tipo">Tipo</label><select id="eq-tipo" name="tipo">{% for k, v in TIPOS.items() %}<option value="{{ k }}" {{ "selected" if e and e.tipo == k }}>{{ v }}</option>{% endfor %}</select></div>
+  <div class="campo"><label for="eq-marca">Marca</label><input id="eq-marca" name="marca" maxlength="60" value="{{ e.marca if e else '' }}"></div>
+  <div class="campo"><label for="eq-modelo">Modelo</label><input id="eq-modelo" name="modelo" maxlength="120" value="{{ e.modelo if e else '' }}"></div>
+  <div class="campo"><label for="eq-serie">Nº de serie</label><input id="eq-serie" name="numero_serie" maxlength="80" value="{{ e.numero_serie if e else '' }}"></div>
+  <div class="campo"><label for="eq-etq">Etiqueta o nº de inventario</label><input id="eq-etq" name="etiqueta" maxlength="40" value="{{ e.etiqueta if e else '' }}"></div>
+  <div class="campo"><label for="eq-nombre">Nombre en la red</label><input id="eq-nombre" name="nombre" maxlength="80" value="{{ e.nombre if e else '' }}"></div>
+  <div class="campo"><label for="eq-persona">Lo usa</label><select id="eq-persona" name="contacto_id"><option value="">— Nadie —</option>{% for c in contactos %}<option value="{{ c.id }}" {{ "selected" if e and e.contacto_id == c.id }}>{{ c.nombre }}</option>{% endfor %}</select></div>
+  <div class="campo"><label for="eq-ubic">Ubicación</label><input id="eq-ubic" name="ubicacion" maxlength="160" value="{{ e.ubicacion if e else '' }}" placeholder="Oficina, planta, puesto…"></div>
+  <div class="campo"><label for="eq-prov">Proveedor</label><input id="eq-prov" name="proveedor" maxlength="160" value="{{ e.proveedor if e else '' }}"></div>
+  <div class="campo"><label for="eq-compra">Fecha de compra</label><input id="eq-compra" type="date" name="fecha_compra" value="{{ e.fecha_compra.isoformat() if e and e.fecha_compra else '' }}"></div>
+  <div class="campo"><label for="eq-gar">Garantía hasta</label><input id="eq-gar" type="date" name="garantia_hasta" value="{{ e.garantia_hasta.isoformat() if e and e.garantia_hasta else '' }}"></div>
+</div>
+<div class="campo"><label for="eq-notas">Notas</label><textarea id="eq-notas" name="notas" rows="3" maxlength="4000">{{ e.notas if e else '' }}</textarea>
+  <span class="ayuda">Sin contraseñas ni claves: indica solo dónde están guardadas (p. ej. «clave de recuperación en Entra ID»).</span></div>

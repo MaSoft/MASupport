@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, paginacion, vacio %}
+{% macro dialogo_cuenta(c, volver="/cuentas") %}{% set k = c.id if c else "nueva" %}
+<dialog id="dlg-cuenta-{{ k }}"><form method="post" action="/cuentas">
+  <div class="cab"><h2>{{ "Cuenta " ~ (c.usuario or c.correo) if c else "Nueva cuenta" }}</h2><button type="button" class="boton-icono" data-cerrar-dialogo aria-label="Cerrar">{{ icono("x") }}</button></div>
+  <div class="cuerpo"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="volver" value="{{ volver }}">{% if c %}<input type="hidden" name="id" value="{{ c.id }}">{% endif %}
+    <div class="campos d2">
+      <div class="campo"><label for="ct-tipo-{{ k }}">Tipo</label><select id="ct-tipo-{{ k }}" name="tipo">{% for t, n in TIPOS.items() %}<option value="{{ t }}" {{ "selected" if c and c.tipo == t }}>{{ n }}</option>{% endfor %}</select></div>
+      <div class="campo"><label for="ct-serv-{{ k }}">Servicio o aplicación</label><input id="ct-serv-{{ k }}" name="servicio" maxlength="120" value="{{ c.servicio if c else '' }}" placeholder="Microsoft 365, ERP, VPN de la sede…"></div>
+      <div class="campo"><label for="ct-usu-{{ k }}">Usuario</label><input id="ct-usu-{{ k }}" name="usuario" maxlength="254" value="{{ c.usuario if c else '' }}" autocomplete="off"></div>
+      <div class="campo"><label for="ct-cor-{{ k }}">Correo</label><input id="ct-cor-{{ k }}" name="correo" type="email" maxlength="254" value="{{ c.correo if c else '' }}" autocomplete="off"></div>
+    </div>
+    <div class="campo"><label for="ct-emp-{{ k }}">{{ V.contacto }}</label><select id="ct-emp-{{ k }}" name="contacto_id"><option value="">— Compartida (sin {{ V.contacto_m }}) —</option>
+      {% for d, gente in form_empleados %}<optgroup label="{{ d.nombre }}">{% for p in gente %}<option value="{{ p.id }}" {{ "selected" if c and c.contacto_id == p.id }}>{{ p.nombre }}</option>{% endfor %}</optgroup>{% endfor %}</select>
+      <span class="ayuda">Si es de {{ V.un_contacto }}, su {{ V.empresa_m }}{{ " y su sede salen" if form_sedes else " sale" }} de él. Si es compartida, elige {{ V.la_empresa }}{{ " o la sede" if form_sedes }}.</span></div>
+    <div class="campos d2">
+      <div class="campo"><label for="ct-dep-{{ k }}">{{ V.empresa }} (compartida)</label><select id="ct-dep-{{ k }}" name="empresa_id"><option value="">—</option>{% for d in form_deps %}<option value="{{ d.id }}" {{ "selected" if c and not c.contacto_id and c.empresa_id == d.id }}>{{ d.nombre }}</option>{% endfor %}</select></div>
+      {% if form_sedes %}<div class="campo"><label for="ct-sede-{{ k }}">Sede (compartida)</label><select id="ct-sede-{{ k }}" name="sede_id"><option value="">—</option>{% for x in form_sedes %}<option value="{{ x.id }}" {{ "selected" if c and not c.contacto_id and not c.empresa_id and c.sede_id == x.id }}>{{ x.nombre }}</option>{% endfor %}</select></div>{% endif %}
+    </div>
+    <div class="campo"><label for="ct-lic-{{ k }}">Licencias</label><input id="ct-lic-{{ k }}" name="licencias" maxlength="500" value="{{ c.licencias if c else '' }}" placeholder="Business Standard, Copilot…"></div>
+    <div class="campos d2">
+      <div class="campo"><label for="ct-mfa-{{ k }}">Doble factor</label><select id="ct-mfa-{{ k }}" name="mfa"><option value="" {{ "selected" if not c or not c.mfa }}>No se sabe</option><option value="si" {{ "selected" if c and c.mfa == "si" }}>Sí</option><option value="no" {{ "selected" if c and c.mfa == "no" }}>No</option></select></div>
+      <div class="campo"><label for="ct-est-{{ k }}">Estado</label><select id="ct-est-{{ k }}" name="estado">{% for e, n in ESTADOS.items() %}<option value="{{ e }}" {{ "selected" if (c and c.estado == e) or (not c and e == "activa") }}>{{ n }}</option>{% endfor %}</select></div>
+    </div>
+    <div class="campo"><label for="ct-not-{{ k }}">Notas</label><textarea id="ct-not-{{ k }}" name="notas" rows="2" maxlength="4000">{{ c.notas if c else '' }}</textarea>
+      <span class="ayuda">Sin contraseñas aquí: van cifradas en la <a href="/boveda">bóveda</a>.</span></div>
+  </div>
+  <div class="acciones"><button type="button" class="boton" data-cerrar-dialogo>Cancelar</button><button class="boton primario">{{ "Guardar" if c else "Añadir" }}</button></div>
+</form></dialog>
+{% endmacro %}
+{% block titulo %}Cuentas{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina">
+  <div><h1>Cuentas</h1><div class="sub">{{ total }} {{ "cuenta" if total == 1 else "cuentas" }}{% if titulo_nodo %} · {{ titulo_nodo }}{% endif %}{% if f.q %} con «{{ f.q }}»{% endif %}</div></div>
+  <div class="fila">
+    <button class="boton boton-filtros-movil" data-alternar="filtros" data-clase="abierto" type="button">{{ icono("filtro", "p") }} Filtros</button>
+    {% if boveda %}<a class="boton" href="/boveda">{{ icono("candado", "p") }} Bóveda</a>{% endif %}
+    {% if sesion.rol == "admin" %}<form method="post" action="/cuentas/importar"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton" title="Cuentas de Microsoft 365 con sus licencias desde Entra ID (la misma conexión de «Importar empleados»)">{{ icono("descargar", "p") }} Importar de Microsoft 365</button></form>{% endif %}
+    {% if gestiona %}<button class="boton primario" data-abrir-dialogo="dlg-cuenta-nueva">{{ icono("mas", "p") }} Nueva cuenta</button>{% endif %}
+  </div>
+</div>
+{% if importado %}<p class="mudo peq mb">Última importación de Microsoft 365: {{ importado.resultado }} ({{ importado.en[:10]|replace("-", "/") }})</p>{% endif %}
+<div class="fila envolver mb">
+  <a class="chip {{ 'ok' if not f.alerta }}" href="/cuentas">Activas · {{ resumen.activas }}</a>
+  <a class="chip {{ 'vencido' if resumen.sin_mfa else 'gris' }}" href="/cuentas?alerta=sin_mfa" title="Cuentas activas sin doble factor registrado">Sin doble factor · {{ resumen.sin_mfa }}</a>
+  <a class="chip naranja" href="/cuentas?alerta=inactivas" title="Activas y sin entrar en 90 días (si Microsoft da el último acceso)">Sin uso en 90 días · {{ resumen.inactivas }}</a>
+  <a class="chip gris" href="/cuentas?estado=bloqueada">Bloqueadas · {{ resumen.bloqueadas }}</a>
+  <a class="chip gris" href="/cuentas?alerta=sin_empleado">Sin {{ V.contacto_m }}</a>
+</div>
+<div class="con-filtros con-arbol">
+  <form id="filtros" class="filtros" method="get" action="/cuentas" data-auto>
+    <div class="cab-filtros"><span>Filtros</span><a class="peq" href="/cuentas">Quitar</a></div>
+    <input type="hidden" name="alerta" value="{{ f.alerta }}">
+    <div class="opciones"><input type="search" name="q" value="{{ f.q }}" placeholder="Usuario, correo, licencia, persona…" aria-label="Buscar cuentas"></div>
+    <details open class="arbol-inv" id="arbol-cuentas"><summary>{{ "Sedes y " ~ V.empresas_m if con_sedes else V.empresas }}
+      <span class="acciones-arbol"><button type="button" class="boton-icono pequeno" data-arbol-todo="abrir" data-arbol="arbol-cuentas" title="Desplegar todo" aria-label="Desplegar todo">{{ icono("abajo", "p") }}</button><button type="button" class="boton-icono pequeno" data-arbol-todo="cerrar" data-arbol="arbol-cuentas" title="Plegar todo" aria-label="Plegar todo">{{ icono("arriba", "p") }}</button></span></summary>
+      <div class="opciones">
+        {% if arbol %}<input type="search" class="buscar-arbol" data-arbol-buscar="arbol-cuentas" placeholder="Buscar en el árbol…" aria-label="Buscar en el árbol">{% endif %}
+        <label><input type="radio" name="nodo" value="" {{ "checked" if not f.nodo }}> Toda la organización</label>
+        {% for r in arbol %}{% set raiz = con_sedes or arbol|length > 1 %}
+        {% if raiz %}<details class="rama" {{ "open" if f.nodo.split(":")[1:2] == [r.id] or arbol|length == 1 }}>
+          <summary><label><input type="radio" name="nodo" value="s:{{ r.id }}" {{ "checked" if f.nodo == "s:" ~ r.id }}> <span class="nombre-arbol">{{ r.nombre }}</span></label><span class="cuenta">{{ r.total }}</span></summary>{% endif %}
+          {% for d in r.deps %}{% set nd = "d:" ~ r.id ~ ":" ~ d.id %}
+          <details class="rama" {{ "open" if f.nodo == nd or f.nodo.startswith("p:" ~ r.id ~ ":" ~ d.id ~ ":") }}>
+            <summary><label><input type="radio" name="nodo" value="{{ nd }}" {{ "checked" if f.nodo == nd }}> <span class="nombre-arbol">{{ d.nombre }}</span></label><span class="cuenta">{{ d.total }}</span></summary>
+            {% for p in d.personas %}{% set np = "p:" ~ r.id ~ ":" ~ d.id ~ ":" ~ p.id %}
+            <label class="hoja"><input type="radio" name="nodo" value="{{ np }}" {{ "checked" if f.nodo == np }}> <span class="nombre-arbol{{ ' mudo' if p.id == 'sin' }}">{{ p.nombre }}</span><span class="cuenta">{{ p.total }}</span></label>
+            {% endfor %}
+          </details>
+          {% endfor %}
+        {% if raiz %}</details>{% endif %}
+        {% else %}<span class="mudo peq">Aún no hay cuentas.</span>{% endfor %}
+      </div></details>
+    <details {{ "open" if f.tipo }}><summary>Tipo</summary><div class="opciones">
+      <label><input type="radio" name="tipo" value="" {{ "checked" if not f.tipo }}> Todos</label>
+      {% for t, n in TIPOS.items() %}<label><input type="radio" name="tipo" value="{{ t }}" {{ "checked" if f.tipo == t }}> {{ n }}</label>{% endfor %}
+    </div></details>
+    <details {{ "open" if f.estado }}><summary>Estado</summary><div class="opciones">
+      <label><input type="radio" name="estado" value="" {{ "checked" if not f.estado }}> Todas menos las de baja</label>
+      {% for e, n in ESTADOS.items() %}<label><input type="radio" name="estado" value="{{ e }}" {{ "checked" if f.estado == e }}> {{ n }}</label>{% endfor %}
+    </div></details>
+  </form>
+  <section class="tarjeta">
+    {% if filas %}
+    <div class="tabla-contenedor"><table class="tabla">
+      <thead><tr><th>Cuenta</th><th class="ocultar-movil">{{ V.contacto }}</th><th class="ocultar-movil ocultar-medio">Licencias</th><th>2FA</th><th class="ocultar-movil">Último acceso</th><th class="ocultar-movil">Estado</th><th data-ordenar="no"></th></tr></thead>
+      <tbody>{% for c in filas %}{% set p = personas.get(c.contacto_id) %}
+        <tr>
+          <td class="max"><div class="partir"><strong>{{ c.servicio }}</strong>{% if c.origen == "entra" %} <span class="chip gris" title="Importada de Entra ID">Entra</span>{% endif %}</div>
+            <div class="mudo peq partir">{{ c.usuario }}{% if c.correo and c.correo != c.usuario %} · {{ c.correo }}{% endif %}</div>
+            <div class="mudo peq partir solo-movil">{% if p %}{{ p.nombre }}{% else %}{{ deps.get(c.empresa_id) or nombres_sede.get(c.sede_id) or "Compartida" }}{% endif %}</div></td>
+          <td class="ocultar-movil">{% if p %}<a class="partir" href="/contactos/{{ p.id }}">{{ p.nombre }}</a>{% else %}<span class="mudo">Compartida</span>{% endif %}
+            <div class="mudo peq partir">{{ [nombres_sede.get(c.sede_id, ""), deps.get(c.empresa_id, "")]|select|join(" · ") }}</div></td>
+          <td class="ocultar-movil ocultar-medio"><span class="partir peq">{{ c.licencias or "—" }}</span></td>
+          <td>{% if c.mfa == "si" %}<span class="chip ok">Sí</span>{% elif c.mfa == "no" %}<span class="chip vencido">No</span>{% else %}<span class="chip gris" title="No se sabe">?</span>{% endif %}</td>
+          <td class="ocultar-movil" data-valor="{{ c.ultimo_acceso.isoformat() if c.ultimo_acceso else '' }}">{{ c.ultimo_acceso|fecha(request) if c.ultimo_acceso else "—" }}</td>
+          <td class="ocultar-movil"><span class="chip {{ {'activa': 'ok', 'bloqueada': 'naranja', 'baja': 'gris'}[c.estado] }}">{{ ESTADOS[c.estado] }}</span></td>
+          <td class="derecha"><div class="fila nowrap">
+            {% if boveda %}<a class="boton-icono" href="/boveda?cuenta={{ c.id }}" title="{{ 'Ver su contraseña en la bóveda' if c.id in con_clave else 'Guardar su contraseña en la bóveda' }}" aria-label="Bóveda">{{ icono("llave" if c.id in con_clave else "candado", "p") }}</a>{% endif %}
+            {% if gestiona %}<button type="button" class="boton-icono" data-abrir-dialogo="dlg-cuenta-{{ c.id }}" title="Cambiar" aria-label="Cambiar la cuenta">{{ icono("lapiz", "p") }}</button>
+            <form method="post" action="/cuentas/{{ c.id }}/quitar" data-confirmar="Se borrará la cuenta {{ c.usuario or c.correo }} de MASupport (no de Microsoft ni del servicio). Si tiene contraseña en la bóveda, sigue allí." data-boton="Borrar"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="boton-icono" title="Borrar" aria-label="Borrar la cuenta">{{ icono("x", "p") }}</button></form>{% endif %}
+          </div></td>
+        </tr>{% endfor %}</tbody>
+    </table></div>
+    {{ paginacion(pagina, total, por_pagina, url) }}
+    {% else %}{{ vacio("No hay cuentas con estos filtros. Añádelas a mano o impórtalas de Microsoft 365.", "usuarios") }}{% endif %}
+  </section>
+</div>
+{% if gestiona %}{{ dialogo_cuenta(None) }}{% for c in filas %}{{ dialogo_cuenta(c) }}{% endfor %}{% endif %}
+{% endblock %}

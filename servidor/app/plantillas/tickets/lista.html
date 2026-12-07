@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, estado, prioridad, plazo, paginacion, vacio, asignador %}
+{% block titulo %}Tickets{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina">
+  <div><h1>Tickets</h1><div class="sub">{{ total }} {{ "ticket" if total == 1 else "tickets" }}{% if empresa_f %} de {{ empresa_f.nombre }}{% endif %}{% if externa_f %} asignados a {{ externa_f.nombre }}{% endif %}{% if f.q %} con «{{ f.q }}»{% endif %}</div></div>
+  <div class="fila">
+    <form method="get" action="/tickets" data-auto class="enlinea">{% if f.q %}<input type="hidden" name="q" value="{{ f.q }}">{% endif %}
+      <select name="vista" aria-label="Qué tickets ver" class="select-corto">{% for clave, nombre in VISTAS.items() %}<option value="{{ clave }}" {{ "selected" if f.vista == clave }}>{{ nombre }}</option>{% endfor %}
+        {% if f.vista not in VISTAS %}<option value="{{ f.vista }}" selected>{{ VISTAS_FILTRO[f.vista] }}</option>{% endif %}</select></form>
+    <button class="boton boton-filtros-movil" data-alternar="filtros" data-clase="abierto" type="button">{{ icono("filtro", "p") }} Filtros</button>
+    <a class="boton primario" href="/tickets/nuevo">{{ icono("mas", "p") }} Nuevo ticket</a>
+  </div>
+</div>
+{% set n_filtros = f.estados|length + f.prioridades|length + f.asignados|length + f.grupos|length + f.origenes|length + f.categorias|length + (1 if empresa_f else 0) + (1 if externa_f else 0) %}
+<div class="con-filtros{{ ' plegado' if filtros_plegados }}" id="con-filtros">
+  <form id="filtros" class="filtros" method="get" action="/tickets" data-auto>
+    <button type="button" class="carril-filtros" data-plegar="con-filtros" data-clave="filtros_tickets_plegados" data-clase="plegado" title="Mostrar los filtros" aria-label="Mostrar los filtros">
+      {{ icono("filtro", "p") }}{% if n_filtros %}<span class="contador">{{ n_filtros }}</span>{% endif %}<span class="vertical">Filtros</span></button>
+    {% if f.q %}<input type="hidden" name="q" value="{{ f.q }}">{% endif %}
+    <div class="cab-filtros"><span>Filtros</span><span class="fila nowrap"><a class="peq" href="/tickets?vista={{ f.vista }}">Quitar</a>
+      <button type="button" class="boton-icono pequeno solo-ancho" data-plegar="con-filtros" data-clave="filtros_tickets_plegados" data-clase="plegado" title="Plegar los filtros para ver más tabla" aria-label="Plegar los filtros">{{ icono("izquierda", "p") }}</button></span></div>
+    {% if externa_f %}<details open><summary>Subcontrata</summary><div class="opciones">
+      <label><input type="checkbox" name="externa" value="{{ externa_f.id }}" checked> {{ externa_f.nombre }}</label>
+    </div></details>{% endif %}
+    {% if empresa_f %}<details open><summary>{{ V.empresa }}</summary><div class="opciones">
+      <label><input type="checkbox" name="empresa" value="{{ empresa_f.id }}" checked> {{ empresa_f.nombre }}</label>
+    </div></details>{% endif %}
+    <details open><summary>Vista rápida</summary><div class="opciones">
+      {% for clave, nombre in VISTAS_FILTRO.items() %}
+      <label><input type="radio" name="vista" value="{{ clave }}" {{ "checked" if f.vista == clave }}> {{ nombre }}</label>
+      {% endfor %}
+    </div></details>
+    <details {{ "open" if f.estados }}><summary>Estado</summary><div class="opciones">
+      {% for e, nombre in NOMBRES_ESTADO.items() %}
+      <label><input type="checkbox" name="estado" value="{{ e }}" {{ "checked" if e in f.estados }}> {{ nombre }}<span class="cuenta">{{ cuenta_estado.get(e, 0) }}</span></label>
+      {% endfor %}
+    </div></details>
+    <details {{ "open" if f.prioridades }}><summary>Prioridad</summary><div class="opciones">
+      {% for p in ["urgente", "alta", "media", "baja"] %}
+      <label><input type="checkbox" name="prioridad" value="{{ p }}" {{ "checked" if p in f.prioridades }}> {{ NOMBRES_PRIORIDAD[p] }}<span class="cuenta">{{ cuenta_prioridad.get(p, 0) }}</span></label>
+      {% endfor %}
+    </div></details>
+    {% if sesion.rol != "tecnico" %}
+    <details {{ "open" if f.asignados }}><summary>Técnico</summary><div class="opciones">
+      <label><input type="checkbox" name="asignado" value="nadie" {{ "checked" if "nadie" in f.asignados }}> Sin asignar</label>
+      {% for u in personal %}<label><input type="checkbox" name="asignado" value="{{ u.id }}" {{ "checked" if (u.id|string) in f.asignados }}> {{ u.nombre }}</label>{% endfor %}
+    </div></details>
+    {% if grupos %}
+    <details {{ "open" if f.grupos }}><summary>Grupo</summary><div class="opciones">
+      {% for g in grupos %}<label><input type="checkbox" name="grupo" value="{{ g.id }}" {{ "checked" if (g.id|string) in f.grupos }}> {{ g.nombre }}</label>{% endfor %}
+    </div></details>
+    {% endif %}
+    {% endif %}
+    {% if sedes %}<details {{ "open" if f.sedes }}><summary>Sede</summary><div class="opciones">
+      {% for x in sedes %}<label><input type="checkbox" name="sede" value="{{ x.id }}" {{ "checked" if (x.id|string) in f.sedes }}> {{ x.nombre }}</label>{% endfor %}
+    </div></details>{% endif %}
+    <details {{ "open" if f.categorias }}><summary>Categoría</summary><div class="opciones">
+      {% for c in categorias %}<label><input type="checkbox" name="categoria" value="{{ c.id }}" {{ "checked" if (c.id|string) in f.categorias }}> {{ c.nombre }}</label>{% endfor %}
+      <label><input type="checkbox" name="categoria" value="sin" {{ "checked" if "sin" in f.categorias }}> Sin categoría</label>
+    </div></details>
+    <details {{ "open" if f.origenes }}><summary>Entrada</summary><div class="opciones">
+      {% for o, nombre in NOMBRES_ORIGEN.items() %}<label><input type="checkbox" name="origen" value="{{ o }}" {{ "checked" if o in f.origenes }}> {{ nombre }}</label>{% endfor %}
+    </div></details>
+    <details><summary>Orden</summary><div class="opciones">
+      {% for o, nombre in [("", "Última actividad"), ("urgentes", "Más urgentes primero"), ("antiguos", "Más antiguos primero")] %}
+      <label><input type="radio" name="orden" value="{{ o }}" {{ "checked" if f.orden == o }}> {{ nombre }}</label>
+      {% endfor %}
+    </div></details>
+  </form>
+
+  <section class="tarjeta">
+    {% if tickets %}
+    <div class="tabla-contenedor">
+    <table class="tabla">
+      <thead><tr><th class="num col-corta">Nº</th><th class="col-asunto">Asunto</th><th class="ocultar-movil col-cliente">{{ V.col_cliente }}</th><th class="col-corta">Estado</th><th class="col-corta ocultar-movil">Prioridad</th><th class="ocultar-movil ocultar-medio col-corta">Técnico</th><th class="col-corta ocultar-movil">Plazo</th><th class="ocultar-movil ocultar-estrecho col-corta">Actualizado</th></tr></thead>
+      <tbody>
+      {% for t in tickets %}
+        {% set c = contactos.get(t.contacto_id) %}{% set e = empresas.get(t.empresa_id) %}
+        <tr class="clic" data-href="/tickets/{{ t.numero }}">
+          <td class="num col-corta"><a href="/tickets/{{ t.numero }}">{{ t.codigo }}</a></td>
+          <td class="max col-asunto">{% if t.id in escalados %}<span class="chip vencido">Escalado</span> {% endif %}<div class="asunto partir{{ ' t-' ~ t.atencion if t.atencion }}"{% if t.atencion %} title="{{ V.reabierto if t.atencion == 'reabierto' else V.respondido }}"{% endif %}>{{ t.asunto }}</div><div class="mudo peq linea solo-movil">{{ e.nombre if e else "" }}</div>{% set abierto = t.estado not in ("resuelto", "cerrado") %}
+          {#- Sin asignar: quien reparte ve su jerarquía; el técnico, solo él. Asignado: reasignan administrador y coordinador. #}
+          {%- if not abierto %}{% set personas, accion = [], "" %}
+          {%- elif not t.asignado_id and t.id in puede_repartir %}{% set personas, accion = asignables, "/tickets/" ~ t.numero ~ "/asignar" %}
+          {%- elif not t.asignado_id and sesion.rol == "tecnico" %}{% set personas, accion = [sesion.usuario], "/tickets/" ~ t.numero ~ "/asignarme" %}
+          {%- elif t.asignado_id and t.id in puede_repartir and sesion.rol in ("admin", "coordinador") %}{% set personas, accion = asignables, "/tickets/" ~ t.numero ~ "/asignar" %}
+          {%- else %}{% set personas, accion = [], "" %}{% endif %}
+          <div class="peq solo-medio mt-p">{{ asignador(nombres.get(t.asignado_id, "Sin asignar"), personas, accion, csrf, t.asignado_id, sesion.uid, fuera=fuera_sede.get(t.sede_id, [])) }}</div></td>
+          <td class="ocultar-movil col-cliente"><div class="partir">{{ e.nombre if e else "—" }}</div><div class="mudo peq partir">{{ c.nombre if c else "" }}{% if nombres_sede and t.sede_id in nombres_sede %}{{ " · " if c }}{{ icono("ubicacion", "p") }} {{ nombres_sede[t.sede_id] }}{% endif %}</div></td>
+          <td class="col-corta" data-valor="{{ t.estado }}">{{ estado(t.estado) }}</td>
+          <td class="col-corta ocultar-movil" data-valor="{{ {'urgente': 0, 'alta': 1, 'media': 2, 'baja': 3}[t.prioridad] }}">{{ prioridad(t.prioridad) }}</td>
+          <td class="ocultar-movil ocultar-medio col-corta">{{ asignador(nombres.get(t.asignado_id, "Sin asignar"), personas, accion, csrf, t.asignado_id, sesion.uid, fuera=fuera_sede.get(t.sede_id, [])) }}</td>
+          <td class="col-corta ocultar-movil" data-valor="{{ (t.vence_resolucion.isoformat() if t.vence_resolucion else '') }}">{{ plazo(t, request) }}</td>
+          <td class="ocultar-movil ocultar-estrecho col-corta" data-valor="{{ t.actualizado.isoformat() }}">{{ t.actualizado|fecha(request) }}<div class="mudo peq">{{ t.actualizado|hora(request) }}</div></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {{ paginacion(pagina, total, por_pagina, url_pag) }}
+    {% else %}
+      {{ vacio("No hay tickets con estos filtros", "ticket") }}
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

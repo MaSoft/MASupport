@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, vacio %}
+{% block titulo %}Exportar e importar{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina"><div><h1>Exportar e importar</h1><div class="sub">Tus datos para guardarlos o llevarlos a otro programa, y los de tu programa anterior traídos aquí</div></div></div>
+{% include "admin/_nav.html" %}
+
+<div class="rejilla d2">
+  <form class="tarjeta" method="post" action="/admin/datos/exportar"><div class="cab"><h3>{{ icono("descargar", "p") }} Exportar</h3></div><div class="cuerpo">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <span class="etiqueta-campo">Qué</span>
+    <label class="casilla"><input type="checkbox" name="todo" value="1" data-todo="tipo-exp" checked><span><strong>Todo</strong></span></label>
+    {% for k, v in TIPOS.items() %}
+    <label class="casilla"><input type="checkbox" name="tipo" value="{{ k }}" class="tipo-exp" checked><span>{{ v }}{% if k == "tickets" %} <span class="mudo peq">(con sus mensajes)</span>{% endif %}</span></label>
+    {% endfor %}
+    <div class="campo mt"><label for="e-formato">Formato</label><select id="e-formato" name="formato">
+      {% for k, v in FORMATOS.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select>
+      <span class="ayuda">Excel: una hoja por tipo. CSV: un archivo por tipo dentro de un ZIP. JSON: para llevarlo a otro programa.</span></div>
+    <label class="casilla"><input type="checkbox" name="internas" value="1" checked><span>Incluir las notas internas de los tickets</span></label>
+    <div class="acciones"><button class="boton primario">{{ icono("descargar", "p") }} Descargar</button></div>
+    <p class="mudo peq">Los contactos suprimidos no se exportan. La descarga queda registrada en la auditoría: guárdala en un sitio seguro, lleva datos personales de tus {{ V.clientes_m }}.</p>
+  </div></form>
+
+  <form class="tarjeta" method="post" action="/admin/datos/importar" enctype="multipart/form-data"><div class="cab"><h3>{{ icono("subir", "p") }} Importar un archivo</h3></div><div class="cuerpo">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="campo"><label for="i-archivo">Archivo</label><input id="i-archivo" type="file" name="archivo" required accept=".csv,.txt,.xlsx,.xlsm,.json,.ndjson,.jsonl,.zip">
+      <span class="ayuda">CSV, Excel, JSON o un ZIP con varios. Hasta 50 MB.</span></div>
+    <div class="campo"><label for="i-programa">De qué programa viene</label><select id="i-programa" name="programa">
+      <option value="">Reconocerlo solo</option>
+      {% for k, v in PROGRAMAS.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div>
+    <div class="acciones"><button class="boton primario">{{ icono("subir", "p") }} Revisar antes de importar</button></div>
+    <p class="mudo peq">Antes de importar verás qué ha reconocido en cada columna y podrás corregirlo. Nada se duplica si repites la importación y no se envía ningún correo a nadie.</p>
+  </div></form>
+</div>
+
+<section class="tarjeta mt" id="conectar"><div class="cab"><h3>{{ icono("globo", "p") }} Traer directamente desde Freshdesk o Zendesk</h3></div><div class="cuerpo">
+  <p class="mudo peq">Trae también las conversaciones completas de los tickets (sus exportaciones en CSV no las incluyen). Va en segundo plano; puedes cerrar la página. La clave se guarda cifrada solo mientras dura y se borra al terminar.</p>
+  <div class="rejilla d2">
+    {% for via, nombre in [("freshdesk", "Freshdesk"), ("zendesk", "Zendesk")] %}
+    <form method="post" action="/admin/datos/conectar" class="bloque-conexion">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="via" value="{{ via }}">
+      <h4>{{ nombre }}</h4>
+      <div class="campo"><label for="c-{{ via }}-dom">Dirección</label><input id="c-{{ via }}-dom" name="dominio" required maxlength="120" placeholder="tuempresa.{{ via }}.com" autocomplete="off"></div>
+      {% if via == "zendesk" %}<div class="campo"><label for="c-{{ via }}-mail">Correo del agente</label><input id="c-{{ via }}-mail" name="email" type="email" required maxlength="254" autocomplete="off"></div>{% endif %}
+      <div class="campo"><label for="c-{{ via }}-clave">{{ "Clave de la API" if via == "freshdesk" else "Token de la API" }}</label><input id="c-{{ via }}-clave" name="clave" type="password" required maxlength="200" autocomplete="off">
+        <span class="ayuda">{% if via == "freshdesk" %}En Freshdesk: tu perfil › Ver clave de API.{% else %}En Zendesk: Administración › Aplicaciones e integraciones › API de Zendesk.{% endif %}</span></div>
+      <span class="etiqueta-campo">Qué traer</span>
+      <div class="fila envolver">{% for k, v in TIPOS.items() %}<label class="casilla"><input type="checkbox" name="que" value="{{ k }}" checked><span>{{ v }}</span></label>{% endfor %}</div>
+      <div class="acciones"><button class="boton primario">Conectar e importar</button></div>
+    </form>
+    {% endfor %}
+  </div>
+  {% if retencion %}<div class="alerta aviso mt">{{ icono("aviso") }}<div>Tienes activado borrar los tickets cerrados hace más de {{ retencion }} años (Ajustes): los que importes con esa antigüedad se borrarán en el trabajo diario.</div></div>{% endif %}
+</div></section>
+
+<section class="tarjeta mt"><div class="cab"><h3>{{ icono("historial", "p") }} Importaciones</h3></div>
+  {% if importaciones %}
+  <div class="tabla-contenedor"><table class="tabla">
+    <thead><tr><th>Fecha</th><th>Origen</th><th class="ocultar-movil">Archivo o dirección</th><th>Estado</th><th class="ocultar-movil">Resultado</th></tr></thead>
+    <tbody>{% for i in importaciones %}<tr class="clic" data-href="/admin/datos/importaciones/{{ i.id }}">
+      <td class="nowrap"><a href="/admin/datos/importaciones/{{ i.id }}">{{ i.creado|fecha(request) }}</a> <span class="mudo">{{ i.creado|hora(request) }}</span></td>
+      <td>{{ PROGRAMAS.get(i.programa, i.programa) }}{% if i.via != "archivo" %} <span class="mudo peq">(conexión)</span>{% endif %}</td>
+      <td class="ocultar-movil max partir">{{ i.nombre }}</td>
+      <td><span class="chip imp-{{ i.estado }}">{{ ESTADOS[i.estado] }}</span></td>
+      <td class="ocultar-movil peq">{% for tipo, c in (i.progreso.get("cuentas") or {}).items() %}{{ CONJUNTOS.get(tipo, tipo) }}: {{ c.get("nuevos", 0) }}{{ " · " if not loop.last }}{% else %}—{% endfor %}</td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}{{ vacio("Aún no has importado nada", "subir") }}{% endif %}
+</section>
+{% endblock %}

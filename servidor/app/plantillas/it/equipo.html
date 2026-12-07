@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icono, vacio %}
+{% block titulo %}{{ TIPOS.get(e.tipo, e.tipo) }} {{ e.modelo }}{% endblock %}
+{% block contenido %}
+<div class="titulo-pagina">
+  <div class="crece">
+    <div class="migas">{% if gestiona %}<a href="/inventario">Inventario</a>{% if org and org.sede %} · <a href="/inventario?nodo=s:{{ org.sede.id }}">{{ org.sede.nombre }}</a>{% endif %} · <a href="{{ ('/inventario?nodo=d:' ~ (org.sede.id if org.sede else 'sin') ~ ':' ~ empresa.id) if org and org.con_sedes else ('/inventario?empresa=' ~ empresa.id) }}">{{ empresa.nombre }}</a>{% else %}{{ empresa.nombre }}{% endif %}</div>
+    <h1>{{ TIPOS.get(e.tipo, e.tipo) }} {{ e.marca }} {{ e.modelo }}</h1>
+    <div class="fila mt-p"><span class="chip eq-{{ e.estado }}">{{ ESTADOS_EQ[e.estado] }}</span>
+      {% if e.numero_serie %}<span class="mudo">S/N {{ e.numero_serie }}</span>{% endif %}
+      {% if e.etiqueta %}<span class="chip gris">{{ e.etiqueta }}</span>{% endif %}</div>
+  </div>
+</div>
+
+<div class="rejilla lateral-der">
+  <div class="col">
+    {% if gestiona %}
+    <form class="tarjeta" method="post" action="/equipos/{{ e.id }}"><div class="cab"><h2>Datos</h2></div><div class="cuerpo">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      {% include "it/_campos_equipo.html" %}
+      <div class="acciones"><button class="boton primario">Guardar</button></div>
+    </div></form>
+    {% else %}
+    <section class="tarjeta"><div class="cab"><h2>Datos</h2></div><div class="cuerpo">
+      <dl class="dl">
+        <dt>Nº de serie</dt><dd>{{ e.numero_serie or "—" }}</dd>
+        <dt>Nombre en la red</dt><dd>{{ e.nombre or "—" }}</dd>
+        <dt>Lo usa</dt><dd>{% if contacto %}{{ "Contacto suprimido" if contacto.bloqueado_en else contacto.nombre }}{% else %}—{% endif %}</dd>
+        <dt>Ubicación</dt><dd>{{ e.ubicacion or "—" }}</dd>
+        <dt>Garantía</dt><dd>{{ e.garantia_hasta.strftime("%d/%m/%Y") if e.garantia_hasta else "—" }}</dd>
+        {% if e.notas %}<dt>Notas</dt><dd class="pre">{{ e.notas }}</dd>{% endif %}
+      </dl>
+    </div></section>
+    {% endif %}
+
+    {% if e.intune %}{% set iv = e.intune %}
+    <section class="tarjeta"><div class="cab"><h2>{{ icono("monitor", "p") }} Intune</h2>{% if iv.ultima_sincronizacion %}<span class="mudo peq">Sincronizado con Intune: {{ iv.ultima_sincronizacion[:10] }}</span>{% endif %}</div><div class="cuerpo"><dl class="dl">
+      <dt>Sistema</dt><dd>{{ iv.so or "—" }} {{ iv.version }}</dd>
+      <dt>Cumplimiento</dt><dd>{% if iv.cumplimiento == "compliant" %}<span class="chip ok">Cumple</span>{% elif iv.cumplimiento in ("noncompliant", "error", "conflict") %}<span class="chip vencido">No cumple ({{ iv.cumplimiento }})</span>{% else %}<span class="chip gris">{{ iv.cumplimiento or "Desconocido" }}</span>{% endif %}</dd>
+      <dt>Disco cifrado</dt><dd>{{ "Sí" if iv.cifrado else "No" }}</dd>
+      <dt>Propiedad</dt><dd>{{ {"company": "Empresa", "personal": "Personal"}.get(iv.propietario, "Desconocida") }}</dd>
+      {% if iv.usuario %}<dt>Usuario en Intune</dt><dd>{{ iv.usuario }}</dd>{% endif %}
+    </dl></div></section>
+    {% endif %}
+    <section class="tarjeta" id="configuracion"><div class="cab"><h2>Configuración</h2></div>
+      <div class="cuerpo">
+        {% for c in confs %}{% set hechos = c.pasos|selectattr("hecho")|list|length %}
+        <div class="config" id="conf-{{ c.id }}">
+          <div class="fila entre"><strong>{{ c.nombre }}{% if c.tecnico_id %} <span class="mudo peq">· a cargo de {{ nombres_conf.get(c.tecnico_id, "—") }}</span>{% endif %}</strong>
+            {% if c.estado == "terminada" %}<span class="chip ok">Terminada {{ c.terminada_en|fecha(request) }}</span>{% else %}<span class="chip a-en_curso">{{ hechos }} de {{ c.pasos|length }}</span>{% endif %}</div>
+          <div class="barra mt-p"><i class="ancho-{{ ((hechos * 100 // (c.pasos|length or 1)) // 5 * 5) }}"></i></div>
+          <ul class="pasos">{% for p in c.pasos %}
+            <li class="{{ 'hecho' if p.hecho }}">
+              <form method="post" action="/configuraciones/{{ c.id }}/paso" class="fila nowrap crece">
+                <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="indice" value="{{ loop.index0 }}"><input type="hidden" name="hecho" value="{{ '0' if p.hecho else '1' }}">
+                <input type="hidden" name="volver" value="/equipos/{{ e.id }}">
+                <button class="marca-paso" aria-label="{{ 'Desmarcar' if p.hecho else 'Marcar como hecho' }}: {{ p.texto }}">{% if p.hecho %}{{ icono("check", "p") }}{% endif %}</button>
+                <div class="crece"><div>{{ p.texto }}</div>{% if p.hecho %}<div class="mudo peq">{{ p.por }}{% if p.nota %} · {{ p.nota }}{% endif %}</div>{% endif %}</div>
+              </form>
+            </li>{% endfor %}
+          </ul>
+        </div>
+        {% else %}<p class="mudo">Aún no se ha configurado con MASupport.</p>{% endfor %}
+        {% if plantillas_disp %}
+        <form method="post" action="/equipos/{{ e.id }}/configurar" class="fila nowrap mt">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <select name="plantilla" aria-label="Plantilla de configuración">{% for pl in plantillas_disp %}<option value="{{ pl.id }}">{{ pl.nombre }}</option>{% endfor %}</select>
+          {% if gestiona %}<select name="tecnico" aria-label="Técnico que la hará"><option value="">La hago yo</option>{% for u in tecnicos_conf %}{% if u.id != sesion.uid %}<option value="{{ u.id }}">Asignar a {{ u.nombre }}</option>{% endif %}{% endfor %}</select>{% endif %}
+          <button class="boton">{{ icono("play", "p") }} {{ "Empezar o asignar" if gestiona else "Empezar" }}</button>
+        </form>
+        {% elif gestiona %}<p class="mudo peq mt">No hay plantillas para este tipo de equipo. <a href="/inventario/plantillas">Crear una</a>.</p>{% endif %}
+      </div>
+    </section>
+
+    <section class="tarjeta"><div class="cab"><h2>Historial</h2></div>
+      <form class="cuerpo fila nowrap" method="post" action="/equipos/{{ e.id }}/nota">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <input name="texto" maxlength="500" placeholder="Añadir una nota al historial" aria-label="Nota" class="crece"><button class="boton p">Añadir</button>
+      </form>
+      <div class="cuerpo sin">{% if eventos %}<ul class="lista-simple">{% for ev in eventos %}
+        <li><div class="crece"><div>{{ ev.texto }}</div><div class="mudo peq">{{ ev.creado|fecha(request) }} {{ ev.creado|hora(request) }} · {{ ev.usuario_nombre }}</div></div></li>{% endfor %}</ul>
+        {% else %}<div class="vacio peq">Sin movimientos</div>{% endif %}</div>
+    </section>
+  </div>
+
+  <aside class="col">
+    {% if org %}
+    {#- IT interno (0.23.0): dónde está en la organización y traslado entre sedes, departamentos y personas. #}
+    <section class="tarjeta"><div class="cab"><h3>{{ icono("ubicacion", "p") }} En la organización</h3>
+      {% if gestiona and org.deps_por_sede %}<button type="button" class="boton p" data-abrir-dialogo="dlg-traslado">Trasladar</button>{% endif %}</div>
+      <div class="cuerpo"><dl class="dl">
+        {% if org.con_sedes %}<dt>Sede</dt><dd>{{ org.sede.nombre if org.sede else "—" }}</dd>{% endif %}
+        <dt>{{ V.empresa }}</dt><dd>{{ empresa.nombre }}</dd>
+        <dt>Lo usa</dt><dd>{% if contacto %}{{ "Empleado suprimido" if contacto.bloqueado_en else contacto.nombre }}{% else %}—{% endif %}</dd>
+      </dl></div></section>
+    {#- 0.25.0: ciclo de vida, etiqueta con QR, actas de entrega firmadas y licencias. #}
+    <section class="tarjeta" id="ciclo"><div class="cab"><h3>{{ icono("historial", "p") }} Ciclo de vida</h3>
+      {% if gestiona %}<a class="boton p" href="/equipos/{{ e.id }}/etiqueta.pdf" target="_blank" rel="noopener" title="Etiqueta adhesiva con código QR que abre esta ficha">{{ icono("qr", "p") }} Etiqueta</a>{% endif %}</div>
+      <div class="cuerpo"><dl class="dl">
+        <dt>Compra</dt><dd>{% if e.fecha_compra %}{{ e.fecha_compra.strftime("%d/%m/%Y") }} <span class="mudo peq">· {{ ((org.hoy - e.fecha_compra).days / 365.25)|round(1) }} años</span>{% else %}—{% endif %}</dd>
+        <dt>Garantía</dt><dd>{% if e.garantia_hasta %}{% set dg = (e.garantia_hasta - org.hoy).days %}<span class="chip {{ 'vencido' if dg < 0 else ('naranja' if dg <= 30 else 'ok') }}">{{ ("Acabó el " if dg < 0 else "Hasta el ") ~ e.garantia_hasta.strftime("%d/%m/%Y") }}</span>{% else %}—{% endif %}</dd>
+        <dt>Renovación</dt><dd>{% if gestiona and e.estado != "retirado" %}<form method="post" action="/equipos/{{ e.id }}/ciclo" class="form-fecha"><input type="hidden" name="csrf" value="{{ csrf }}">
+          <input type="date" name="renovacion_prevista" value="{{ e.renovacion_prevista.isoformat() if e.renovacion_prevista else '' }}" aria-label="Renovación prevista"><button class="boton p">Guardar</button></form>
+          {% elif e.renovacion_prevista %}{{ e.renovacion_prevista.strftime("%d/%m/%Y") }}{% else %}—{% endif %}</dd>
+      </dl><p class="mudo peq">Avisa a coordinación 30 días antes del fin de la garantía y de la renovación.</p></div></section>
+    <section class="tarjeta" id="actas"><div class="cab"><h3>{{ icono("firma", "p") }} Actas</h3>
+      {% if e.estado != "retirado" %}<div class="fila nowrap"><a class="boton p" href="/equipos/{{ e.id }}/acta?tipo=entrega">Entrega</a><a class="boton p" href="/equipos/{{ e.id }}/acta?tipo=devolucion">Devolución</a></div>{% endif %}</div>
+      <div class="cuerpo sin">{% if org.actas %}<ul class="lista-simple">{% for a in org.actas %}<li><a class="crece partir" href="/actas/{{ a.id }}.pdf" target="_blank" rel="noopener">{{ "Entrega" if a.tipo == "entrega" else "Devolución" }} nº {{ a.numero }} · {{ a.firmante_nombre }}</a><span class="mudo peq">{{ a.creado|fecha(request) }}</span></li>{% endfor %}</ul>
+      {% else %}<div class="vacio peq">Ninguna. Al dar el equipo a alguien, haz firmar el acta de entrega.</div>{% endif %}</div></section>
+    <section class="tarjeta" id="accesos"><div class="cab"><h3>{{ icono("llave", "p") }} Accesos</h3>
+      {% if org.boveda and e.estado != "retirado" %}<a class="boton p fantasma" href="/boveda?equipo={{ e.id }}&amp;nueva=1">{{ icono("mas", "p") }} Añadir</a>{% endif %}</div>
+      <div class="cuerpo sin">{% if org.accesos %}<ul class="lista-simple">{% for x in org.accesos %}<li><span class="crece partir">{{ x.titulo }}</span>
+        {% if org.boveda %}<a class="boton-icono" href="/boveda?entrada={{ x.id }}" title="Ver en la bóveda" aria-label="Ver {{ x.titulo }} en la bóveda">{{ icono("candado", "p") }}</a>{% endif %}</li>{% endfor %}</ul>
+        {% if not org.boveda %}<p class="mudo peq cuerpo">Las contraseñas están en la bóveda: el acceso te lo da el administrador.</p>{% endif %}
+      {% else %}<div class="vacio peq">Ninguno guardado{% if org.boveda %}: usuario y contraseña de administrador, BIOS, panel web…{% endif %}</div>{% endif %}</div></section>
+    {% if org.licencias %}<section class="tarjeta"><div class="cab"><h3>{{ icono("documento", "p") }} Licencias</h3><a class="boton p fantasma" href="/licencias">Ver todas</a></div>
+      <div class="cuerpo sin"><ul class="lista-simple">{% for l in org.licencias %}<li><a class="crece partir" href="/licencias#lic-{{ l.id }}">{{ l.producto }}</a>{% if l.caduca %}<span class="mudo peq">hasta {{ l.caduca.strftime("%d/%m/%Y") }}</span>{% endif %}</li>{% endfor %}</ul></div></section>{% endif %}
+    {% if gestiona and org.deps_por_sede %}
+    <dialog id="dlg-traslado"><form method="post" action="/equipos/{{ e.id }}/traslado">
+      <div class="cab"><h2>Trasladar o reasignar</h2><button type="button" class="boton-icono" data-cerrar-dialogo aria-label="Cerrar">{{ icono("x") }}</button></div>
+      <div class="cuerpo"><input type="hidden" name="csrf" value="{{ csrf }}">
+        <div class="campo"><label for="tr-persona">Lo usa</label><select id="tr-persona" name="contacto_id"><option value="">— Nadie —</option>
+          {% for d, gente in org.empleados_por_dep %}<optgroup label="{{ d.nombre }}">{% for c in gente %}<option value="{{ c.id }}" {{ "selected" if e.contacto_id == c.id }}>{{ c.nombre }}</option>{% endfor %}</optgroup>{% endfor %}</select>
+          <span class="ayuda">Si es de otro {{ V.empresa_m }}, el equipo pasa a su {{ V.empresa_m }}.</span></div>
+        <div class="campo"><label for="tr-dep">{{ V.empresa }}</label><select id="tr-dep" name="empresa_id">
+          {% for nombre_sede, deps in org.deps_por_sede %}{% if nombre_sede %}<optgroup label="{{ nombre_sede }}">{% endif %}{% for d in deps %}<option value="{{ d.id }}" {{ "selected" if e.empresa_id == d.id }}>{{ d.nombre }}</option>{% endfor %}{% if nombre_sede %}</optgroup>{% endif %}{% endfor %}</select></div>
+        {% if org.con_sedes %}<div class="campo"><label for="tr-sede">Sede</label><select id="tr-sede" name="sede_id"><option value="">La de {{ V.su_empresa }}</option>
+          {% for x in org.sedes %}<option value="{{ x.id }}" {{ "selected" if e.sede_id == x.id and (not empresa.sede_id or empresa.sede_id != x.id) }}>{{ x.nombre }}</option>{% endfor %}</select>
+          <span class="ayuda">Solo si está en otra sede que la de su {{ V.empresa_m }} (p. ej. un portátil prestado a otro hotel).</span></div>{% endif %}
+      </div>
+      <div class="acciones"><button type="button" class="boton" data-cerrar-dialogo>Cancelar</button><button class="boton primario">Trasladar</button></div>
+    </form></dialog>
+    {% endif %}
+    {% endif %}
+    {% if gestiona %}
+    <section class="tarjeta"><div class="cab"><h3>Estado</h3></div>
+      <form class="cuerpo" method="post" action="/equipos/{{ e.id }}/estado"><input type="hidden" name="csrf" value="{{ csrf }}">
+        <div class="campo"><select name="estado" aria-label="Estado">{% for k, v in ESTADOS_EQ.items() %}<option value="{{ k }}" {{ "selected" if e.estado == k }}>{{ v }}</option>{% endfor %}</select></div>
+        <div class="campo"><input name="motivo" maxlength="200" placeholder="Motivo (opcional)" aria-label="Motivo"></div>
+        <div class="acciones"><button class="boton p">Cambiar el estado</button></div>
+      </form>
+    </section>
+    {% endif %}
+    {% if pedido %}<section class="tarjeta"><div class="cab"><h3>Origen</h3></div><div class="cuerpo">
+      <a href="/pedidos/{{ pedido.numero }}">Pedido {{ pedido.numero }}</a>{% if e.proveedor %} · {{ e.proveedor }}{% endif %}{% if e.fecha_compra %}<div class="mudo peq">Recibido el {{ e.fecha_compra.strftime("%d/%m/%Y") }}</div>{% endif %}
+    </div></section>{% endif %}
+    <section class="tarjeta"><div class="cab"><h3>Cambio de equipo</h3></div><div class="cuerpo">
+      {% for c in cambios %}<div class="fila entre mb"><a href="/cambios/{{ c.id }}">{{ "Sustituye a otro" if c.equipo_entra_id == e.id else "Se sustituye" }} · {{ c.creado|fecha(request) }}</a>
+        <span class="chip {{ 'ok' if c.estado == 'terminado' else ('gris' if c.estado == 'anulado' else 'a-en_curso') }}">{{ {"abierto": "Abierto", "terminado": "Terminado", "anulado": "Anulado"}[c.estado] }}</span></div>{% endfor %}
+      {% if otros and not (cambios|selectattr("estado", "equalto", "abierto")|list) %}
+      <form method="post" action="/cambios/nuevo"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="sale" value="{{ e.id }}">
+        <div class="campo"><label for="cb-entra">Sustituir por</label><select id="cb-entra" name="entra">{% for o in otros %}<option value="{{ o.id }}">{{ nombre_equipo(o) }} · {{ ESTADOS_EQ[o.estado] }}</option>{% endfor %}</select></div>
+        <div class="campo"><label for="cb-asis">En la asistencia (opcional)</label><input id="cb-asis" name="asistencia" type="number" min="1" placeholder="Nº de asistencia"></div>
+        <div class="acciones"><button class="boton p">Abrir el cambio</button></div>
+      </form>
+      {% elif not cambios %}<p class="mudo peq">Sin cambios.</p>{% endif %}
+    </div></section>
+    {% if tickets %}<section class="tarjeta"><div class="cab"><h3>Tickets</h3></div><div class="cuerpo sin"><ul class="lista-simple">
+      {% for t in tickets %}<li><a class="crece linea" href="/tickets/{{ t.numero }}">{{ t.codigo }} {{ t.asunto }}</a></li>{% endfor %}</ul></div></section>{% endif %}
+    {% if asistencias %}<section class="tarjeta"><div class="cab"><h3>Asistencias</h3></div><div class="cuerpo sin"><ul class="lista-simple">
+      {% for a in asistencias %}<li><a class="crece" href="/asistencias/{{ a.numero }}">Asistencia {{ a.numero }}</a><span class="chip a-{{ a.estado }}">{{ a.estado|replace("_", " ")|capitalize }}</span></li>{% endfor %}</ul></div></section>{% endif %}
+  </aside>
+</div>
+{% endblock %}

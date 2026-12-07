@@ -1,0 +1,22 @@
+{% extends "base_simple.html" %}
+{% from "_macros.html" import icono %}
+{% block titulo %}Iniciar sesión{% endblock %}
+{% block contenido %}
+<h2>Iniciar sesión</h2>
+{% if por_inactividad %}<div class="alerta info">{{ icono("reloj") }}<div>Se ha cerrado la sesión por inactividad. Vuelve a entrar para seguir.</div></div>{% endif %}
+{% if aviso_dominio %}<div class="alerta aviso">{{ icono("info") }}<div>{{ aviso_dominio }}</div></div>{% endif %}
+<p class="mudo">{% if dominio_usuarios %}Entra para abrir una incidencia o ver cómo van las tuyas.{% else %}Accede al centro de soporte de {{ tenant.nombre }}.{% endif %}</p>
+{% if error %}<div class="alerta peligro">{{ error }}</div>{% endif %}
+<form method="post" action="/login" class="mt">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input type="hidden" name="siguiente" value="{{ siguiente }}">
+  <div class="campo"><label for="email">Correo electrónico</label><input id="email" name="email" type="email" autocomplete="username" required value="{{ email }}" autofocus></div>
+  <div class="campo"><label for="clave">Contraseña</label><input id="clave" name="clave" type="password" autocomplete="current-password" required></div>
+  <button class="boton primario bloque" type="submit">Entrar</button>
+</form>
+<p class="mt peq"><a href="/recuperar">¿Has olvidado la contraseña?</a>{% if registro %} · <a href="/portal/alta">Solicitar acceso</a>{% endif %}</p>
+{% if sso %}
+<div class="separador">o</div>
+<a class="boton-ms" href="/login/microsoft"><span class="cuadros-ms"><i class="ms1"></i><i class="ms2"></i><i class="ms3"></i><i class="ms4"></i></span>Entrar con Microsoft</a>
+{% endif %}
+{% endblock %}
