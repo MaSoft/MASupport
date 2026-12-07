@@ -47,7 +47,7 @@ Todo corre en **Docker** (Docker Compose) en el **VPS** (203.0.113.10). El VPS l
 
 **Integraciones:**
 - **Microsoft 365 / Graph:** buzones de correo, «Entrar con Microsoft» (Entra ID) e importación de equipos desde Intune.
-- **IMAP/SMTP:** cualquier otro correo, por ejemplo Arsys.
+- **IMAP/SMTP:** cualquier otro correo, por ejemplo el de su hosting.
 - **Importación** desde Freshdesk, Zendesk, Jira, GLPI…
 - **Asistente de IA** opcional (Anthropic, OpenAI o Azure), siempre como sugerencia y con anonimización.
 

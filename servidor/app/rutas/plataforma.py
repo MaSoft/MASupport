@@ -277,7 +277,7 @@ async def cambiar_empresa(tid: str, request: Request, a: _Sa = Depends(superadmi
         return redirigir("/plataforma", request, ("ok", f"{t.nombre} ya entra por https://{host}"))
     elif accion == "cambiar_dominio":
         # Corregir el dominio de una empresa mientras NO está verificado (caso real 20/10/2026: alta con el dominio raíz
-        # soporteejemplo.es, que tiene su web en Arsys; sin esto había que borrar la empresa y crearla de nuevo).
+        # soporteejemplo.es, que tiene su web en otro alojamiento; sin esto había que borrar la empresa y crearla de nuevo).
         try:
             did = uuid.UUID(str(f.get("dominio")))
         except ValueError:
@@ -326,7 +326,7 @@ async def cambiar_empresa(tid: str, request: Request, a: _Sa = Depends(superadmi
             return redirigir("/plataforma", request, ("aviso", f"{d.host} ya no está verificado: no se puede entrar por él hasta comprobarlo de nuevo."))
         if verificado_por_otra(a.db, d.host, t.id):
             return redirigir("/plataforma", request, ("peligro", "Ese dominio ya está verificado por otra empresa"))
-        # Antes se marcaba sin mirar nada (caso real 19/10/2026: soporteejemplo.es apuntaba al alojamiento de Arsys y quedó
+        # Antes se marcaba sin mirar nada (caso real 19/10/2026: soporteejemplo.es apuntaba a su alojamiento web y quedó
         # verificado). Ahora el DNS tiene que demostrarlo: el TXT de verificación o que el dominio apunte a este servidor
         # (CNAME a la plataforma o la misma IP), algo que solo puede poner quien controla ese DNS.
         diag = diagnostico(d.host, d.token_verificacion, ajustes().plataforma_host)

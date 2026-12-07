@@ -3,7 +3,7 @@
 Rellena la empresa del dominio indicado (por ejemplo «Masoft Pruebas» en soporte.masoft.es) con equipo, subcontratas,
 clientes, tickets, tiempo, citas, asistencias e inventario, para buscar fallos y mejoras sin crear los datos a mano.
 Cada persona usa un buzón real de pruebas (prueba1@masoft.es, prueba2@…) para ver llegar los correos, y el buzón de la
-empresa (prueba0@masoft.es, Arsys) lee y envía. No toca al administrador que ya existe.
+empresa (prueba0@masoft.es) lee y envía. No toca al administrador que ya existe.
 
 Las contraseñas de entrada de cada persona y la del buzón se inventan aquí y se muestran UNA vez al terminar (y se
 guardan en /app/almacen/demo_pruebas_claves.txt, solo legible por la aplicación, para poder consultarlas después).
@@ -30,9 +30,9 @@ from app.seguridad.claves import hash_contrasena, nueva_semilla_totp, problema_c
 from scripts.demo import poblar
 
 DOMINIO_CORREO = os.environ.get("DEMO_DOMINIO_CORREO", "masoft.es")
-# Arsys: servidores de correo de sus planes de hosting (serviciodecorreo.es), IMAP 993 y SMTP 465 con SSL.
-IMAP_HOST, IMAP_PUERTO = "imap.serviciodecorreo.es", 993
-SMTP_HOST, SMTP_PUERTO, SMTP_SEGURIDAD = "smtp.serviciodecorreo.es", 465, "ssl"
+# Servidores del buzón de pruebas (IMAP 993 y SMTP 465 con SSL); se cambian con DEMO_IMAP_HOST y DEMO_SMTP_HOST.
+IMAP_HOST, IMAP_PUERTO = os.environ.get("DEMO_IMAP_HOST", "imap.example.com"), 993
+SMTP_HOST, SMTP_PUERTO, SMTP_SEGURIDAD = os.environ.get("DEMO_SMTP_HOST", "smtp.example.com"), 465, "ssl"
 
 # Persona de la demostración → número de buzón de pruebas (pruebaN@masoft.es). prueba0 es el buzón de la empresa.
 PERSONAS = ["coordinador", "supervisor", "tecnico1", "tecnico2", "administracion", "ext_responsable", "ext_tecnico", "autonomo"]
@@ -112,7 +112,7 @@ def main() -> None:
 
     lineas = [f"Entorno de pruebas cargado en https://{host} ({t.nombre}) el {datetime.now():%d/%m/%Y %H:%M}", "",
               f"BUZÓN DE LA EMPRESA (lee y envía): prueba0@{DOMINIO_CORREO}   contraseña: {clave_buzon}",
-              f"  Arsys: IMAP {IMAP_HOST}:{IMAP_PUERTO} SSL · SMTP {SMTP_HOST}:{SMTP_PUERTO} SSL", "",
+              f"  Correo: IMAP {IMAP_HOST}:{IMAP_PUERTO} SSL · SMTP {SMTP_HOST}:{SMTP_PUERTO} SSL", "",
               "DOBLE FACTOR: el coordinador lo configurará la primera vez que entre (es obligatorio para coordinación y administración).", "",
               "ACCESOS (entrar en https://" + host + "/login):"]
     for p in PERSONAS:
@@ -124,7 +124,7 @@ def main() -> None:
         else:
             lineas.append(f"  {e:<24} {'(sin acceso)':<16}   Contacto cliente sin portal ({NOMBRES_CONTACTO[i]}): recibe las respuestas por correo")
     lineas += ["", f"Administrador existente (sin cambios): {admin.email}",
-               f"Buzones a crear en Arsys: prueba0 como BUZÓN con la contraseña de arriba; prueba1 a prueba{n - 1} pueden ser alias hacia tu correo."]
+               f"Buzones a crear en su proveedor de correo: prueba0 como BUZÓN con la contraseña de arriba; prueba1 a prueba{n - 1} pueden ser alias hacia tu correo."]
     texto = "\n".join(lineas)
     print("\n" + "=" * 100 + "\n" + texto + "\n" + "=" * 100)
     destino = Path(ajustes().almacen_ruta) / "demo_pruebas_claves.txt"

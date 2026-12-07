@@ -167,7 +167,7 @@ def ip_servidor() -> str:
 
 def diagnostico(host: str, token: str, plataforma: str, consultar=None) -> dict:
     """Lo que se ve AHORA en el DNS público de un dominio, para decírselo al administrador al pulsar «Comprobar» (caso real
-    del 18/10/2026: los registros no estaban publicados en Arsys y la pantalla solo decía «aún no se ve»).
+    del 18/10/2026: los registros no estaban publicados en el DNS y la pantalla solo decía «aún no se ve»).
     Devuelve {"verificado", "apunta", "cname", "txt": [(nombre, valores)], "mensaje"}. «consultar» solo para las pruebas."""
     consultar = consultar or _consultar_dns
     esperado = f"masupport-verificacion={token}"
@@ -189,7 +189,7 @@ def diagnostico(host: str, token: str, plataforma: str, consultar=None) -> dict:
     if cname:
         partes.append(f"CNAME {host} → {cname[0].rstrip('.')}" + ("" if apunta else f" (debería ir a {plataforma})"))
     elif ip_dominio:
-        # Caso real 20/10/2026: soporteejemplo.es con dos registros A, el de su web (Arsys) y el del servidor.
+        # Caso real 20/10/2026: soporteejemplo.es con dos registros A, el de su web y el del servidor.
         nuestras = [ip for ip in ip_dominio if ip in ip_plataforma]
         ajenas = [ip for ip in ip_dominio if ip not in ip_plataforma]
         if not ajenas:

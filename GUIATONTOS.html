@@ -167,8 +167,8 @@ footer { margin-top: 60px; padding-top: 18px; border-top: 1px solid var(--border
 <h2 id="piezas">3. Las piezas una a una</h2>
 
 <h3 id="vps">El servidor (VPS)</h3>
-<p>Un <strong>VPS</strong> (servidor privado virtual) es un ordenador Linux alquilado en un centro de datos, encendido 24 horas. El nuestro está en <strong>Arsys</strong>, con la IP <code>203.0.113.10</code>. Lo compartimos con <strong>MADeCa</strong> (otra aplicación nuestra), y cada una vive en su rincón.</p>
-<div class="analogia">es el local que alquilamos. Dentro ponemos nuestras máquinas; el casero (Arsys) solo se ocupa de que haya luz e internet.</div>
+<p>Un <strong>VPS</strong> (servidor privado virtual) es un ordenador Linux alquilado en un centro de datos, encendido 24 horas. Puede ser de cualquier proveedor; si se comparte con otras aplicaciones, cada una vive en su rincón.</p>
+<div class="analogia">es el local que alquilamos. Dentro ponemos nuestras máquinas; el casero (el proveedor del VPS) solo se ocupa de que haya luz e internet.</div>
 
 <h3 id="docker">Docker: las cajas</h3>
 <p><strong>Docker</strong> mete cada programa en un <strong>contenedor</strong>: una caja cerrada con el programa y todo lo que necesita (su versión de Python, sus librerías…). Así funciona igual en nuestro ordenador que en el servidor, y si una caja falla no tumba a las demás.</p>
@@ -357,7 +357,7 @@ footer { margin-top: 60px; padding-top: 18px; border-top: 1px solid var(--border
 <p>Cada empresa conecta su <strong>buzón de soporte</strong> de dos formas posibles:</p>
 <ul>
   <li><strong>Microsoft 365</strong> (por Graph, la API de Microsoft), o</li>
-  <li><strong>IMAP/SMTP</strong>: cualquier otro proveedor (Arsys, Gmail, IONOS…).</li>
+  <li><strong>IMAP/SMTP</strong>: cualquier otro proveedor (Gmail, IONOS…).</li>
 </ul>
 <p>Los «trabajos» leen el buzón: si el remitente es conocido y el asunto lleva el número del ticket (<code>[#125]</code>), se añade como respuesta; si es nuevo, se crea un ticket. Si el remitente <strong>no es conocido</strong>, va a <strong>«Por revisar»</strong> y una persona decide (así un correo falso o una cuenta robada no abre tickets en nombre de nadie). Los correos salen desde una cola que reintenta si hay fallos.</p>
 
@@ -498,7 +498,7 @@ footer { margin-top: 60px; padding-top: 18px; border-top: 1px solid var(--border
 <h2 id="preguntas">21. Preguntas que te harán (y qué contestar)</h2>
 <table>
   <tr><th>Pregunta</th><th>Respuesta corta</th></tr>
-  <tr><td>¿Dónde están los datos?</td><td>En nuestro servidor de Arsys, en España/UE. No se usan servicios de terceros salvo los que active cada empresa (Microsoft 365, IA).</td></tr>
+  <tr><td>¿Dónde están los datos?</td><td>En el servidor donde se instale MASupport (elija uno en España o la UE). No se usan servicios de terceros salvo los que active cada empresa (Microsoft 365, IA).</td></tr>
   <tr><td>¿Puede otra empresa ver mis tickets?</td><td>No. Separación doble: en el programa y en la propia base de datos (seguridad por filas), comprobada con pruebas.</td></tr>
   <tr><td>¿Y quien administra la plataforma puede leerlos?</td><td>El panel de plataforma solo enseña recuentos. Técnicamente el administrador del servidor tiene acceso, como en cualquier servicio en la nube; por eso hay contrato de encargo (RGPD art. 28) y auditoría.</td></tr>
   <tr><td>¿Qué pasa si se cae el servidor?</td><td>Las cajas se reinician solas; hay copias diarias cifradas y un script para restaurar.</td></tr>
@@ -514,7 +514,7 @@ footer { margin-top: 60px; padding-top: 18px; border-top: 1px solid var(--border
 <h2 id="problemas">22. Si algo falla</h2>
 <table>
   <tr><th>Problema</th><th>Causa probable</th><th>Solución</th></tr>
-  <tr><td>Un dominio nuevo sigue «Pendiente»</td><td>Los registros DNS no están creados o no se han publicado</td><td>Pulsa «Comprobar»: dice qué ve y qué falta. En Arsys, el nombre se escribe sin la raíz (<code>clientes</code>, no <code>clientes.masoft.es</code>)</td></tr>
+  <tr><td>Un dominio nuevo sigue «Pendiente»</td><td>Los registros DNS no están creados o no se han publicado</td><td>Pulsa «Comprobar»: dice qué ve y qué falta. En algunos paneles de DNS el nombre se escribe sin la raíz (<code>clientes</code>, no <code>clientes.masoft.es</code>)</td></tr>
   <tr><td>La app del móvil pide el doble factor</td><td>Esa cuenta lo tiene configurado</td><td>Administración › Doble factor › Quitar (o la persona desde su perfil)</td></tr>
   <tr><td>Una empresa se quedó sin administrador</td><td>Alguien se quitó el rol</td><td><code>RESTAURAR_ADMIN.bat</code> o «Restaurar un administrador» en /plataforma</td></tr>
   <tr><td>No llegan los correos</td><td>Buzón mal configurado o contraseña cambiada</td><td>Administración › Correo y Microsoft 365: revisar el buzón (muestra el último error)</td></tr>

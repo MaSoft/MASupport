@@ -159,9 +159,9 @@ td code{overflow-wrap:anywhere}
 <h2>3. Requisitos del sistema</h2>
 <table>
   <tr><th>Elemento</th><th>Requisito</th><th>Notas</th></tr>
-  <tr><td>Servidor</td><td>VPS Ubuntu 22.04 o 24.04, 2 vCPU, 4 GB de RAM, 40 GB de disco</td><td>El VPS de pruebas de Arsys (120 GB) sirve. El instalador crea 2 GB de memoria de intercambio.</td></tr>
+  <tr><td>Servidor</td><td>VPS Ubuntu 22.04 o 24.04, 2 vCPU, 4 GB de RAM, 40 GB de disco</td><td>Cualquier VPS con esos recursos sirve. El instalador crea 2 GB de memoria de intercambio.</td></tr>
   <tr><td>Programas en el servidor</td><td>Docker y Docker Compose, cortafuegos ufw, age</td><td>Los instala <code>instalar.sh</code>.</td></tr>
-  <tr><td>Dominio del servicio</td><td>Registros A de <code>masupport.es</code> y del comodín <code>*.masupport.es</code> hacia la IP del VPS (no es de ninguna empresa)</td><td>Se crea en el panel de Arsys.</td></tr>
+  <tr><td>Dominio del servicio</td><td>Registros A de <code>masupport.es</code> y del comodín <code>*.masupport.es</code> hacia la IP del VPS (no es de ninguna empresa)</td><td>Se crea en el panel de DNS de su proveedor.</td></tr>
   <tr><td>Dominio de cada empresa</td><td>Automático: <code>nombre.masupport.es</code> (lo cubre el comodín). Propios, opcionales: CNAME hacia <code>masupport.es</code> y un TXT de verificación (el de soporte y, opcional, uno de usuarios)</td><td>Ver <a href="#dominios">Dominios</a>. Tipo en <code>dominios.tipo</code> (migración 0023); lógica en <code>servicios/dominios.py</code>.</td></tr>
   <tr><td>Navegador</td><td>Edge, Chrome, Firefox o Safari actuales</td><td>Escritorio, tableta y móvil.</td></tr>
   <tr><td>Correo (opcional)</td><td>Buzón IMAP/SMTP o Microsoft 365</td><td>Para crear tickets por correo y enviar avisos.</td></tr>
@@ -173,7 +173,7 @@ td code{overflow-wrap:anywhere}
 <section id="instalacion">
 <h2>4. Instalación en el servidor</h2>
 <div class="flow">
-  <div class="flow-step">Registro A en Arsys</div>
+  <div class="flow-step">Registro A en el DNS</div>
   <div class="flow-step">SUBIR_AL_SERVIDOR.bat</div>
   <div class="flow-step">Parar MADeCa (con copia)</div>
   <div class="flow-step">instalar.sh</div>

@@ -1,5 +1,5 @@
 """0.19.2: el TXT de verificación del dominio vale en «_masupport.<dominio>» o, si el panel de DNS no admite el guion bajo
-o registros por debajo de un CNAME (Arsys con tecnicos.masoft.es), en «masupport-<dominio>»."""
+o registros por debajo de un CNAME (algunos paneles de DNS con tecnicos.masoft.es), en «masupport-<dominio>»."""
 
 from types import SimpleNamespace
 

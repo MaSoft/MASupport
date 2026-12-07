@@ -592,8 +592,8 @@ def ejecutar(tid, host: str, conservar_usuarios: bool, confirmar: bool = True) -
     lineas += ["", ("Otras cuentas conservadas (con su contraseña de siempre): " if conservar_usuarios else
                     "Administradores conservados (con su contraseña de siempre): ") + (", ".join(otros) or "ninguna")]
     ultimo = max(n for n, _ in PERSONAS.values())
-    if DOMINIO_CORREO == "masoft.es":  # el servidor de Masoft, con sus buzones de pruebas en Arsys
-        lineas.append(f"En Arsys: prueba1 a prueba{ultimo} como alias hacia tu correo (prueba0 sigue siendo el buzón).")
+    if DOMINIO_CORREO == "masoft.es":  # buzones de pruebas propios
+        lineas.append(f"En su proveedor de correo: prueba1 a prueba{ultimo} como alias hacia tu correo (prueba0 sigue siendo el buzón).")
     elif DOMINIO_CORREO == "example.com":
         lineas.append(f"Correos de la demo: prueba1 a prueba{ultimo}@example.com, un dominio de ejemplo que no existe: no le llega nada a nadie.")
     else:

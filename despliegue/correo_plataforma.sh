@@ -17,11 +17,11 @@ preguntar() {  # preguntar VARIABLE "texto" defecto
 }
 
 echo "=== Correo de la plataforma MASupport ==="
-echo "Datos del buzón con el que saldrán las invitaciones (por ejemplo, uno de Arsys: smtp.serviciodecorreo.es, 465, ssl)."
+echo "Datos del buzón con el que saldrán las invitaciones (servidor SMTP de su proveedor de correo, puerto y seguridad)."
 echo
 ANTES_HOST="$(actual SMTP_HOST)"
-preguntar HOST "Servidor SMTP" "${ANTES_HOST:-smtp.serviciodecorreo.es}"
-# Sin correo configurado, el .env de instalar.sh trae «starttls» de serie: la propuesta es ssl/465 (lo de Arsys).
+preguntar HOST "Servidor SMTP" "${ANTES_HOST:-}"
+# Sin correo configurado, el .env de instalar.sh trae «starttls» de serie: la propuesta es ssl/465 (lo más habitual en los buzones de hosting).
 DEF_SEG=ssl; [ -n "$ANTES_HOST" ] && DEF_SEG="$(actual SMTP_SEGURIDAD | grep -E '^(ssl|starttls)$' || echo ssl)"
 preguntar SEGURIDAD "Seguridad: ssl (puerto 465) o starttls (puerto 587)" "$DEF_SEG"
 DEF_PUERTO=465; [ "$SEGURIDAD" = "starttls" ] && DEF_PUERTO=587

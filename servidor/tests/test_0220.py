@@ -118,7 +118,7 @@ def _dns(tabla):
 def test_diagnostico_explica_lo_que_falla():
     srv = "masupport.es"
     base = {(srv, "A"): ["203.0.113.10"]}
-    # El caso real: el raíz con la IP de su web (Arsys) y la del servidor.
+    # El caso real: el raíz con la IP de su web y la del servidor.
     d = diagnostico("soporteejemplo.es", "tk", srv, _dns({**base, ("soporteejemplo.es", "A"): ["198.51.100.20", "203.0.113.10"]}))
     assert not d["apunta"] and "203.0.113.10 es este servidor, pero 198.51.100.20 no" in d["mensaje"]
     assert "es un dominio raíz" in d["mensaje"] and "soporte.soporteejemplo.es" in d["mensaje"]
@@ -187,10 +187,10 @@ def test_probar_correo_de_la_plataforma(monkeypatch, capsys):
     monkeypatch.setattr(sys, "argv", ["x", "yo@masoft.es"])
     monkeypatch.setattr(ajustes(), "smtp_host", None)
     assert probar_correo.main() == 1 and "no tiene el correo de la plataforma" in capsys.readouterr().out
-    monkeypatch.setattr(ajustes(), "smtp_host", "smtp.serviciodecorreo.es")
+    monkeypatch.setattr(ajustes(), "smtp_host", "smtp.example.com")
     monkeypatch.setattr(ajustes(), "smtp_remitente", "prueba0@masoft.es")
     assert probar_correo.main() == 0 and "enviado a yo@masoft.es" in capsys.readouterr().out
-    assert enviados[0][0] == "smtp.serviciodecorreo.es" and enviados[0][-1]["To"] == "yo@masoft.es"
+    assert enviados[0][0] == "smtp.example.com" and enviados[0][-1]["To"] == "yo@masoft.es"
 
     def falla(*a):
         raise smtplib.SMTPAuthenticationError(535, b"no")

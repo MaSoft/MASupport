@@ -11,7 +11,7 @@
       <label class="opcion-cierre"><input type="radio" name="tipo" value="m365" {{ "checked" if es_m365 or (not b and c and c.client_id) }} data-muestra="m365-{{ sfx }}" data-esconde="imap-{{ sfx }}">
         <span><strong>Microsoft 365 / Exchange Online</strong><span class="mudo peq">Por Microsoft Graph, limitado a este buzón</span></span></label>
       <label class="opcion-cierre"><input type="radio" name="tipo" value="imap" {{ "checked" if (b and not es_m365) or (not b and not (c and c.client_id)) }} data-muestra="imap-{{ sfx }}" data-esconde="m365-{{ sfx }}">
-        <span><strong>IMAP y SMTP</strong><span class="mudo peq">Gmail, IONOS, Arsys, Exchange local u otros</span></span></label>
+        <span><strong>IMAP y SMTP</strong><span class="mudo peq">Gmail, IONOS, Exchange local u otros</span></span></label>
     </div></div>
   <div id="m365-{{ sfx }}" class="{{ '' if es_m365 or (not b and c and c.client_id) else 'oculto' }}">
     <label class="casilla"><input type="radio" name="cuenta" value="empresa" {{ "checked" if not propia }} data-esconde="m365p-{{ sfx }}"><span>Usar la cuenta de Microsoft 365 de la empresa (arriba)</span></label>
