@@ -1,7 +1,7 @@
-"""Panel de la plataforma (Masoft): empresas de soporte, dominios y planes.
+"""Panel de la plataforma (superadministrador de la instalación): empresas de soporte, dominios y planes.
 
 Solo en PLATAFORMA_HOST, con su propia cookie y doble factor OBLIGATORIO. El superadministrador NO ve el contenido de
-los tickets ni los datos de los clientes de cada empresa (solo recuentos): Masoft es encargado del tratamiento y solo
+los tickets ni los datos de los clientes de cada empresa (solo recuentos): quien administra la plataforma es encargado del tratamiento y solo
 accede a datos cuando lo pide el responsable (RGPD art. 28.3.a).
 """
 

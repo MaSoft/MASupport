@@ -1,4 +1,4 @@
-"""Alta del superadministrador de la plataforma (Masoft): python -m scripts.crear_superadmin
+"""Alta del superadministrador de la plataforma (quien administra la instalación): python -m scripts.crear_superadmin
 
 Pide correo, nombre y contraseña por teclado (nada en la línea de órdenes ni en el historial) y muestra la clave del
 doble factor para añadirla a la aplicación de autenticación. Se ejecuta dentro del contenedor «app».

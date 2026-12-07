@@ -182,7 +182,7 @@ td code{overflow-wrap:anywhere}
 <p>MASupport impide quedarse sin administrador: <strong>nadie puede cambiar su propio rol</strong> (en tu fila de Equipo el rol aparece fijo, con la etiqueta «Tú») y no se puede quitar el rol ni dar de baja al último administrador que puede entrar. Un administrador invitado que aún no ha puesto contraseña no cuenta.</p>
 <p>Si aun así la empresa se queda sin nadie que la administre, hay dos formas de devolver el rol a una persona del equipo:</p>
 <ul>
-  <li><strong>Desde la plataforma</strong> (Masoft): <em>Empresas › Restaurar un administrador</em>, con el correo de la persona.</li>
+  <li><strong>Desde la plataforma</strong> (superadministrador): <em>Empresas › Restaurar un administrador</em>, con el correo de la persona.</li>
   <li><strong>Desde la consola del servidor:</strong> <code>RESTAURAR_ADMIN.bat</code> (pide el correo y la empresa).</li>
 </ul>
 <p>En ambos casos se cierran sus sesiones abiertas y queda en la auditoría. Si esa persona aún no tiene contraseña, se le da un enlace de invitación.</p>
@@ -489,7 +489,7 @@ td code{overflow-wrap:anywhere}
 </ul>
 <p>Debajo, <strong>Portada del dominio de usuarios</strong>: título y texto de bienvenida (vacío = el de serie). Si usas «Entrar con Microsoft», añade también en Entra ID la URI de vuelta del dominio de usuarios (aparece en Correo y Microsoft 365).</p>
 <h3 id="legal-datos">7.11 Datos legales</h3>
-<p>Nombre o razón social, domicilio, correo, NIF y datos registrales (LSSI art. 10.1) y el texto adicional de privacidad. Con ellos se generan el aviso legal y la información de privacidad del portal (RGPD arts. 13 y 14; LOPDGDD art. 11). Tu empresa es la responsable de los datos de tus clientes y Masoft el encargado.</p>
+<p>Nombre o razón social, domicilio, correo, NIF y datos registrales (LSSI art. 10.1) y el texto adicional de privacidad. Con ellos se generan el aviso legal y la información de privacidad del portal (RGPD arts. 13 y 14; LOPDGDD art. 11). Tu empresa es la responsable de los datos de tus clientes y, si la plataforma la aloja un tercero, ese tercero es el encargado.</p>
 <h3 id="datos">7.12 Datos: exportar e importar</h3>
 <ul>
   <li><strong>Exportar:</strong> qué (todo, tickets con sus mensajes, base de conocimiento, empresas o contactos), formato (Excel: una hoja por tipo; CSV: un archivo por tipo en un ZIP; JSON: para otro programa) e <em>Incluir las notas internas</em>. Los contactos suprimidos no se exportan. La descarga queda en la auditoría.</li>
@@ -589,15 +589,15 @@ td code{overflow-wrap:anywhere}
   <tr><td>«Las nóminas solo son para el personal propio»</td><td>Destinatario de una subcontrata.</td><td>Envíale un aviso o información, no una nómina.</td></tr>
   <tr><td>No sale nadie en los destinatarios</td><td>Todos los grupos están ocultos en Ajustes.</td><td>Ajustes › Documentación al personal › La reciben.</td></tr>
   <tr><td>Una persona no ve Documentación</td><td>Su grupo está oculto o la sección desactivada.</td><td>Revisa Ajustes › Documentación al personal.</td></tr>
-  <tr><td>«Registro alterado» en el control horario</td><td>Un fichaje se cambió fuera de MASupport.</td><td>Revisa la auditoría y avisa a Masoft.</td></tr>
+  <tr><td>«Registro alterado» en el control horario</td><td>Un fichaje se cambió fuera de MASupport.</td><td>Revisa la auditoría y avisa al administrador de la plataforma.</td></tr>
   <tr><td>La IA no responde</td><td>Clave, modelo o dirección mal, o límite mensual alcanzado.</td><td>Ajustes › Probar la conexión con la IA; revisa el límite.</td></tr>
   <tr><td>La importación no reconoce columnas</td><td>Cabeceras con nombres no habituales.</td><td>Corrige la asignación de cada columna antes de importar.</td></tr>
-  <tr><td>«Se ha llegado al número de técnicos del plan»</td><td>Límite del plan.</td><td>Da de baja a alguien o pide a Masoft ampliar el plan.</td></tr>
-  <tr><td>«Se ha llegado al espacio de archivos del plan»</td><td>Adjuntos y fotos superan el límite.</td><td>Pide a Masoft ampliarlo.</td></tr>
+  <tr><td>«Se ha llegado al número de técnicos del plan»</td><td>Límite del plan.</td><td>Da de baja a alguien o pide al administrador de la plataforma que amplíe el plan.</td></tr>
+  <tr><td>«Se ha llegado al espacio de archivos del plan»</td><td>Adjuntos y fotos superan el límite.</td><td>Pide al administrador de la plataforma que lo amplíe.</td></tr>
   <tr><td>El buzón aparece en Error</td><td>Contraseña, servidor o permisos.</td><td>Cambiar › revisa los datos › Probar. Microsoft 365: revisa la asignación de RBAC (hasta 2 horas).</td></tr>
   <tr><td>Los correos no crean tickets</td><td>Remitente desconocido o posible suplantación.</td><td>Revisa la bandeja Por revisar.</td></tr>
   <tr><td>La aplicación móvil pide el código del doble factor aunque no está marcado como obligatorio</td><td>Esa cuenta tiene el doble factor configurado (lo activó la persona o se marcó antes).</td><td>Administración › Doble factor › <strong>Quitar</strong> en su fila, o la persona desde Perfil › Doble factor.</td></tr>
-  <tr><td>Al comprobar: «Otra empresa verificó este dominio antes»</td><td>El dominio ya pertenece a otra empresa de la plataforma.</td><td>Quítalo de tu lista; si es tuyo, habla con Masoft (la otra empresa controla su DNS).</td></tr>
+  <tr><td>Al comprobar: «Otra empresa verificó este dominio antes»</td><td>El dominio ya pertenece a otra empresa de la plataforma.</td><td>Quítalo de tu lista; si es tuyo, habla con el administrador de la plataforma (la otra empresa controla su DNS).</td></tr>
   <tr><td>Un dominio sigue «Pendiente»</td><td>Los registros DNS no existen o aún no se han propagado.</td><td>Revisa CNAME y TXT y vuelve a Comprobar.</td></tr>
   <tr><td>Una persona ha perdido el móvil del doble factor</td><td>Sin aplicación no hay código.</td><td>Personal propio: Equipo › Reiniciar 2FA. Cliente: ficha del contacto › Reiniciar doble factor. Al volver a entrar lo configura de nuevo.</td></tr>
   <tr><td>Aviso de datos legales en el Resumen</td><td>Faltan razón social, domicilio, correo o NIF.</td><td>Completa Datos legales.</td></tr>
@@ -610,7 +610,7 @@ td code{overflow-wrap:anywhere}
 
 <section id="legal">
 <h2>11. Aviso legal</h2>
-<div class="alert-warning"><strong>Responsabilidad.</strong> Tu empresa es la responsable del tratamiento de los datos de sus clientes y de su personal; Masoft es el encargado y las subcontratas y el proveedor de IA, subencargados. Firma los contratos de encargo, informa a tu equipo del control del trabajo (Estatuto de los Trabajadores, art. 20.3) y revisa con tu asesor los textos legales que genera MASupport.</div>
+<div class="alert-warning"><strong>Responsabilidad.</strong> Tu empresa es la responsable del tratamiento de los datos de sus clientes y de su personal; quien aloja la plataforma, si es un tercero, es el encargado, y las subcontratas y el proveedor de IA, subencargados. Firma los contratos de encargo, informa a tu equipo del control del trabajo (Estatuto de los Trabajadores, art. 20.3) y revisa con tu asesor los textos legales que genera MASupport.</div>
 <div class="card">
   <div class="card-header">Limitaciones</div>
   <ul>

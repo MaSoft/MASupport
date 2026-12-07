@@ -132,8 +132,8 @@ footer { margin-top: 60px; padding-top: 18px; border-top: 1px solid var(--border
   <li>el <strong>equipo técnico</strong> las reparta, las atienda, apunte el tiempo y vaya a casa del cliente si hace falta;</li>
   <li>la <strong>dirección</strong> vea estadísticas, plazos, valoraciones e informes.</li>
 </ul>
-<p>Y lo más importante: es <strong>multiempresa</strong>. En una sola instalación conviven muchas empresas de soporte (Masoft es una más), cada una con su dominio, su gente y sus datos, <strong>sin que una pueda ver nada de otra</strong>.</p>
-<div class="analogia">es como un edificio de oficinas: un solo edificio (el servidor), pero cada empresa tiene su planta con su llave. El conserje (Masoft) ve cuántas oficinas hay y quién las alquila, pero no entra a leer los papeles de nadie.</div>
+<p>Y lo más importante: es <strong>multiempresa</strong>. En una sola instalación conviven muchas empresas de soporte, cada una con su dominio, su gente y sus datos, <strong>sin que una pueda ver nada de otra</strong>.</p>
+<div class="analogia">es como un edificio de oficinas: un solo edificio (el servidor), pero cada empresa tiene su planta con su llave. El conserje (el superadministrador) ve cuántas oficinas hay y quién las alquila, pero no entra a leer los papeles de nadie.</div>
 
 <!-- ============================================================== 2 -->
 <h2 id="de-un-vistazo">2. Todo de un vistazo</h2>
@@ -292,7 +292,7 @@ footer { margin-top: 60px; padding-top: 18px; border-top: 1px solid var(--border
 <h2 id="roles">7. Quién ve qué (roles)</h2>
 <table>
   <tr><th>Rol</th><th>Qué puede hacer</th></tr>
-  <tr><td><strong>Superadministrador</strong> (Masoft)</td><td>Da de alta empresas, sus dominios y planes. Ve recuentos, <strong>nunca el contenido</strong> de los tickets. Doble factor obligatorio. Entra por <code>/plataforma</code>.</td></tr>
+  <tr><td><strong>Superadministrador</strong> (quien administra la instalación)</td><td>Da de alta empresas, sus dominios y planes. Ve recuentos, <strong>nunca el contenido</strong> de los tickets. Doble factor obligatorio. Entra por <code>/plataforma</code>.</td></tr>
   <tr><td><strong>Administrador</strong></td><td>Todo dentro de su empresa: equipo, ajustes, correo, dominios, datos legales, auditoría…</td></tr>
   <tr><td><strong>Coordinador</strong></td><td>Reparte y reasigna, ve a todo el equipo, aprueba informes, atiende escalados.</td></tr>
   <tr><td><strong>Supervisor</strong></td><td>Lo de sus grupos; asigna a técnicos.</td></tr>
@@ -470,7 +470,7 @@ footer { margin-top: 60px; padding-top: 18px; border-top: 1px solid var(--border
 <h2 id="normativa">19. Normativa (RGPD y demás)</h2>
 <table>
   <tr><th>Ley</th><th>Cómo nos afecta</th></tr>
-  <tr><td><strong>RGPD</strong></td><td>Masoft es <em>encargado del tratamiento</em> de cada empresa (art. 28): contrato de encargo, medidas de seguridad (art. 32), aviso de brechas (art. 33)</td></tr>
+  <tr><td><strong>RGPD</strong></td><td>Quien aloja y administra la plataforma es <em>encargado del tratamiento</em> de cada empresa (art. 28): contrato de encargo, medidas de seguridad (art. 32), aviso de brechas (art. 33)</td></tr>
   <tr><td><strong>LOPDGDD</strong></td><td>Información por capas, bloqueo de datos al suprimir (art. 32), desconexión digital (art. 88), sin geolocalización (art. 90)</td></tr>
   <tr><td><strong>LSSI</strong></td><td>Aviso legal de cada empresa; solo cookies técnicas (no hace falta banner de consentimiento)</td></tr>
   <tr><td><strong>eIDAS</strong></td><td>La firma en pantalla del parte es firma electrónica simple: vale como prueba. Se guarda con huella y no se puede cambiar</td></tr>
@@ -500,7 +500,7 @@ footer { margin-top: 60px; padding-top: 18px; border-top: 1px solid var(--border
   <tr><th>Pregunta</th><th>Respuesta corta</th></tr>
   <tr><td>¿Dónde están los datos?</td><td>En nuestro servidor de Arsys, en España/UE. No se usan servicios de terceros salvo los que active cada empresa (Microsoft 365, IA).</td></tr>
   <tr><td>¿Puede otra empresa ver mis tickets?</td><td>No. Separación doble: en el programa y en la propia base de datos (seguridad por filas), comprobada con pruebas.</td></tr>
-  <tr><td>¿Y Masoft puede leerlos?</td><td>El panel de plataforma solo enseña recuentos. Técnicamente el administrador del servidor tiene acceso, como en cualquier servicio en la nube; por eso hay contrato de encargo (RGPD art. 28) y auditoría.</td></tr>
+  <tr><td>¿Y quien administra la plataforma puede leerlos?</td><td>El panel de plataforma solo enseña recuentos. Técnicamente el administrador del servidor tiene acceso, como en cualquier servicio en la nube; por eso hay contrato de encargo (RGPD art. 28) y auditoría.</td></tr>
   <tr><td>¿Qué pasa si se cae el servidor?</td><td>Las cajas se reinician solas; hay copias diarias cifradas y un script para restaurar.</td></tr>
   <tr><td>¿Funciona en el móvil?</td><td>La web se adapta al móvil; los técnicos tienen además una app Android.</td></tr>
   <tr><td>¿Se puede importar de Freshdesk o Zendesk?</td><td>Sí: por archivo exportado o conectando con su API.</td></tr>

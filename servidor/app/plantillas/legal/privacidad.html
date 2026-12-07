@@ -11,7 +11,7 @@
   <tr><th>Responsable</th><td>{{ titular }}{% if d.get("nif") %} · NIF {{ d.nif }}{% endif %}{% if d.get("email") %} · <a href="mailto:{{ d.email }}">{{ d.email }}</a>{% endif %}</td></tr>
   <tr><th>Finalidad</th><td>Atender sus solicitudes de soporte técnico, comunicarnos con usted sobre ellas y, si procede, realizar asistencias en sus instalaciones.</td></tr>
   <tr><th>Legitimación</th><td>{% if es_it %}Ejecución del contrato de trabajo (art. 6.1.b RGPD): atender las incidencias y peticiones informáticas de los empleados{# AEPD, «La protección de datos en las relaciones laborales» (2021): base principal en la relación laboral #}{% else %}Ejecución del contrato de servicio (art. 6.1.b RGPD) y, para las personas de contacto de empresas clientes, interés legítimo en mantener la relación con su empresa (art. 6.1.f RGPD y art. 19 LOPDGDD){% endif %}.</td></tr>
-  <tr><th>Destinatarios</th><td>No se ceden datos a terceros salvo obligación legal. Acceden por cuenta del responsable el proveedor de la plataforma (Masoft.es) y, cuando hace falta una visita, los técnicos externos que la realizan, con contrato de encargo.</td></tr>
+  <tr><th>Destinatarios</th><td>No se ceden datos a terceros salvo obligación legal. Acceden por cuenta del responsable, con contrato de encargo, quien aloje o administre la plataforma si es un tercero y, cuando hace falta una visita, los técnicos externos que la realizan.</td></tr>
   <tr><th>Derechos</th><td>Acceso, rectificación, supresión, oposición, limitación y portabilidad, escribiendo a {{ d.get("email") or "la dirección de contacto del responsable" }}.</td></tr>
 </tbody></table>
 <h2>Información adicional</h2>

@@ -47,7 +47,7 @@
       <div class="fila">
         <div class="campo"><label>Se desactiva el<input type="date" name="fin" value="{{ r.prueba.fin.isoformat() if r.prueba else '' }}"></label></div>
         <div class="campo"><label>Avisar (días antes)<input name="avisos" value="{{ r.prueba.avisos|join(', ') if r.prueba else '7, 1' }}" placeholder="7, 1" maxlength="30"></label></div>
-        <div class="campo crece"><label>Texto del aviso (opcional)<input name="texto" value="{{ r.prueba.texto if r.prueba else '' }}" maxlength="500" placeholder="Para contratar, escribe a info@masoft.es"></label></div>
+        <div class="campo crece"><label>Texto del aviso (opcional)<input name="texto" value="{{ r.prueba.texto if r.prueba else '' }}" maxlength="500" placeholder="Para contratar, escribe a info@suempresa.es"></label></div>
         <button class="boton p">{{ "Cambiar" if r.prueba else "Poner en prueba" }}</button>
         {% if r.prueba %}<button class="boton p" name="quitar" value="1" formnovalidate>Quitar (contratada)</button>{% endif %}
       </div>
@@ -95,7 +95,7 @@
       <div class="campo"><label>Desactivar a los (días)<input name="prueba_dias" type="number" min="1" max="365" placeholder="Vacío = sin prueba"></label></div>
       <div class="campo"><label>Avisar (días antes)<input name="prueba_avisos" value="7, 1" maxlength="30"></label></div>
     </div>
-    <div class="campo"><label>Texto del aviso (opcional)<input name="prueba_texto" maxlength="500" placeholder="Para contratar, escribe a info@masoft.es"></label>
+    <div class="campo"><label>Texto del aviso (opcional)<input name="prueba_texto" maxlength="500" placeholder="Para contratar, escribe a info@suempresa.es"></label>
       <span class="ayuda">Llegado el día, la empresa se desactiva sola (no se borra nada). Los límites (personas, empresas, espacio) se ponen en su Plan.</span></div>
   </div>
   <div class="acciones"><button type="button" class="boton" data-cerrar-dialogo>Cancelar</button><button class="boton primario">Crear e invitar</button></div>

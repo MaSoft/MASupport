@@ -72,7 +72,7 @@ Además, dentro de cada empresa, **cada rol ve solo lo suyo**, y se comprueba en
 | **IT interino del cliente** | Consulta y notas de su empresa |
 | **Clientes** | Sus solicitudes en el portal |
 
-Por encima de todos está el **superadministrador** de Masoft, en `/plataforma`, con doble factor obligatorio. Da de alta empresas y ve recuentos, **nunca el contenido de los tickets**.
+Por encima de todos está el **superadministrador** de la instalación, en `/plataforma`, con doble factor obligatorio. Da de alta empresas y ve recuentos, **nunca el contenido de los tickets**.
 
 ---
 

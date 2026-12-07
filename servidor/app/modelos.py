@@ -38,7 +38,7 @@ def _creado() -> Mapped[datetime]:
 # ================================================================ PLATAFORMA =====================================
 
 class Tenant(Base):
-    """Empresa de soporte (cliente de Masoft). Masoft es una más."""
+    """Empresa de soporte de la plataforma (cada una aislada del resto)."""
     __tablename__ = "tenants"
     id: Mapped[uuid.UUID] = _id()
     nombre: Mapped[str] = mapped_column(String(160))
